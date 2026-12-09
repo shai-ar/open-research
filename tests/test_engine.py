@@ -36,4 +36,28 @@ class EngineTests(unittest.TestCase):
             fetch(REPOS[0],"fake",opener=opener,sleep=lambda _: None)
         self.assertEqual(len(calls),3)
 
+    def test_cooldown_persists(self):
+        with tempfile.TemporaryDirectory() as root:
+            def limited(*args):
+                raise Deferred("limited", 200)
+            checkpoints = []
+            run(root, "fake", limited, "2026-12-09", clock=lambda: 100,
+                persist=lambda: checkpoints.append(1))
+            self.assertEqual(checkpoints, [1])
+            state = run(root, "fake", lambda *a: self.fail("premature request"),
+                        "2026-12-09", clock=lambda: 199)
+            self.assertFalse(state["complete"])
+            self.assertEqual(state["retry_at"], 200)
+            self.assertTrue(run(root, "fake", lambda *a: [], "2026-12-09",
+                                clock=lambda: 201)["complete"])
+
+    def test_checkpoint_hook_per_stage(self):
+        with tempfile.TemporaryDirectory() as root:
+            import json
+            snapshots = []
+            def persist():
+                snapshots.append(len(json.loads((Path(root)/"state"/"2026-12-09.json").read_text())["repos"]))
+            run(root, "fake", lambda *a: [], "2026-12-09", persist=persist)
+            self.assertEqual(snapshots, list(range(1, len(REPOS)+1)))
+
 if __name__=="__main__": unittest.main()
