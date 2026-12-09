@@ -1,26 +1,41 @@
 name: Research discovery
 on:
+  pull_request:
   workflow_dispatch:
   schedule:
     - cron: '0 15,16,19 * * *'
 permissions:
-  contents: write
-  issues: read
+  contents: read
 concurrency:
-  group: research-discovery
+  group: research-discovery-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
   cancel-in-progress: false
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
   discover:
+    if: github.event_name != 'pull_request'
+    needs: test
+    permissions:
+      contents: write
+      issues: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Test engine
-        run: python3 -m unittest discover -s tests -v
       - name: Discover and checkpoint
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python3 research_engine.py
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = schedule ]; then
+            hour=$(TZ=Europe/Amsterdam date +%H)
+            case "$hour" in 17|20|21) ;; *) exit 0 ;; esac
+          fi
+          python3 research_engine.py
       - name: Persist checkpoint
         if: always()
         run: |
