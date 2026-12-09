@@ -1,0 +1,36 @@
+name: Research discovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 15,16,19 * * *'
+permissions:
+  contents: write
+  issues: read
+concurrency:
+  group: research-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test engine
+        run: python3 -m unittest discover -s tests -v
+      - name: Discover and checkpoint
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 research_engine.py
+      - name: Persist checkpoint
+        if: always()
+        run: |
+          if [ -d state ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/
+            if ! git diff --cached --quiet; then
+              git commit -m "Checkpoint research discovery"
+              git pull --rebase
+              git push
+            fi
+          fi
