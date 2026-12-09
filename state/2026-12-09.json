@@ -1,0 +1,494 @@
+{
+  "date": "2026-12-09",
+  "repos": {
+    "modelcontextprotocol/python-sdk": [
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3810",
+        "title": "OTel client span stays Unset when the tool result has isError: true",
+        "updated_at": "2026-12-09T18:40:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3995",
+        "title": "Korean (ko) docs: native review of the advanced/ pages (not covered by #3732)",
+        "updated_at": "2026-12-09T16:51:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3996",
+        "title": "extract_trace_context raises unhandled AttributeError on non-string _meta[\"baggage\"], failing requests with -32603",
+        "updated_at": "2026-12-09T16:10:12Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3998",
+        "title": "Client support for workload identity federation (SEP-1933)",
+        "updated_at": "2026-12-09T15:59:28Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/1257",
+        "title": "Don\u2019t use shell=True in mcp dev subprocess on Windows (command injection risk)",
+        "updated_at": "2026-12-09T09:31:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/156",
+        "title": "support logging to stderr in Jupyter Notebook Environments.",
+        "updated_at": "2026-12-09T07:25:52Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3992",
+        "title": "MCPServer: no supported way to register a tool whose flat inputSchema only exists as JSON Schema at runtime",
+        "updated_at": "2026-12-08T13:24:54Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3994",
+        "title": "Tool returning an annotated ordinary class sends the object's repr as text content",
+        "updated_at": "2026-12-08T10:07:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3985",
+        "title": "[v2] add_tool rejects an explicitly named functools.partial",
+        "updated_at": "2026-12-07T18:33:09Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3953",
+        "title": "Client in legacy mode opens a new TCP connection for every call (mcp 2.3.0)",
+        "updated_at": "2026-12-07T14:21:52Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3954",
+        "title": "A dropped connection during a call ends the whole client session instead of failing that call (mcp 2.3.0)",
+        "updated_at": "2026-12-07T14:05:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3990",
+        "title": "1.x: request timeout does not send notifications/cancelled, so the server keeps running the request",
+        "updated_at": "2026-12-07T12:54:33Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3944",
+        "title": "Track SEP-3371 (consistent SDK extension points): gaps on main",
+        "updated_at": "2026-12-07T10:44:56Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3987",
+        "title": "[v2] FileResource changes line breaks inside quoted CSV fields",
+        "updated_at": "2026-12-07T09:45:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/309",
+        "title": "Synchronous Python Client",
+        "updated_at": "2026-12-07T09:41:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3833",
+        "title": "v1.30.0: normal streamable-HTTP session close logs \"Error in standalone SSE writer\" (anyio.ClosedResourceError) at ERROR",
+        "updated_at": "2026-12-06T16:25:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3984",
+        "title": "Windows free-threaded Python (3.14t/3.15t): hard `pywin32` dependency and unguarded `import pywintypes` in `mcp/os/win32/utilities.py`",
+        "updated_at": "2026-12-06T13:58:45Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3979",
+        "title": "Non-object RootModel return type (RootModel[list[str]]) breaks the whole tools/list on 2025-11-25 sessions",
+        "updated_at": "2026-12-06T11:47:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3975",
+        "title": "Form elicitation fails when a multi-select field has only one string option",
+        "updated_at": "2026-12-06T05:22:07Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3889",
+        "title": "Reading a resource template makes an extra worker-thread round trip to return a value it already has",
+        "updated_at": "2026-12-06T05:18:49Z",
+        "assigned": false
+      }
+    ],
+    "vllm-project/vllm": [
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73173",
+        "title": "[Feature]: Batch invariance for hybrid GDN models (Qwen3-Next / Qwen3.5 / Qwen4): the GDN chunked prefill is exact only on 64-token splits, and VLLM_BATCH_INVARIANT rejects GDN_ATTN",
+        "updated_at": "2026-12-09T19:50:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/69358",
+        "title": "[Bug]: Built-in LMCacheConnectorV1 broken with declared dependency range lmcache>=0.5.6 (latest 0.5.8 removed lmcache.integration.vllm.vllm_v1_adapter)",
+        "updated_at": "2026-12-09T19:41:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/71494",
+        "title": "[Bug]: FlashInfer metadata builder: paged_kv_indptr staging buffer can be overwritten by the next step while its async H2D copy is still in flight",
+        "updated_at": "2026-12-09T19:38:36Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/50989",
+        "title": "[Bug]: Qwen 3.* models go into doom loop if you use strict mode with tools without arguments.",
+        "updated_at": "2026-12-09T19:25:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72247",
+        "title": "[Bug]: `ErgoResidual.process_weights_after_loading` reallocates buffer tensors out of place, leaving captured CUDA graphs with dangling pointers after weight reload",
+        "updated_at": "2026-12-09T19:22:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73115",
+        "title": "[Bug]: NixlConnector keeps a dead prefill's GPU memory mapped on MNNVL (cuda_ipc), so a replacement engine on the same GPUs fails to start",
+        "updated_at": "2026-12-09T19:16:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/66915",
+        "title": "[Feature]: AMD Ryzen AI Halo aka strix halo vLLM upstream CI",
+        "updated_at": "2026-12-09T19:15:31Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73166",
+        "title": "[Bug][ROCm] QuickReduce's default BF16->FP16 cast collapses speculative-decoding acceptance (DSpark, 8x MI325X)",
+        "updated_at": "2026-12-09T19:06:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/69888",
+        "title": "[RFC]: CPU Offloading Tier: Best-Effort KV Hint Retention",
+        "updated_at": "2026-12-09T19:04:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/60523",
+        "title": "[RFC]: Improving MooncakeConnector",
+        "updated_at": "2026-12-09T18:58:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73163",
+        "title": "[RFC]: Reject invalid Chat Completions requests before rendering",
+        "updated_at": "2026-12-09T18:53:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/69154",
+        "title": "[Bug]: GLM-5.3-Flash + MTP + prefix caching on v0.34.0 (B200, TP4): silent constant-token degeneration (\"locklock\u2026\"), MTP acceptance collapses to 0, persists for requests sharing the prefix",
+        "updated_at": "2026-12-09T18:22:36Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/71638",
+        "title": "[RFC]: Auto-enable FlashInfer PCIe IPC all-reduce for small messages on single-node PCIe hosts with full peer access",
+        "updated_at": "2026-12-09T18:13:46Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73104",
+        "title": "[Bug]: [XPU][Qwen4Exp]: Engram `cpu_offload` at TP=2 takes ~57 GiB of host RAM for  a 19 GiB PLE table (3x)",
+        "updated_at": "2026-12-09T18:04:08Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73129",
+        "title": "[Bug]: --shutdown-timeout drain is per node for a multi-node DP/EP engine: ranks on the other node hang, and in-flight requests fail",
+        "updated_at": "2026-12-09T17:59:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/69776",
+        "title": "[Feature]: [KV Connector] Support for heterogeneous GPU-CPU Prefill-Decode disaggregation",
+        "updated_at": "2026-12-09T17:57:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73130",
+        "title": "[Feature][ROCm]: Migrate off torch.compile on Qwen4",
+        "updated_at": "2026-12-09T17:56:11Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73151",
+        "title": "[Bug][KV Offload]: Tiering back-pressure counts poll lag as fs store latency and drops stores on a healthy disk",
+        "updated_at": "2026-12-09T17:39:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73159",
+        "title": "[RFC]: Decouple Adaptive Verification from Linear and Tree Speculation",
+        "updated_at": "2026-12-09T17:39:17Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72417",
+        "title": "[Chore]: Burn down the ty baseline",
+        "updated_at": "2026-12-09T17:35:17Z",
+        "assigned": false
+      }
+    ],
+    "ray-project/ray": [
+      {
+        "url": "https://github.com/ray-project/ray/issues/68960",
+        "title": "[RLlib] `TorchLearner.apply_gradients`: `torch_skip_nan_gradients=True` steps on NaN gradients, and the finiteness checks cost 2 device syncs per gradient tensor",
+        "updated_at": "2026-12-09T17:48:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68957",
+        "title": "[Data] Support hardware-accelerated storage-to-GPU prefetching",
+        "updated_at": "2026-12-09T13:14:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68958",
+        "title": "[RLlib] PPO/APPO adaptive KL coefficient is not checkpointed; restore resets it to kl_coeff",
+        "updated_at": "2026-12-09T13:03:57Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68961",
+        "title": "[RLlib] PPO's `possibly_masked_mean` indexes with a boolean mask, forcing a device sync per loss term",
+        "updated_at": "2026-12-09T13:03:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68962",
+        "title": "[RLlib] Use the fused Adam by default in `TorchLearner` when the module is on CUDA",
+        "updated_at": "2026-12-09T13:02:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68922",
+        "title": "[Serve] HTTP proxy (and replicas) leak memory on Python 3.14 with Ray 2.56.0",
+        "updated_at": "2026-12-09T12:23:05Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68778",
+        "title": "[Data] Delta DataSource V2: prune files by partition values in one pass",
+        "updated_at": "2026-12-09T03:52:54Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/67565",
+        "title": "[Data] Arithmetic and string prefixes around a column disable Parquet statistics pruning",
+        "updated_at": "2026-12-09T02:22:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68946",
+        "title": "[Dashboard] Report GPU hardware health (Xid, ECC, row remapping, throttling)",
+        "updated_at": "2026-12-09T01:04:46Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/67564",
+        "title": "[Data] min()/max() aren't answered from Parquet footer statistics",
+        "updated_at": "2026-12-08T22:15:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68780",
+        "title": "[Data] Project fusion drops upstream-only `scheduling_strategy` and `label_selector`",
+        "updated_at": "2026-12-08T19:08:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68863",
+        "title": "[Data] Default disk shuffle fails with ImportError when pyarrow has no Flight (conda-forge pyarrow)",
+        "updated_at": "2026-12-08T08:56:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68785",
+        "title": "[core] gcs_server retains dead gRPC connections indefinitely when middlebox forwarding state expires (fd exhaustion)",
+        "updated_at": "2026-12-08T07:05:47Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68808",
+        "title": "[Autoscaler][v2] Late allocations leave retry-queued requests unmatched",
+        "updated_at": "2026-12-08T07:05:42Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68817",
+        "title": "[core] ray.cancel crashes with RAY_CHECK it->second.submitted_task_ref_count > 0 on Windows",
+        "updated_at": "2026-12-08T07:05:37Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68929",
+        "title": "[Core] Broken bazel target `//src/ray/core_worker:core_worker` and stale `development.rst` reference in `.claude/skills/rebuild/SKILL.md`",
+        "updated_at": "2026-12-08T07:04:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68936",
+        "title": "[Train] Transformers RayTrainReportCallback reports a previous attempt's checkpoint after a restart from scratch",
+        "updated_at": "2026-12-08T07:04:05Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68886",
+        "title": "[Data] PowerTransformer fails or overflows on integer columns",
+        "updated_at": "2026-12-08T04:30:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68885",
+        "title": "[Train] XGBoost RayTrainReportCallback: duplicate final checkpoint when resuming, stale best_iteration with early stopping",
+        "updated_at": "2026-12-08T02:56:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/65879",
+        "title": "[Serve] [RFC] Computed Retry-After for backpressure rejections",
+        "updated_at": "2026-12-08T01:45:25Z",
+        "assigned": false
+      }
+    ],
+    "pytorch/pytorch": [
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208535",
+        "title": "ShapesSpec - wrapper functions torch.compile compatibility",
+        "updated_at": "2026-12-09T19:52:37Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208881",
+        "title": "[TunableOp] Managed mode follow-ups from #205567",
+        "updated_at": "2026-12-09T19:50:17Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208790",
+        "title": "torch.cuda.MemPool destructor aborts a forked child (CUDA error: initialization error)",
+        "updated_at": "2026-12-09T19:49:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208042",
+        "title": "`custom_op` with `list[Optional[Tensor]]` silently skips autograd when input list contains `None`",
+        "updated_at": "2026-12-09T19:41:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208697",
+        "title": "Optimizer.step() on CPU-only parameters creates a CUDA context (_accelerator_graph_capture_health_check)",
+        "updated_at": "2026-12-09T19:35:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208804",
+        "title": "Inductor crashes on scalar index_fill with an unbacked index length",
+        "updated_at": "2026-12-09T19:31:15Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/202458",
+        "title": "ModuleTracker backward on XPU can SIGABRT during interpreter shutdown",
+        "updated_at": "2026-12-09T19:15:55Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208678",
+        "title": "[inductor] `torch.lerp` with a Python float weight >= 0.5 gives different results than eager on CUDA",
+        "updated_at": "2026-12-09T19:14:44Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208679",
+        "title": "[inductor] `emulate_precision_casts` does not round the bf16 output of `add(..., alpha=...)` on CUDA",
+        "updated_at": "2026-12-09T19:14:40Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/205624",
+        "title": "[inductor] Mix-order reduction asserts \"3072 v.s. 192\" when ordinary fusion merges split reductions with different original shapes",
+        "updated_at": "2026-12-09T18:46:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/198596",
+        "title": "DISABLED test_rerun_then_pass (test.junit_xml_testdata.pytest_suite.TestJunitOutcomes)",
+        "updated_at": "2026-12-09T18:41:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/198595",
+        "title": "DISABLED test_rerun_then_pass (__main__.TestJunitOutcomes)",
+        "updated_at": "2026-12-09T18:41:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/206923",
+        "title": "[inductor] batch_invariant: looped and split reductions still pick their config from the batch-size hint",
+        "updated_at": "2026-12-09T18:32:58Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208536",
+        "title": "ShapesSpec Out-of-range error incorrect attribution",
+        "updated_at": "2026-12-09T18:16:41Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/207964",
+        "title": "`torch.nn.utils.weight_norm` on `None` parameter (e.g., `bias=False`) raises `TypeError` and permanently corrupts module",
+        "updated_at": "2026-12-09T17:55:11Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/207456",
+        "title": "[Dynamo][SymbolicShapes] Slicing with data-dependent 1-element tensor indices crashes with InternalTorchDynamoError: PendingUnbackedSymbolNotFound",
+        "updated_at": "2026-12-09T17:51:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/205658",
+        "title": "[CPU] relu, clamp, hardtanh and relu6 are 1.6-3x slower on main since #200101",
+        "updated_at": "2026-12-09T17:47:34Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/206817",
+        "title": "[SDPA] cuDNN backward still returns NaN dQ on B200 (sm_100) with 2.15.0 / cuDNN 9.26 and nightly / cuDNN 9.28: head_dim=256, bool attn_mask, short sequences",
+        "updated_at": "2026-12-09T17:06:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/207928",
+        "title": "`torch.while_loop` backward masks out complex tensors via `is_floating_point`, causing `AssertionError`",
+        "updated_at": "2026-12-09T17:00:36Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208016",
+        "title": "`torch.compile(backend=\"aot_eager_decomp_partition\")` raises `AssertionError` on `x.data = y` input mutation",
+        "updated_at": "2026-12-09T16:44:14Z",
+        "assigned": false
+      }
+    ]
+  },
+  "complete": true
+}
