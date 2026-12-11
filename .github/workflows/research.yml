@@ -29,23 +29,13 @@ jobs:
       - name: Discover and checkpoint
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PUBLISH_STAGES: '1'
           EVENT: ${{ github.event_name }}
         run: |
           if [ "$EVENT" = schedule ]; then
             hour=$(TZ=Europe/Amsterdam date +%H)
             case "$hour" in 17|20|21) ;; *) exit 0 ;; esac
           fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 research_engine.py
-      - name: Persist checkpoint
-        if: always()
-        run: |
-          if [ -d state ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add state/
-            if ! git diff --cached --quiet; then
-              git commit -m "Checkpoint research discovery"
-              git pull --rebase
-              git push
-            fi
-          fi
