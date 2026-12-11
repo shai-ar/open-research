@@ -6,7 +6,7 @@ An independent initiative by shai-ar to advance AI engineering, security, reliab
 
 Discover → verify → reproduce → investigate → test → propose upstream → document outcomes.
 
-Daily research radar: 17:00 Europe/Amsterdam. Prioritize maintainer needs, reproducible evidence and sustained collaboration over contribution counts.
+Hourly research and engineering worker at :10 Europe/Amsterdam; consolidated daily radar target: 17:00. Prioritize maintainer needs, reproducible evidence and sustained collaboration over contribution counts.
 
 ## Organization
 
@@ -25,3 +25,24 @@ Verify issue status and existing work; respect upstream contribution and AI poli
 ## Scope
 
 AI/ML systems, inference optimization, agentic AI and MCP, security, distributed reliability, edge cases, regression testing and research reproducibility.
+
+## Engineering status (2026-12-11)
+
+- [PR #1](https://github.com/shai-ar/open-research/pull/1): initial resumable discovery engine and CI workflow, merged.
+- [PR #3](https://github.com/shai-ar/open-research/pull/3): cross-date API cooldown, merged.
+- [PR #4](https://github.com/shai-ar/open-research/pull/4): per-stage remote checkpoint publication and fail-closed readback reconciliation, pending merge. [CI run #9](https://github.com/shai-ar/open-research/actions/runs/48770639348) passed on revision `00af91a`; subsequent revisions require validation.
+
+## Architecture and usage
+
+`research_engine.py` discovers candidate issues from MCP Python SDK, vLLM, Ray and PyTorch. JSON checkpoints in `state/` record completed repositories and cooldowns. Candidates are not verified contribution opportunities. GitHub Actions runs tests and discovery; PR #4 adds synchronous checkpoint publication before further discovery.
+
+Use Python 3.11+ with standard library dependencies. Run tests: `python3 -m unittest discover -s tests -v`. For live discovery, supply an authorized `GITHUB_TOKEN` through the environment and run `python3 research_engine.py` from the repository root. Never commit credentials.
+
+## Remaining acceptance gates
+
+- [ ] Merge validated per-stage checkpoint changes and demonstrate live fresh-runner recovery.
+- [ ] Durable idempotent report outbox and conflict reconciliation.
+- [ ] Verify assignments, overlapping PRs and upstream contribution policies.
+- [ ] Scheduling delay tolerance and least-privilege review.
+- [ ] Isolated pinned CPU reproduction and recorded evidence.
+- [ ] Maintain issue tracking, recovery ledger and research reports; reconcile project boards when access permits.
