@@ -61,7 +61,15 @@ def run(root, token, getter=fetch, day=None, clock=time.time, persist=lambda: No
     day = day or datetime.now(ZoneInfo("Europe/Amsterdam")).date().isoformat()
     path = Path(root)/"state"/(day+".json")
     state = json.loads(path.read_text()) if path.exists() else {"date":day,"repos":{}}
-    if state.get("retry_at", 0) > clock():
+    # A rate-limit deadline survives Amsterdam midnight and process restarts.
+    now = clock()
+    for previous in path.parent.glob("????-??-??.json"):
+        if previous.name > path.name:
+            continue
+        checkpoint = json.loads(previous.read_text())
+        if checkpoint.get("retry_at", 0) > now:
+            return state
+    if state.get("retry_at", 0) > now:
         return state
     for repo in REPOS:
         if repo in state["repos"]: continue
