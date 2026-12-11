@@ -30,7 +30,7 @@ AI/ML systems, inference optimization, agentic AI and MCP, security, distributed
 
 - [PR #1](https://github.com/shai-ar/open-research/pull/1): initial resumable discovery engine and CI workflow, merged.
 - [PR #3](https://github.com/shai-ar/open-research/pull/3): cross-date API cooldown, merged.
-- [PR #4](https://github.com/shai-ar/open-research/pull/4): per-stage remote checkpoint publication and fail-closed readback reconciliation, pending merge. [CI run #9](https://github.com/shai-ar/open-research/actions/runs/48770639348) passed on revision `00af91a`; subsequent revisions require validation.
+- [PR #4](https://github.com/shai-ar/open-research/pull/4): per-stage remote checkpoint publication and fail-closed readback reconciliation, merged at `37c66ae` after [CI run #10](https://github.com/shai-ar/open-research/actions/runs/48785815562) passed. Live recovery remains unverified.
 
 ## Architecture and usage
 
@@ -40,9 +40,11 @@ Use Python 3.11+ with standard library dependencies. Run tests: `python3 -m unit
 
 ## Remaining acceptance gates
 
-- [ ] Merge validated per-stage checkpoint changes and demonstrate live fresh-runner recovery.
+- [ ] Demonstrate live fresh-runner recovery (checkpoint implementation already merged).
 - [ ] Durable idempotent report outbox and conflict reconciliation.
 - [ ] Verify assignments, overlapping PRs and upstream contribution policies.
 - [ ] Scheduling delay tolerance and least-privilege review.
 - [ ] Isolated pinned CPU reproduction and recorded evidence.
 - [ ] Maintain issue tracking, recovery ledger and research reports; reconcile project boards when access permits.
+
+Recovery tracking: [issue #5](https://github.com/shai-ar/open-research/issues/5). Worker 3 owns the independent scheduling review; the specialist retains report outbox and recovery implementation ownership.
