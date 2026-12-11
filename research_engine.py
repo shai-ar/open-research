@@ -1,5 +1,5 @@
 """Bounded, resumable GitHub issue discovery; candidates are not verified contributions."""
-import json, os, time, tempfile
+import json, os, time, tempfile, subprocess
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -92,5 +92,19 @@ def run(root, token, getter=fetch, day=None, clock=time.time, persist=lambda: No
     atomic(path,state)
     return state
 
+def publish_stage():
+    # Fail closed: never fetch the next repository until the checkpoint is pushed.
+    def git(*args):
+        return subprocess.run(["git", *args], check=True, timeout=45)
+    git("add", "state/")
+    changed = subprocess.run(["git", "diff", "--cached", "--quiet"], timeout=45)
+    if changed.returncode == 0:
+        return
+    if changed.returncode != 1:
+        changed.check_returncode()
+    git("commit", "-m", "Checkpoint research stage")
+    git("push")
+
 if __name__ == "__main__":
-    run(".",os.environ["GITHUB_TOKEN"])
+    run(".",os.environ["GITHUB_TOKEN"],
+        persist=publish_stage if os.environ.get("PUBLISH_STAGES") == "1" else lambda: None)
