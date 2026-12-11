@@ -27,12 +27,36 @@ class StagePublicationTests(unittest.TestCase):
             self.assertEqual(len(snapshots), len(engine.REPOS)-1)
             self.assertTrue(snapshots[-1]["complete"])
 
+    def _push_failure(self, remote, error=None):
+        return [subprocess.CompletedProcess([], 0),
+                subprocess.CompletedProcess([], 1),
+                subprocess.CompletedProcess([], 0),
+                error or subprocess.CalledProcessError(1, ["git", "push"]),
+                subprocess.CompletedProcess([], 0, stdout="abc123\n"),
+                subprocess.CompletedProcess([], 0, stdout="refs/remotes/origin/main\n"),
+                remote]
+
     @patch("research_engine.subprocess.run")
     def test_push_failure_propagates(self, command):
-        command.side_effect = [subprocess.CompletedProcess([], 0),
-                               subprocess.CompletedProcess([], 1),
-                               subprocess.CompletedProcess([], 0),
-                               subprocess.CalledProcessError(1, ["git", "push"])]
+        command.side_effect = self._push_failure(
+            subprocess.CompletedProcess([], 0, stdout="different\trefs/heads/main\n"))
         with self.assertRaises(subprocess.CalledProcessError):
             engine.publish_stage()
-        self.assertEqual(command.call_args.args[0], ["git", "push"])
+        self.assertEqual(command.call_args.args[0],
+                         ["git", "ls-remote", "--exit-code", "origin", "refs/heads/main"])
+
+    @patch("research_engine.subprocess.run")
+    def test_acknowledgement_lost_after_publication(self, command):
+        command.side_effect = self._push_failure(
+            subprocess.CompletedProcess([], 0, stdout="abc123\trefs/heads/main\n"),
+            subprocess.TimeoutExpired(["git", "push"], 45))
+        engine.publish_stage()
+        self.assertEqual(command.call_count, 7)
+
+    @patch("research_engine.subprocess.run")
+    def test_readback_unavailable_fails_closed(self, command):
+        command.side_effect = self._push_failure(
+            subprocess.CalledProcessError(2, ["git", "ls-remote"]))
+        with self.assertRaises(subprocess.CalledProcessError):
+            engine.publish_stage()
+        self.assertEqual(command.call_count, 7)
