@@ -103,7 +103,22 @@ def publish_stage():
     if changed.returncode != 1:
         changed.check_returncode()
     git("commit", "-m", "Checkpoint research stage")
-    git("push")
+    # Read back the exact destination; never force-push or overwrite a conflict.
+    # A successful push can still be followed by a transport error.
+    try:
+        git("push")
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        local = subprocess.run(["git", "rev-parse", "HEAD"], check=True,
+                               timeout=45, capture_output=True, text=True).stdout.strip()
+        upstream = subprocess.run(["git", "rev-parse", "--symbolic-full-name", "@{upstream}"],
+                                  check=True, timeout=45, capture_output=True, text=True).stdout.strip()
+        if not upstream.startswith("refs/remotes/origin/"):
+            raise
+        target = "refs/heads/" + upstream.removeprefix("refs/remotes/origin/")
+        remote = subprocess.run(["git", "ls-remote", "--exit-code", "origin", target],
+                                check=True, timeout=45, capture_output=True, text=True).stdout.splitlines()
+        if len(remote) != 1 or remote[0].split() != [local, target]:
+            raise
 
 if __name__ == "__main__":
     run(".",os.environ["GITHUB_TOKEN"],
