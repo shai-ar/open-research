@@ -3,7 +3,8 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: '0 15,16,19 * * *'
+    - cron: '12 17,20,21 * * *'
+      timezone: 'Europe/Amsterdam'
 permissions:
   contents: read
 concurrency:
@@ -30,12 +31,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PUBLISH_STAGES: '1'
-          EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" = schedule ]; then
-            hour=$(TZ=Europe/Amsterdam date +%H)
-            case "$hour" in 17|20|21) ;; *) exit 0 ;; esac
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 research_engine.py
