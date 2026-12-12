@@ -121,5 +121,8 @@ def publish_stage():
             raise
 
 if __name__ == "__main__":
-    run(".",os.environ["GITHUB_TOKEN"],
+    result = run(".",os.environ["GITHUB_TOKEN"],
         persist=publish_stage if os.environ.get("PUBLISH_STAGES") == "1" else lambda: None)
+
+    if not result.get("complete", False):
+        raise SystemExit("Discovery incomplete; durable checkpoint retained for recovery")
