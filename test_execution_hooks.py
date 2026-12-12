@@ -17,7 +17,8 @@ class EvidenceTests(unittest.TestCase):
         old = now - timedelta(hours=3)
         recent = now - timedelta(hours=1)
         self.assertEqual(stale_slots([old, recent], {}, now), [old.isoformat()])
-        self.assertEqual(stale_slots([old], {old.isoformat(): {}}, now), [])
+        self.assertEqual(stale_slots([old], {old.isoformat(): {}}, now), [old.isoformat()])
+        self.assertEqual(stale_slots([old], {old.isoformat(): {"slot": old.isoformat()}}, now), [])
 
     def test_deferred_not_success(self):
         self.assertEqual(assess({"slot":"slot","status":"deferred"}, "slot", None, lambda _: True, lambda _: True), "deferred")
