@@ -98,27 +98,29 @@ def publish_stage():
         return subprocess.run(["git", *args], check=True, timeout=45)
     git("add", "state/")
     changed = subprocess.run(["git", "diff", "--cached", "--quiet"], timeout=45)
-    if changed.returncode == 0:
-        return
-    if changed.returncode != 1:
+    if changed.returncode not in (0, 1):
         changed.check_returncode()
-    git("commit", "-m", "Checkpoint research stage")
-    # Read back the exact destination; never force-push or overwrite a conflict.
-    # A successful push can still be followed by a transport error.
+    if changed.returncode == 1:
+        git("commit", "-m", "Checkpoint research stage")
+    def read(*args):
+        return subprocess.run(["git", *args], check=True, timeout=45,
+                              capture_output=True, text=True).stdout.strip()
+    local = read("rev-parse", "HEAD")
+    upstream = read("rev-parse", "--symbolic-full-name", "@{upstream}")
+    if not upstream.startswith("refs/remotes/origin/"):
+        raise RuntimeError("Unexpected checkpoint upstream")
+    target = "refs/heads/" + upstream.removeprefix("refs/remotes/origin/")
+    def published():
+        return read("ls-remote", "--exit-code", "origin", target).split() == [local, target]
+    if published():
+        return
     try:
-        git("push")
+        git("push", "origin", "HEAD:" + target)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-        local = subprocess.run(["git", "rev-parse", "HEAD"], check=True,
-                               timeout=45, capture_output=True, text=True).stdout.strip()
-        upstream = subprocess.run(["git", "rev-parse", "--symbolic-full-name", "@{upstream}"],
-                                  check=True, timeout=45, capture_output=True, text=True).stdout.strip()
-        if not upstream.startswith("refs/remotes/origin/"):
+        if not published():
             raise
-        target = "refs/heads/" + upstream.removeprefix("refs/remotes/origin/")
-        remote = subprocess.run(["git", "ls-remote", "--exit-code", "origin", target],
-                                check=True, timeout=45, capture_output=True, text=True).stdout.splitlines()
-        if len(remote) != 1 or remote[0].split() != [local, target]:
-            raise
+    if not published():
+        raise RuntimeError("Checkpoint remote readback mismatch")
 
 if __name__ == "__main__":
     result = run(".",os.environ["GITHUB_TOKEN"],
