@@ -4,7 +4,7 @@ import re
 
 def assess(receipt, expected_slot, now, verify_commit, verify_ci):
     """Return a conservative state; verifiers must independently read remote evidence."""
-    if not receipt or receipt.get("slot") != expected_slot:
+    if not isinstance(receipt, dict) or receipt.get("slot") != expected_slot:
         return "missing"
     if receipt.get("status") == "deferred":
         return "deferred"
@@ -22,4 +22,5 @@ def stale_slots(expected_slots, receipts, now, grace=timedelta(hours=2)):
     if now.tzinfo is None:
         raise ValueError("timezone-aware clock required")
     return [slot.isoformat() for slot in expected_slots
-            if now - slot >= grace and slot.isoformat() not in receipts]
+            if now - slot >= grace and not (isinstance(receipts.get(slot.isoformat()), dict)
+                and receipts[slot.isoformat()].get("slot") == slot.isoformat())]
