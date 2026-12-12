@@ -38,6 +38,10 @@ AI/ML systems, inference optimization, agentic AI and MCP, security, distributed
 
 Use Python 3.11+ with standard library dependencies. Run tests: `python3 -m unittest discover -s tests -v`. For live discovery, supply an authorized `GITHUB_TOKEN` through the environment and run `python3 research_engine.py` from the repository root. Never commit credentials.
 
+## Proposed scheduling correction (PR #7)
+
+The review branch schedules discovery at 17:12, 20:12 and 21:12 Europe/Amsterdam using timezone-aware cron. Delayed scheduled runs are not rejected by a wall-clock guard. Manual dispatch and job permissions are unchanged. This is a draft change; CI and live scheduling verification are pending.
+
 ## Remaining acceptance gates
 
 - [ ] Demonstrate live fresh-runner recovery (checkpoint implementation already merged).
