@@ -1,0 +1,17 @@
+name: Ray include paths contract
+on:
+  pull_request:
+    paths:
+      - experiments/ray_include_paths.py
+      - .github/workflows/ray-include-paths.yml
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 experiments/ray_include_paths.py -v
