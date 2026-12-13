@@ -48,3 +48,26 @@ Use Python 3.11+ with standard library dependencies. Run tests: `python3 -m unit
 - [ ] Maintain issue tracking, recovery ledger and research reports; reconcile project boards when access permits.
 
 Recovery tracking: [issue #5](https://github.com/shai-ar/open-research/issues/5). Worker 3 owns the independent scheduling review; the specialist retains report outbox and recovery implementation ownership.
+
+## Engineering portfolio and project alignment (2026-12-13)
+
+[Engineering portfolio](https://github.com/shai-ar/engineering-portfolio) is the broader engineering knowledge base. Open Research is the upstream contribution and reproducibility workstream, not a replacement for the portfolio. Related projects: [engineering intelligence lab](https://github.com/shai-ar/engineering-intelligence-lab), [engineering research lab](https://github.com/shai-ar/ai-engineering-research-lab), [application security](https://github.com/shai-ar/appsec-engineering-lab), [DevSecOps](https://github.com/shai-ar/devsecops-platform), [API security](https://github.com/shai-ar/api-security-engineering), [LLM security](https://github.com/shai-ar/llm-security-platform), [vulnerability management](https://github.com/shai-ar/vulnerability-management), [secure travel architecture](https://github.com/shai-ar/secure-travel-architecture). Links identify related work, not verified integration or production deployment.
+
+### Active contribution register
+
+[Recovery PR #8](https://github.com/shai-ar/open-research/pull/8): corrected test CI passed at 77127d1; remaining recovery gates open. [Research index #9](https://github.com/shai-ar/open-research/pull/9): ten candidates. Independent contribution PRs:
+
+| PR | Topic | Evidence status |
+|---|---|---|
+| [10](https://github.com/shai-ar/open-research/pull/10) | Retry cap | Pinned-source regression passed, [CI](https://github.com/shai-ar/open-research/actions/runs/49045227073) |
+| [11](https://github.com/shai-ar/open-research/pull/11) | Mooncake test wait | Candidate |
+| [12](https://github.com/shai-ar/open-research/pull/12) | Shard integrity | Candidate |
+| [13](https://github.com/shai-ar/open-research/pull/13) | Producer failure | Candidate |
+| [14](https://github.com/shai-ar/open-research/pull/14) | Checkpoint provenance | Candidate |
+| [15](https://github.com/shai-ar/open-research/pull/15) | KL restoration | Candidate |
+| [16](https://github.com/shai-ar/open-research/pull/16) | RPC recovery | Candidate |
+| [17](https://github.com/shai-ar/open-research/pull/17) | Streaming JSON | Candidate |
+| [18](https://github.com/shai-ar/open-research/pull/18) | Ingestion validation | Standalone contract model; CI and upstream integration not yet verified |
+| [19](https://github.com/shai-ar/open-research/pull/19) | Schema consistency | Candidate |
+
+Each project retains its own source, tests, license and release gates. Share verified lessons through links to immutable commits and test runs, not copied credentials or unsupported deployment claims. Portfolio synchronization is documentation-level only; cross-repository writes require separate authorization.
