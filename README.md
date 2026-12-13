@@ -38,6 +38,10 @@ AI/ML systems, inference optimization, agentic AI and MCP, security, distributed
 
 Use Python 3.11+ with standard library dependencies. Run tests: `python3 -m unittest discover -s tests -v`. For live discovery, supply an authorized `GITHUB_TOKEN` through the environment and run `python3 research_engine.py` from the repository root. Never commit credentials.
 
+## Proposed scheduling correction (PR #7)
+
+The review branch schedules discovery at 17:12, 20:12 and 21:12 Europe/Amsterdam using timezone-aware cron. Delayed scheduled runs are not rejected by a wall-clock guard. Manual dispatch and job permissions are unchanged. This is a draft change. Baseline CI [run #13](https://github.com/shai-ar/open-research/actions/runs/48909338868) passed before the scheduling regression tests were added. `tests/test_scheduling_contract.py` checks the workflow contract, seasonal UTC offsets, absence of runtime hour rejection, manual dispatch, test dependency and permission/concurrency boundaries. Run `python3 -m unittest discover -s tests -v`. [CI run #22](https://github.com/shai-ar/open-research/actions/runs/48960989753) passed the unittest discovery step at `3169e07`; the production discovery job was correctly skipped on the PR. Maintainer review, CI on this documentation update, and live scheduler verification remain pending. The scheduler owns timing; the engine owns durable recovery. The contract tests do not simulate GitHub's scheduler or prove live delivery.
+
 ## Remaining acceptance gates
 
 - [ ] Demonstrate live fresh-runner recovery (checkpoint implementation already merged).
@@ -59,3 +63,25 @@ Recovery tracking: [issue #5](https://github.com/shai-ar/open-research/issues/5)
 CI run [14](https://github.com/shai-ar/open-research/actions/runs/48938627794) passed before the root-level hook tests were explicitly included; it is not evidence that those tests passed. CI now runs `python3 -m unittest -v test_execution_hooks` in addition to the existing suite. Malformed receipts no longer suppress missing-slot detection. Fresh CI is required. Repository-owned execution, independent verification, durable receipts and an outbox remain integration gates; hosted scheduler internals are not controlled by this repository.
 
 Production discovery now exits nonzero when its durable checkpoint is incomplete, so an interrupted or deferred discovery cannot masquerade as a successful workflow. A later invocation must resume from the checkpoint. CI [18](https://github.com/shai-ar/open-research/actions/runs/48960743124) passed on the preceding revision; fresh CI is required for this change.
+## Engineering portfolio and project alignment (2026-12-13)
+
+[Engineering portfolio](https://github.com/shai-ar/engineering-portfolio) is the broader engineering knowledge base. Open Research is the upstream contribution and reproducibility workstream, not a replacement for the portfolio. Related projects: [engineering intelligence lab](https://github.com/shai-ar/engineering-intelligence-lab), [engineering research lab](https://github.com/shai-ar/ai-engineering-research-lab), [application security](https://github.com/shai-ar/appsec-engineering-lab), [DevSecOps](https://github.com/shai-ar/devsecops-platform), [API security](https://github.com/shai-ar/api-security-engineering), [LLM security](https://github.com/shai-ar/llm-security-platform), [vulnerability management](https://github.com/shai-ar/vulnerability-management), [secure travel architecture](https://github.com/shai-ar/secure-travel-architecture). Links identify related work, not verified integration or production deployment.
+
+### Active contribution register
+
+[Recovery PR #8](https://github.com/shai-ar/open-research/pull/8): corrected test CI passed at 77127d1; remaining recovery gates open. [Research index #9](https://github.com/shai-ar/open-research/pull/9): ten candidates. Independent contribution PRs:
+
+| PR | Topic | Evidence status |
+|---|---|---|
+| [10](https://github.com/shai-ar/open-research/pull/10) | Retry cap | Pinned-source regression passed, [CI](https://github.com/shai-ar/open-research/actions/runs/49045227073) |
+| [11](https://github.com/shai-ar/open-research/pull/11) | Mooncake test wait | Candidate |
+| [12](https://github.com/shai-ar/open-research/pull/12) | Shard integrity | Candidate |
+| [13](https://github.com/shai-ar/open-research/pull/13) | Producer failure | Candidate |
+| [14](https://github.com/shai-ar/open-research/pull/14) | Checkpoint provenance | Candidate |
+| [15](https://github.com/shai-ar/open-research/pull/15) | KL restoration | Candidate |
+| [16](https://github.com/shai-ar/open-research/pull/16) | RPC recovery | Candidate |
+| [17](https://github.com/shai-ar/open-research/pull/17) | Streaming JSON | Candidate |
+| [18](https://github.com/shai-ar/open-research/pull/18) | Ingestion validation | Standalone contract model; CI and upstream integration not yet verified |
+| [19](https://github.com/shai-ar/open-research/pull/19) | Schema consistency | Candidate |
+
+Each project retains its own source, tests, license and release gates. Share verified lessons through links to immutable commits and test runs, not copied credentials or unsupported deployment claims. Portfolio synchronization is documentation-level only; cross-repository writes require separate authorization.
