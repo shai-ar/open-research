@@ -6,7 +6,7 @@ An independent initiative by shai-ar to advance AI engineering, security, reliab
 
 Discover → verify → reproduce → investigate → test → propose upstream → document outcomes.
 
-Hourly research and engineering worker at :10 Europe/Amsterdam; consolidated daily radar target: 17:00. Prioritize maintainer needs, reproducible evidence and sustained collaboration over contribution counts.
+Prioritize maintainer needs, reproducible evidence and sustained collaboration over contribution counts.
 
 ## Organization
 
@@ -51,7 +51,7 @@ The review branch schedules discovery at 17:12, 20:12 and 21:12 Europe/Amsterdam
 - [ ] Isolated pinned CPU reproduction and recorded evidence.
 - [ ] Maintain issue tracking, recovery ledger and research reports; reconcile project boards when access permits.
 
-Recovery tracking: [issue #5](https://github.com/shai-ar/open-research/issues/5). Worker 3 owns the independent scheduling review; the specialist retains report outbox and recovery implementation ownership.
+Recovery tracking: [issue #5](https://github.com/shai-ar/open-research/issues/5). Scheduling review and report outbox recovery are tracked separately.
 
 
 ### Evidence-gated execution (proposed)
