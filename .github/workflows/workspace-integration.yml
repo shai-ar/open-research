@@ -1,0 +1,22 @@
+name: Workspace integration
+on:
+  pull_request:
+    paths:
+      - tools/sync_workspace.py
+      - .github/workflows/workspace-integration.yml
+      - docs/credential-policy.md
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Clone public projects
+        run: python3 tools/sync_workspace.py "$RUNNER_TEMP/engineering-workspace"
+      - name: Verify repeat synchronization
+        run: python3 tools/sync_workspace.py "$RUNNER_TEMP/engineering-workspace"
