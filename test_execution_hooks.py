@@ -18,7 +18,19 @@ class EvidenceTests(unittest.TestCase):
         recent = now - timedelta(hours=1)
         self.assertEqual(stale_slots([old, recent], {}, now), [old.isoformat()])
         self.assertEqual(stale_slots([old], {old.isoformat(): {}}, now), [old.isoformat()])
-        self.assertEqual(stale_slots([old], {old.isoformat(): {"slot": old.isoformat()}}, now), [])
+        self.assertEqual(stale_slots([old], {old.isoformat(): {"slot": old.isoformat()}}, now), [old.isoformat()])
 
     def test_deferred_not_success(self):
         self.assertEqual(assess({"slot":"slot","status":"deferred"}, "slot", None, lambda _: True, lambda _: True), "deferred")
+
+    def test_overdue_requires_verified_evidence(self):
+        now = datetime(2026, 12, 12, 6, tzinfo=timezone.utc)
+        old = now - timedelta(hours=3)
+        key = old.isoformat()
+        receipt = {"slot": key, "commit": "a"*40}
+        for commit_ok, ci_ok in [(False, False), (False, True), (True, False), (True, True)]:
+            self.assertEqual(stale_slots([old], {key: receipt}, now,
+                verify_commit=lambda _: commit_ok, verify_ci=lambda _: ci_ok),
+                [] if commit_ok and ci_ok else [key])
+        self.assertEqual(stale_slots([old], {key: dict(receipt, status="deferred")}, now,
+            verify_commit=lambda _: True, verify_ci=lambda _: True), [key])
