@@ -27,19 +27,20 @@ class StagePublicationTests(unittest.TestCase):
             self.assertEqual(len(snapshots), len(engine.REPOS)-1)
             self.assertTrue(snapshots[-1]["complete"])
 
-    def _push_failure(self, remote, error=None):
+    def _scenario(self, dirty=True):
         return [subprocess.CompletedProcess([], 0),
-                subprocess.CompletedProcess([], 1),
-                subprocess.CompletedProcess([], 0),
-                error or subprocess.CalledProcessError(1, ["git", "push"]),
+                subprocess.CompletedProcess([], int(dirty))] + (
+                [subprocess.CompletedProcess([], 0)] if dirty else []) + [
                 subprocess.CompletedProcess([], 0, stdout="abc123\n"),
-                subprocess.CompletedProcess([], 0, stdout="refs/remotes/origin/main\n"),
-                remote]
+                subprocess.CompletedProcess([], 0, stdout="refs/remotes/origin/main\n")]
+
+    def _remote(self, sha):
+        return subprocess.CompletedProcess([], 0, stdout=sha+"\trefs/heads/main\n")
 
     @patch("research_engine.subprocess.run")
     def test_push_failure_propagates(self, command):
-        command.side_effect = self._push_failure(
-            subprocess.CompletedProcess([], 0, stdout="different\trefs/heads/main\n"))
+        command.side_effect = self._scenario() + [self._remote("different"),
+            subprocess.CalledProcessError(1, ["git", "push"]), self._remote("different")]
         with self.assertRaises(subprocess.CalledProcessError):
             engine.publish_stage()
         self.assertEqual(command.call_args.args[0],
@@ -47,16 +48,39 @@ class StagePublicationTests(unittest.TestCase):
 
     @patch("research_engine.subprocess.run")
     def test_acknowledgement_lost_after_publication(self, command):
-        command.side_effect = self._push_failure(
-            subprocess.CompletedProcess([], 0, stdout="abc123\trefs/heads/main\n"),
-            subprocess.TimeoutExpired(["git", "push"], 45))
+        command.side_effect = self._scenario() + [self._remote("different"),
+            subprocess.TimeoutExpired(["git", "push"], 45),
+            self._remote("abc123"), self._remote("abc123")]
         engine.publish_stage()
-        self.assertEqual(command.call_count, 7)
+        self.assertEqual(command.call_count, 9)
 
     @patch("research_engine.subprocess.run")
     def test_readback_unavailable_fails_closed(self, command):
-        command.side_effect = self._push_failure(
-            subprocess.CalledProcessError(2, ["git", "ls-remote"]))
+        command.side_effect = self._scenario() + [self._remote("different"),
+            subprocess.CompletedProcess([], 0),
+            subprocess.CalledProcessError(2, ["git", "ls-remote"])]
         with self.assertRaises(subprocess.CalledProcessError):
             engine.publish_stage()
-        self.assertEqual(command.call_count, 7)
+        self.assertEqual(command.call_count, 8)
+
+    @patch("research_engine.subprocess.run")
+    def test_clean_index_recovers_unpublished_commit(self, command):
+        command.side_effect = self._scenario(False) + [self._remote("different"),
+            subprocess.CompletedProcess([], 0), self._remote("abc123")]
+        engine.publish_stage()
+        commands = [c.args[0] for c in command.call_args_list]
+        self.assertIn(["git", "push", "origin", "HEAD:refs/heads/main"], commands)
+        self.assertFalse(any(c[1] == "commit" for c in commands))
+
+    @patch("research_engine.subprocess.run")
+    def test_clean_index_already_published(self, command):
+        command.side_effect = self._scenario(False) + [self._remote("abc123")]
+        engine.publish_stage()
+        self.assertEqual(command.call_count, 5)
+
+    @patch("research_engine.subprocess.run")
+    def test_successful_push_wrong_remote_fails_closed(self, command):
+        command.side_effect = self._scenario(False) + [self._remote("different"),
+            subprocess.CompletedProcess([], 0), self._remote("different")]
+        with self.assertRaises(RuntimeError):
+            engine.publish_stage()
