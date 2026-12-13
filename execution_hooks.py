@@ -17,10 +17,18 @@ def assess(receipt, expected_slot, now, verify_commit, verify_ci):
         return "committed"
     return "ci_verified"
 
-def stale_slots(expected_slots, receipts, now, grace=timedelta(hours=2)):
-    """Find overdue slots without receipts; UTC timestamps avoid DST ambiguity."""
-    if now.tzinfo is None:
+def stale_slots(expected_slots, receipts, now, grace=timedelta(hours=2), *,
+                verify_commit=lambda _: False, verify_ci=lambda _: False):
+    """Return overdue slots unless independently verified evidence exists."""
+    if now.utcoffset() is None:
         raise ValueError("timezone-aware clock required")
-    return [slot.isoformat() for slot in expected_slots
-            if now - slot >= grace and not (isinstance(receipts.get(slot.isoformat()), dict)
-                and receipts[slot.isoformat()].get("slot") == slot.isoformat())]
+    overdue = []
+    for slot in expected_slots:
+        if slot.utcoffset() is None:
+            raise ValueError("timezone-aware slot required")
+        if now.astimezone(timezone.utc) - slot.astimezone(timezone.utc) < grace:
+            continue
+        key = slot.isoformat()
+        if assess(receipts.get(key), key, now, verify_commit, verify_ci) != "ci_verified":
+            overdue.append(key)
+    return overdue
