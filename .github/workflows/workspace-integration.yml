@@ -1,10 +1,6 @@
 name: Workspace integration
 on:
   pull_request:
-    paths:
-      - tools/sync_workspace.py
-      - .github/workflows/workspace-integration.yml
-      - docs/credential-policy.md
   workflow_dispatch:
 permissions:
   contents: read
