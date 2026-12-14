@@ -17,8 +17,8 @@ class WatchdogTests(unittest.TestCase):
         now = datetime.now(timezone.utc)
         slot = now - timedelta(hours=3)
         backend = Backend()
-        calls = []
-        dispatch = lambda slot, key: calls.append(key)
+        calls = set()
+        dispatch = lambda slot, key: calls.add(key)
         for _ in range(2):
             self.assertEqual(reconcile([slot], now, backend, lambda _: False, lambda _: False, dispatch), [slot.isoformat()])
         self.assertEqual(len(calls), 1)
@@ -38,3 +38,18 @@ class WatchdogTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Conflicting dispatch"):
             reconcile([slot], now, backend, lambda _: False, lambda _: False,
                       lambda *_: self.fail("unexpected dispatch"))
+
+    def test_interrupted_dispatch_replays_durable_intent(self):
+        now = datetime.now(timezone.utc)
+        slot = now - timedelta(hours=3)
+        backend = Backend()
+        effects = set()
+        def interrupted(slot, key):
+            self.assertEqual(backend.read(key), {"slot": slot, "status": "requested"})
+            effects.add(key)
+            raise TimeoutError("lost acknowledgement")
+        with self.assertRaises(TimeoutError):
+            reconcile([slot], now, backend, lambda _: False, lambda _: False, interrupted)
+        reconcile([slot], now, backend, lambda _: False, lambda _: False,
+                  lambda slot, key: effects.add(key))
+        self.assertEqual(len(effects), 1)
