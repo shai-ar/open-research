@@ -19,8 +19,11 @@ def reconcile(slots, now, backend, verify_commit, verify_ci, dispatch):
     for slot in overdue:
         key = record_key("dispatch", slot)
         payload = {"slot": slot, "status": "requested"}
-        if backend.read(key) == payload:
+        existing = backend.read(key)
+        if existing == payload:
             continue
+        if existing is not None:
+            raise RuntimeError("Conflicting dispatch record: " + key)
         dispatch(slot, key)
         publish(key, payload, backend.read, backend.create)
     return overdue
