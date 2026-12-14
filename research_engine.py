@@ -134,6 +134,15 @@ if __name__ == "__main__":
         from recovery_store import RecoveryStore
         from research_completion import complete
         slot = os.environ["RESEARCH_SLOT"]
+        if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+            from research_slots import latest_slot
+            from urllib.request import Request, urlopen
+            request = Request("https://api.github.com/repos/shai-ar/open-research/actions/runs/" + slot,
+                              headers={"Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
+                                       "Accept": "application/vnd.github+json"})
+            with urlopen(request, timeout=20) as response:
+                created = json.load(response)["created_at"]
+            slot = latest_slot(datetime.fromisoformat(created.replace("Z", "+00:00"))).isoformat()
         revision = subprocess.run(["git", "log", "-1", "--format=%H", "--",
                                    "state/" + result["date"] + ".json"],
                                   check=True, capture_output=True, text=True, timeout=45).stdout.strip()
