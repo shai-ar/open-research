@@ -2,6 +2,11 @@ name: Research discovery
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      recovery_slot:
+        description: Canonical Amsterdam slot to resume (optional)
+        required: false
+        type: string
   schedule:
     - cron: '12 17,20,21 * * *'
       timezone: 'Europe/Amsterdam'
@@ -29,12 +34,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - name: Discover and checkpoint
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PUBLISH_STAGES: '1'
           PUBLISH_COMPLETION: '1'
           RESEARCH_SLOT: ${{ github.run_id }}
+          RECOVERY_SLOT: ${{ inputs.recovery_slot || '' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
