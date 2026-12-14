@@ -123,7 +123,15 @@ def publish_stage():
         raise RuntimeError("Checkpoint remote readback mismatch")
 
 if __name__ == "__main__":
-    result = run(".",os.environ["GITHUB_TOKEN"],
+    recovery_slot = os.environ.get("RECOVERY_SLOT", "")
+    recovery_day = None
+    if recovery_slot:
+        from research_slots import latest_slot
+        parsed = datetime.fromisoformat(recovery_slot)
+        if parsed.utcoffset() is None or latest_slot(parsed).isoformat() != recovery_slot:
+            raise ValueError("Invalid canonical recovery slot")
+        recovery_day = parsed.astimezone(ZoneInfo("Europe/Amsterdam")).date().isoformat()
+    result = run(".",os.environ["GITHUB_TOKEN"], day=recovery_day,
         persist=publish_stage if os.environ.get("PUBLISH_STAGES") == "1" else lambda: None)
 
     if not result.get("complete", False):
@@ -133,8 +141,8 @@ if __name__ == "__main__":
         from github_recovery_backend import GitHubRecoveryBackend
         from recovery_store import RecoveryStore
         from research_completion import complete
-        slot = os.environ["RESEARCH_SLOT"]
-        if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        slot = recovery_slot or os.environ["RESEARCH_SLOT"]
+        if not recovery_slot and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
             from research_slots import latest_slot
             from urllib.request import Request, urlopen
             request = Request("https://api.github.com/repos/shai-ar/open-research/actions/runs/" + slot,
