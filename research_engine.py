@@ -154,6 +154,19 @@ if __name__ == "__main__":
         revision = subprocess.run(["git", "log", "-1", "--format=%H", "--",
                                    "state/" + result["date"] + ".json"],
                                   check=True, capture_output=True, text=True, timeout=45).stdout.strip()
+        from checkpoint_evidence import verify_checkpoint
+        def git_read(*args):
+            return subprocess.run(["git", *args], check=True, capture_output=True,
+                                  text=True, timeout=45).stdout.strip()
+        git_read("fetch", "origin", "main")
+        remote = git_read("rev-parse", "FETCH_HEAD")
+        def ancestor(sha):
+            return subprocess.run(["git", "merge-base", "--is-ancestor", sha, remote],
+                                  timeout=45).returncode == 0
+        def read_at(path, sha):
+            return json.loads(git_read("show", sha + ":" + path))
+        if not verify_checkpoint(result["date"], revision, result, read_at, ancestor):
+            raise RuntimeError("Remote checkpoint evidence mismatch")
         complete(result, slot, revision,
                  RecoveryStore(Path(os.environ["RUNNER_TEMP"]) / "research-recovery.db"),
                  GitHubRecoveryBackend(os.environ["GITHUB_TOKEN"]))
