@@ -131,16 +131,7 @@ if __name__ == "__main__":
         if parsed.utcoffset() is None or latest_slot(parsed).isoformat() != recovery_slot:
             raise ValueError("Invalid canonical recovery slot")
         recovery_day = parsed.astimezone(ZoneInfo("Europe/Amsterdam")).date().isoformat()
-    result = run(".",os.environ["GITHUB_TOKEN"], day=recovery_day,
-        persist=publish_stage if os.environ.get("PUBLISH_STAGES") == "1" else lambda: None)
-
-    if not result.get("complete", False):
-        raise SystemExit("Discovery incomplete; durable checkpoint retained for recovery")
-
     if os.environ.get("PUBLISH_COMPLETION") == "1":
-        from github_recovery_backend import GitHubRecoveryBackend
-        from recovery_store import RecoveryStore
-        from research_completion import complete
         slot = recovery_slot or os.environ["RESEARCH_SLOT"]
         if not recovery_slot and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
             from research_slots import latest_slot
@@ -151,6 +142,18 @@ if __name__ == "__main__":
             with urlopen(request, timeout=20) as response:
                 created = json.load(response)["created_at"]
             slot = latest_slot(datetime.fromisoformat(created.replace("Z", "+00:00"))).isoformat()
+        if os.environ.get("GITHUB_EVENT_NAME") == "schedule" or recovery_slot:
+            recovery_day = datetime.fromisoformat(slot).astimezone(ZoneInfo("Europe/Amsterdam")).date().isoformat()
+    result = run(".",os.environ["GITHUB_TOKEN"], day=recovery_day,
+        persist=publish_stage if os.environ.get("PUBLISH_STAGES") == "1" else lambda: None)
+
+    if not result.get("complete", False):
+        raise SystemExit("Discovery incomplete; durable checkpoint retained for recovery")
+
+    if os.environ.get("PUBLISH_COMPLETION") == "1":
+        from github_recovery_backend import GitHubRecoveryBackend
+        from recovery_store import RecoveryStore
+        from research_completion import complete
         revision = subprocess.run(["git", "log", "-1", "--format=%H", "--",
                                    "state/" + result["date"] + ".json"],
                                   check=True, capture_output=True, text=True, timeout=45).stdout.strip()
