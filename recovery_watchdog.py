@@ -9,7 +9,7 @@ def record_key(kind, identity):
 def reconcile(slots, now, backend, verify_commit, verify_ci, dispatch):
     """Dispatch overdue slots with stable idempotency keys.
 
-    Dispatch must deduplicate by key across retries. A dispatch receipt is not
+    The durable request precedes dispatch. Dispatch must deduplicate by key across retries; existing requests are replayed until execution is verified. A dispatch receipt is not
     evidence of completed research; only independently verified execution is.
     """
     slots = list(slots)
@@ -20,10 +20,8 @@ def reconcile(slots, now, backend, verify_commit, verify_ci, dispatch):
         key = record_key("dispatch", slot)
         payload = {"slot": slot, "status": "requested"}
         existing = backend.read(key)
-        if existing == payload:
-            continue
-        if existing is not None:
+        if existing is not None and existing != payload:
             raise RuntimeError("Conflicting dispatch record: " + key)
-        dispatch(slot, key)
         publish(key, payload, backend.read, backend.create)
+        dispatch(slot, key)
     return overdue
