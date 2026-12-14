@@ -19,7 +19,7 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: python3 -m unittest -v test_execution_hooks
   discover:
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
     permissions:
       contents: write
@@ -32,6 +32,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PUBLISH_STAGES: '1'
+          PUBLISH_COMPLETION: '1'
+          RESEARCH_SLOT: ${{ github.run_id }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
