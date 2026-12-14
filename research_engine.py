@@ -128,3 +128,16 @@ if __name__ == "__main__":
 
     if not result.get("complete", False):
         raise SystemExit("Discovery incomplete; durable checkpoint retained for recovery")
+
+    if os.environ.get("PUBLISH_COMPLETION") == "1":
+        from github_recovery_backend import GitHubRecoveryBackend
+        from recovery_store import RecoveryStore
+        from research_completion import complete
+        slot = os.environ["RESEARCH_SLOT"]
+        revision = subprocess.run(["git", "log", "-1", "--format=%H", "--",
+                                   "state/" + result["date"] + ".json"],
+                                  check=True, capture_output=True, text=True, timeout=45).stdout.strip()
+        complete(result, slot, revision,
+                 RecoveryStore(Path(os.environ["RUNNER_TEMP"]) / "research-recovery.db"),
+                 GitHubRecoveryBackend(os.environ["GITHUB_TOKEN"]))
+
