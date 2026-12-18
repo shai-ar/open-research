@@ -103,7 +103,7 @@ The earlier proposed-state descriptions above are historical. [PR #24](https://g
 - [x] Independent production watchdog dispatch and fresh hosted replay.
 - [x] Isolated hosted remote fault-injection and recovery tests.
 - [x] Pinned-source comparative retry-helper CPU microbenchmark and raw evidence.
-- [ ] Reconcile all remaining historical overdue slots; the watchdog chains successful production recoveries with an hourly fallback. Reconstructed reports reflect actual retrieval time, not historical snapshots.
+- [x] Reconcile the complete bounded December 11–17 window: 21 independently verified receipts and seven daily reports. Reconstructed reports reflect actual retrieval time, not historical snapshots.
 - [ ] Individually reproduce and review the remaining candidate-only contribution PRs. No duplicate upstream submissions.
 
 The detailed [runbook](docs/recovery-delivery.md) documents the remaining limitations and manual recovery inputs.
