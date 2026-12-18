@@ -67,24 +67,26 @@ Production discovery now exits nonzero when its durable checkpoint is incomplete
 
 [Engineering portfolio](https://github.com/shai-ar/engineering-portfolio) is the broader engineering knowledge base. Open Research is the upstream contribution and reproducibility workstream, not a replacement for the portfolio. Related projects: [engineering intelligence lab](https://github.com/shai-ar/engineering-intelligence-lab), [engineering research lab](https://github.com/shai-ar/ai-engineering-research-lab), [application security](https://github.com/shai-ar/appsec-engineering-lab), [DevSecOps](https://github.com/shai-ar/devsecops-platform), [API security](https://github.com/shai-ar/api-security-engineering), [LLM security](https://github.com/shai-ar/llm-security-platform), [vulnerability management](https://github.com/shai-ar/vulnerability-management), [secure travel architecture](https://github.com/shai-ar/secure-travel-architecture). Links identify related work, not verified integration or production deployment.
 
-### Active contribution register
+### Contribution register (December 18, 2026)
 
-[Recovery PR #8](https://github.com/shai-ar/open-research/pull/8): corrected test CI passed at 77127d1; remaining recovery gates open. [Research index #9](https://github.com/shai-ar/open-research/pull/9): ten candidates. Independent contribution PRs:
+[Recovery PR #8](https://github.com/shai-ar/open-research/pull/8) and subsequent recovery integration have merged; see the verified milestone below. The withdrawn [PR #9](https://github.com/shai-ar/open-research/pull/9) remains historical. Each of the ten contribution topics now has executable pinned-source boundary evidence, not necessarily a full upstream runtime regression.
 
 | PR | Topic | Evidence status |
 |---|---|---|
-| [10](https://github.com/shai-ar/open-research/pull/10) | Retry cap | Pinned-source regression passed, [CI](https://github.com/shai-ar/open-research/actions/runs/49045227073) |
-| [11](https://github.com/shai-ar/open-research/pull/11) | Mooncake test wait | Candidate |
-| [12](https://github.com/shai-ar/open-research/pull/12) | Shard integrity | Candidate |
-| [13](https://github.com/shai-ar/open-research/pull/13) | Producer failure | Candidate |
-| [14](https://github.com/shai-ar/open-research/pull/14) | Checkpoint provenance | Candidate |
-| [15](https://github.com/shai-ar/open-research/pull/15) | KL restoration | Candidate |
-| [16](https://github.com/shai-ar/open-research/pull/16) | RPC recovery | Candidate |
-| [17](https://github.com/shai-ar/open-research/pull/17) | Streaming JSON | Candidate |
-| [18](https://github.com/shai-ar/open-research/pull/18) | Ingestion validation | Standalone contract model; CI and upstream integration not yet verified |
-| [19](https://github.com/shai-ar/open-research/pull/19) | Schema consistency | Candidate |
+| [10](https://github.com/shai-ar/open-research/pull/10) | Retry cap | Merged; pinned regression and comparative benchmark; [CI](https://github.com/shai-ar/open-research/actions/runs/49045227073) |
+| [11](https://github.com/shai-ar/open-research/pull/11) / [30](https://github.com/shai-ar/open-research/pull/30) | Mooncake fixture binding | Original merged notes-only; follow-up #30 draft, four subcases; [CI](https://github.com/shai-ar/open-research/actions/runs/50336121754) |
+| [12](https://github.com/shai-ar/open-research/pull/12) | Shard integrity | Draft, four tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50333573751) |
+| [13](https://github.com/shai-ar/open-research/pull/13) | Producer failure | Draft, four tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50334120118) |
+| [14](https://github.com/shai-ar/open-research/pull/14) | Checkpoint provenance | Ready for internal review; upstream fix merged, six tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50333024580) |
+| [15](https://github.com/shai-ar/open-research/pull/15) | KL restore | Draft, three groups covering PPO and APPO; [CI](https://github.com/shai-ar/open-research/actions/runs/50334881905) |
+| [16](https://github.com/shai-ar/open-research/pull/16) | RPC recovery | Draft, four tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50334874859) |
+| [17](https://github.com/shai-ar/open-research/pull/17) | Streaming JSON | Draft, four tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50333816876) |
+| [18](https://github.com/shai-ar/open-research/pull/18) | Ingestion validation | Draft; pinned reader boundary tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50286817657) |
+| [19](https://github.com/shai-ar/open-research/pull/19) | Schema consistency | Draft; three groups covering both coordinators; [CI](https://github.com/shai-ar/open-research/actions/runs/50334870290) |
 
-Each project retains its own source, tests, license and release gates. Share verified lessons through links to immutable commits and test runs, not copied credentials or unsupported deployment claims. Portfolio synchronization is documentation-level only; cross-repository writes require separate authorization.
+Actual revisions, test commands, exact-head CI and limitations: [contribution validation dossier](docs/contribution-validation-2026-12-18.md). Remaining full-runtime gates: [issue #31](https://github.com/shai-ar/open-research/issues/31). No competing upstream submissions. Each project retains its own source, tests, license and release gates.
+
+[Workspace synchronization PR #20](https://github.com/shai-ar/open-research/pull/20) is merged. The current lockfile synchronizes nine immutable project revisions; fresh hosted clones and an idempotent second pass were independently verified through [workspace integration](https://github.com/shai-ar/open-research/actions/runs/50334870290). This is checkout compatibility, not a cross-project application build or deployment.
 
 ## Durable recovery integration (December 14, 2026)
 
@@ -104,7 +106,8 @@ The earlier proposed-state descriptions above are historical. [PR #24](https://g
 - [x] Isolated hosted remote fault-injection and recovery tests.
 - [x] Pinned-source comparative retry-helper CPU microbenchmark and raw evidence.
 - [x] Reconcile the complete bounded December 11–17 window: 21 independently verified receipts and seven daily reports. Reconstructed reports reflect actual retrieval time, not historical snapshots.
-- [ ] Individually reproduce and review the remaining candidate-only contribution PRs. No duplicate upstream submissions.
+- [x] Execute pinned-source boundary experiments for all ten contribution topics; see the current register and dossier.
+- [ ] Complete upstream full-runtime testing and human review/coordination where applicable. No duplicate upstream submissions.
 
 The detailed [runbook](docs/recovery-delivery.md) documents the remaining limitations and manual recovery inputs.
 
