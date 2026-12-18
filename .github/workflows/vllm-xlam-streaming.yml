@@ -1,0 +1,19 @@
+name: vLLM xLAM streaming boundary regression
+on:
+  pull_request:
+    paths:
+      - experiments/vllm_xlam_streaming.py
+      - .github/workflows/vllm-xlam-streaming.yml
+      - contributions/vllm-streaming-json.md
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 experiments/vllm_xlam_streaming.py -v
