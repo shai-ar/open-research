@@ -366,7 +366,129 @@
         "updated_at": "2026-12-17T02:55:10Z",
         "assigned": true
       }
+    ],
+    "pytorch/pytorch": [
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/201701",
+        "title": "[DTensor][compile] Slicing the same DeviceMesh more than once makes a later compile fail with `device_mesh._get_submesh is not an OpOverload`",
+        "updated_at": "2026-12-18T20:28:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/201638",
+        "title": "recv_object_list(src=None) raises 'Must specify global_rank or group_rank' (regression since 2.9)",
+        "updated_at": "2026-12-18T20:28:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/201560",
+        "title": "[torchelastic] Shared rendezvous TCPStore is reused across restarts, stale worker keys make Gloo init_process_group hang after restart",
+        "updated_at": "2026-12-18T20:27:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/201295",
+        "title": "TORCHELASTIC_ENABLE_FILE_TIMER: one expired worker timer SIGKILLs torchrun",
+        "updated_at": "2026-12-18T20:27:16Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/200558",
+        "title": "`nn.ModuleList.insert` with a negative or out-of-range index raises and leaves the list corrupted",
+        "updated_at": "2026-12-18T20:10:39Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210250",
+        "title": "[Headeronly] Hide `at::vec` definitions and update affected callers",
+        "updated_at": "2026-12-18T20:03:03Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/201294",
+        "title": "torchrun exits 0 when a worker group in D-state runs out of restarts",
+        "updated_at": "2026-12-18T19:51:12Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/200729",
+        "title": "[CUDA] scaled_dot_product_attention with a tiny head dim (float32, 3-D inputs) about 3x slower in nightly than in 2.11",
+        "updated_at": "2026-12-18T19:50:31Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/201293",
+        "title": "Elastic c10d rendezvous reuses stale MASTER_ADDR/MASTER_PORT across rounds",
+        "updated_at": "2026-12-18T19:49:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/201292",
+        "title": "new_group hangs on all ranks after a use_local_synchronization=True new_group",
+        "updated_at": "2026-12-18T19:48:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/200406",
+        "title": "[SDPA] cuDNN backward returns NaN dQ for head_dim=256 with a bool attn_mask and short sequences on Blackwell (B300, sm_103), torch 2.14.1+cu130 / cuDNN 9.24",
+        "updated_at": "2026-12-18T19:27:05Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/200012",
+        "title": "F.threshold on integer tensors truncates a fractional threshold to the tensor dtype; eager and torch.compile disagree",
+        "updated_at": "2026-12-18T19:12:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210248",
+        "title": "CI jobs failing in \"Set up job\" with 429 Too Many Requests when downloading actions",
+        "updated_at": "2026-12-18T18:49:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/198596",
+        "title": "DISABLED test_rerun_then_pass (test.junit_xml_testdata.pytest_suite.TestJunitOutcomes)",
+        "updated_at": "2026-12-18T18:41:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/198595",
+        "title": "DISABLED test_rerun_then_pass (__main__.TestJunitOutcomes)",
+        "updated_at": "2026-12-18T18:41:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/207734",
+        "title": "\"flip_cpu\" not implemented for 'Float8_e5m2'",
+        "updated_at": "2026-12-18T18:37:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/178820",
+        "title": "Add Dynamo support for dist.record_comm (capture_profiler_record_comm)",
+        "updated_at": "2026-12-18T17:36:08Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/200325",
+        "title": "Initialize, finalize, and free exposure for NVSHMEM torch-symmetric backend",
+        "updated_at": "2026-12-18T17:34:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/201095",
+        "title": "Relax deterministic-mode NVLS disablement on qualified NVIDIA systems",
+        "updated_at": "2026-12-18T17:33:36Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/201030",
+        "title": "DISABLED test_flydsl_sync_all (__main__.RocshmemFlyDSLTest)",
+        "updated_at": "2026-12-18T17:33:09Z",
+        "assigned": false
+      }
     ]
   },
-  "complete": false
+  "complete": true
 }
