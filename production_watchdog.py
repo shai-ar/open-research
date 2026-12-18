@@ -2,11 +2,13 @@
 import base64
 import json
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from execution_hooks import assess
 from github_recovery_backend import GitHubRecoveryBackend, STATE_BRANCH
 from recovery_watchdog import reconcile, record_key
 from research_engine import REPOS
@@ -46,11 +48,33 @@ class GitHubAPI:
                 return True
         return False
 
+    def recent_dispatches(self, slot):
+        query = urlencode({"branch": "main", "event": "workflow_dispatch", "per_page": 50})
+        runs = self.get(f"actions/workflows/{WORKFLOW}/runs?{query}")["workflow_runs"]
+        return [run for run in runs if run.get("display_title") == f"Research discovery {slot}"]
+
     def dispatch(self, slot, key):
         # The intent lives on the data branch; GitHub workflow dispatch is
         # at-least-once. The serial worker deduplicates all durable effects.
+        previous = {run["id"] for run in self.recent_dispatches(slot)}
         self.request(f"actions/workflows/{WORKFLOW}/dispatches",
                      {"ref": "main", "inputs": {"recovery_slot": slot}})
+        self.pending = (slot, previous)
+
+    def wait_for_dispatch(self, slot, timeout, *, clock=time.monotonic, sleep=time.sleep):
+        """Observe the newly dispatched run, never confuse a prior run with it."""
+        identity, previous = self.pending
+        if identity != slot:
+            raise RuntimeError("Dispatch acknowledgement identity mismatch")
+        deadline = clock() + timeout
+        while clock() < deadline:
+            runs = [run for run in self.recent_dispatches(slot) if run["id"] not in previous]
+            if len(runs) > 1:
+                return False
+            if runs and runs[0].get("status") == "completed":
+                return runs[0].get("conclusion") == "success"
+            sleep(min(5, max(0, deadline - clock())))
+        return False
 
     def ancestor(self, sha):
         try:
@@ -139,6 +163,37 @@ def recover(api, backend, now, slots):
     return []
 
 
+def verified_slot(api, backend, identity, now):
+    receipt = backend.read(record_key("receipt", identity))
+    return assess(receipt, identity, now,
+                  lambda sha: verify_commit(api, backend, identity, sha),
+                  lambda sha: verify_ci(api, backend, identity, sha)) == "ci_verified"
+
+
+def drain(api, backend, now, slots, *, max_runs=6, budget=480, clock=time.monotonic):
+    """Bounded serial catch-up: require hosted run success AND independent evidence."""
+    slots = list(slots)
+    deadline = clock() + budget
+    recovered = []
+    for _ in range(max_runs):
+        if deadline - clock() < 15:
+            break
+        requested = recover(api, backend, now, slots)
+        if not requested:
+            break
+        slot = requested[0]
+        if not api.wait_for_dispatch(slot, min(120, max(0, deadline - clock()))):
+            print("Recovery still pending or unsuccessful:", slot, flush=True)
+            break
+        if not verified_slot(api, backend, slot, now):
+            print("Recovery completion evidence unavailable:", slot, flush=True)
+            break
+        recovered.append(slot)
+        slots = [candidate for candidate in slots if candidate.isoformat() != slot]
+        print("Verified recovery:", slot, flush=True)
+    return recovered
+
+
 def main():
     if os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise RuntimeError("Watchdog may only dispatch from main")
@@ -150,7 +205,7 @@ def main():
     api.get(f"actions/workflows/{WORKFLOW}")
     now = datetime.now(timezone.utc)
     slots = scheduled_slots(now - timedelta(days=7), now - timedelta(hours=2))
-    print("Requested recovery:", recover(api, GitHubRecoveryBackend(token), now, slots))
+    print("Verified recoveries:", drain(api, GitHubRecoveryBackend(token), now, slots))
 
 
 if __name__ == "__main__":

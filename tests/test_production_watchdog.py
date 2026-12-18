@@ -121,3 +121,37 @@ class ProductionWatchdogTests(unittest.TestCase):
         self.assertIn("github.event.workflow_run.head_branch == 'main'", workflow)
         self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", workflow)
         self.assertIn("github.event.workflow_run.event == 'schedule'", workflow)
+
+    def test_bounded_drain_stops_without_independent_verification(self):
+        from unittest.mock import patch
+        from production_watchdog import drain
+        now = SLOT + timedelta(hours=4)
+        self.api.wait_for_dispatch.return_value = True
+        with patch("production_watchdog.recover", return_value=[KEY]) as requested, \
+             patch("production_watchdog.verified_slot", return_value=False):
+            self.assertEqual(drain(self.api, self.backend, now, [SLOT]), [])
+        requested.assert_called_once()
+
+    def test_bounded_drain_verifies_each_slot_before_dispatching_next(self):
+        from unittest.mock import patch
+        from production_watchdog import drain
+        second = SLOT + timedelta(hours=3)
+        now = SLOT + timedelta(hours=8)
+        self.api.wait_for_dispatch.return_value = True
+        with patch("production_watchdog.recover", side_effect=[[KEY], [second.isoformat()], []]) as requested, \
+             patch("production_watchdog.verified_slot", return_value=True) as verified:
+            result = drain(self.api, self.backend, now, [SLOT, second])
+        self.assertEqual(result, [KEY, second.isoformat()])
+        self.assertEqual(requested.call_count, 3)
+        self.assertEqual(verified.call_count, 2)
+
+    def test_dispatch_wait_does_not_accept_old_completed_run(self):
+        from production_watchdog import GitHubAPI
+        api = GitHubAPI("test")
+        api.pending = (KEY, {1})
+        api.recent_dispatches = Mock(side_effect=[
+            [{"id": 1, "status": "completed", "conclusion": "success"}],
+            [{"id": 1, "status": "completed", "conclusion": "success"},
+             {"id": 2, "status": "completed", "conclusion": "success"}],
+        ])
+        self.assertTrue(api.wait_for_dispatch(KEY, 30, clock=lambda: 0, sleep=lambda _: None))
