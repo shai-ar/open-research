@@ -1,0 +1,19 @@
+name: vLLM collective RPC recovery boundary
+on:
+  pull_request:
+    paths:
+      - experiments/vllm_rpc_recovery.py
+      - .github/workflows/vllm-rpc-recovery.yml
+      - contributions/vllm-rpc-recovery.md
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 experiments/vllm_rpc_recovery.py -v
