@@ -122,6 +122,128 @@
         "updated_at": "2026-12-16T07:17:27Z",
         "assigned": false
       }
+    ],
+    "vllm-project/vllm": [
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75377",
+        "title": "[Perf][Inkling2][SM120]: Warm c32 DSpark throughput regressed ~36-40% between 0.34.1rc1.dev41 and 0.36.0rc1.dev288 (despite +128% KV win from #69444)",
+        "updated_at": "2026-12-18T11:37:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75350",
+        "title": "[Feature]: Expose logical input usage for expanded decision reads",
+        "updated_at": "2026-12-18T11:31:14Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75574",
+        "title": "[Bug]: Custom sleep backend allocator is bypassed during worker pool creation",
+        "updated_at": "2026-12-18T11:30:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75570",
+        "title": "[RFC]: Add HostShmAllreduce as a small-message fallback backend for non-P2P / non-XGMI PCIe multi-GPU setups",
+        "updated_at": "2026-12-18T11:20:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75571",
+        "title": "[RFC]: Support DSpruce Shortlist-Restricted Serial Correction for Parallel Block Speculative Decoding",
+        "updated_at": "2026-12-18T11:17:58Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/70172",
+        "title": "[ROCm][Performance]: --kv-cache-dtype-skip-layers makes fp8 KV decode ~14x slower on MI300X (custom paged attention disabled by stride-padded blocks)",
+        "updated_at": "2026-12-18T11:14:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75417",
+        "title": "[Feature]: Mistral tokenizer mode refuses any chat_template_kwargs (HTTP 400), breaking OpenAI-compatible clients that send enable_thinking",
+        "updated_at": "2026-12-18T11:14:08Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75467",
+        "title": "[Bug]: GGUF loader silently accepts a checkpoint missing a tensor (no completeness check)",
+        "updated_at": "2026-12-18T11:03:14Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72314",
+        "title": "[Bug]: chat/Responses `top_logprobs` lists the sampled token instead of the k-th most likely token when sampling picks a token outside the top k",
+        "updated_at": "2026-12-18T10:50:14Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/74403",
+        "title": "[Bug]: draft_model with a standalone Qwen3.5 checkpoint is rewritten to Qwen3_5MTP and fails with a hidden-size mismatch",
+        "updated_at": "2026-12-18T10:44:39Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/68777",
+        "title": "[RFC][Tracking] vLLM patches / workarounds in RL frameworks",
+        "updated_at": "2026-12-18T10:43:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/74930",
+        "title": "[Feature]: Support per-GPU RDMA device_name mapping (JSON/dict/file) in MooncakeConnector and MooncakeStore",
+        "updated_at": "2026-12-18T10:35:05Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72414",
+        "title": "[RFC]: NixlConnector \u2014 bound prefiller KV pinning so one backed-up decoder cannot stall a shared prefiller",
+        "updated_at": "2026-12-18T10:17:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73633",
+        "title": "[Feature]: Add batch invariant execution to Qwen4Exp\u2019s Triton NVFP4 attention.",
+        "updated_at": "2026-12-18T10:12:27Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75418",
+        "title": "[Bug]: InputBatch.make_dummy(is_prefill=True) leaves positions zeroed, collapsing PCP seq_lens to 1 and triggering CUDA_ERROR_ILLEGAL_ADDRESS in FlashInfer autotune",
+        "updated_at": "2026-12-18T09:52:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75448",
+        "title": "[Bug]:  Scheduler livelock on multimodal requests with Mamba prefix caching and chunked prefill disabled",
+        "updated_at": "2026-12-18T09:50:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75511",
+        "title": "[Bug]: Whisper verbose_json overestimates segment avg_logprob by counting the opening timestamp",
+        "updated_at": "2026-12-18T09:48:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/74656",
+        "title": "[RFC][Frontend] Separate client requests from trusted service operations",
+        "updated_at": "2026-12-18T09:46:02Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75514",
+        "title": "[Bug]: In-process sleep(level=0) returns before release_kv_cache_memory() can run",
+        "updated_at": "2026-12-18T09:44:27Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/53042",
+        "title": "[Bug][KV Offload] --kv-offloading-size allocates 1.92x the requested host memory as unreclaimable shmem",
+        "updated_at": "2026-12-18T09:40:14Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
