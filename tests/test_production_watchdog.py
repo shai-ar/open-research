@@ -101,3 +101,13 @@ class ProductionWatchdogTests(unittest.TestCase):
         self.assertTrue(verify_ci(self.api, self.backend, KEY, SHA))
         self.run["created_at"] = "2026-12-17T19:30:00Z"
         self.assertFalse(verify_ci(self.api, self.backend, KEY, SHA))
+
+    def test_deployment_trigger_is_main_only_and_path_scoped(self):
+        from pathlib import Path
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/recovery-watchdog.yml").read_text()
+        self.assertIn("push:\n    branches: [main]\n    paths:", workflow)
+        self.assertIn("      - production_watchdog.py", workflow)
+        self.assertIn("    if: github.ref == 'refs/heads/main'", workflow)
+        self.assertIn("      actions: write", workflow)
+        self.assertNotIn("pull_request_target:", workflow)
