@@ -366,7 +366,129 @@
         "updated_at": "2026-12-16T17:55:52Z",
         "assigned": false
       }
+    ],
+    "pytorch/pytorch": [
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210215",
+        "title": "[inductor] `torch.compile` crashes on a custom op with one return when its optional mutable argument is `None`",
+        "updated_at": "2026-12-18T11:35:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209165",
+        "title": "[Inductor][AOTI][CPU] CppKernel.reduction crashes with TypeError: reduce() of empty iterable when symbolic reduction_ranges simplify to 1",
+        "updated_at": "2026-12-18T11:34:16Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210214",
+        "title": "[xpu] torch.xpu.utilization() reports a ~10x-too-low percentage on Arc Battlemage/Windows (monitors ZES_ENGINE_GROUP_ALL whose activeTime under-reports activity)",
+        "updated_at": "2026-12-18T11:31:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210212",
+        "title": "[inductor][ROCm] In-place reduction kernel gives a wrong reduction when num_warps * warp_size exceeds the tile (cross-warp replication race)",
+        "updated_at": "2026-12-18T11:24:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210208",
+        "title": "[Inductor][CUDA] torch.compile produces all-NaN gradients for amax with a unique finite maximum",
+        "updated_at": "2026-12-18T11:11:20Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/186799",
+        "title": "`torch.compile` silently produces wrong gradient for `atan2(x, y).amin(dim)` on float32",
+        "updated_at": "2026-12-18T10:47:11Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210178",
+        "title": "[dynamo] Graph deduplication ignores input alias topology",
+        "updated_at": "2026-12-18T10:40:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210206",
+        "title": "BlockMask.to_dense() returns incorrect masks or raises IndexError with compact KV indices",
+        "updated_at": "2026-12-18T10:33:06Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/205034",
+        "title": "torchrun on Windows logs tracebacks for SIGHUP and SIGQUIT",
+        "updated_at": "2026-12-18T10:32:52Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/170175",
+        "title": "[MPS][Inconsistency] nonzero() incorrectly preserves non-contiguous strides from sliced inputs, causing .view() crash on CPU/CUDA,but pass on MPS",
+        "updated_at": "2026-12-18T10:08:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209985",
+        "title": "DISABLED test_row_reduction_output_precision_xpu (__main__.TestNativeMatmulRowReductionXPU)",
+        "updated_at": "2026-12-18T09:16:02Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209984",
+        "title": "DISABLED test_matmul_output_precision_xpu (__main__.TestNativeMatmulRowReductionXPU)",
+        "updated_at": "2026-12-18T09:16:01Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/173232",
+        "title": "error C2872: 'std': ambiguous symbol when compiling `csrc/dynamo/compiled_autograd.h`",
+        "updated_at": "2026-12-18T09:12:02Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210204",
+        "title": "[compiled autograd] inductor backward on GPU calls `.item()` on a Python int: `aten::_local_scalar_dense() Expected a value of type 'Tensor' ... found type 'int'` (reported as \"Attempt to trace generator\")",
+        "updated_at": "2026-12-18T09:08:46Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/201543",
+        "title": "DISABLED test_dynamic_shapes_2d_blocking_round_robin (__main__.ComboKernelDynamicShapesTests)",
+        "updated_at": "2026-12-18T08:53:16Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/194896",
+        "title": "DISABLED test_round_robin_dispatch (__main__.ComboKernelBenchmarkTests)",
+        "updated_at": "2026-12-18T08:53:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/207958",
+        "title": "prune_conv2d_pool_flatten_linear crashes with TypeError on Conv2d(bias=False) and leaves model partially pruned",
+        "updated_at": "2026-12-18T08:47:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208093",
+        "title": "BC regression: `nn.Softmax`, `nn.LogSoftmax`, and `nn.HuberLoss` now reject `np.int64`/`np.float32`/0-D `Tensor` arguments accepted by `F.*`",
+        "updated_at": "2026-12-18T08:23:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/56030",
+        "title": "Add Dirichlet Multinomial to PyTorch Distributions",
+        "updated_at": "2026-12-18T08:18:39Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/206479",
+        "title": "Default thread count drops to 1 when OMP_PROC_BIND / OMP_PLACES is set (regression from #194605)",
+        "updated_at": "2026-12-18T08:09:22Z",
+        "assigned": false
+      }
     ]
   },
-  "complete": false
+  "complete": true
 }
