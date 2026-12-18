@@ -108,6 +108,16 @@ class ProductionWatchdogTests(unittest.TestCase):
                     ".github/workflows/recovery-watchdog.yml").read_text()
         self.assertIn("push:\n    branches: [main]\n    paths:", workflow)
         self.assertIn("      - production_watchdog.py", workflow)
-        self.assertIn("    if: github.ref == 'refs/heads/main'", workflow)
+        self.assertIn("github.ref == 'refs/heads/main'", workflow)
         self.assertIn("      actions: write", workflow)
         self.assertNotIn("pull_request_target:", workflow)
+
+    def test_completion_chain_requires_successful_main_discovery(self):
+        from pathlib import Path
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/recovery-watchdog.yml").read_text()
+        self.assertIn("workflow_run:\n    workflows: [Research discovery]\n    branches: [main]", workflow)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", workflow)
+        self.assertIn("github.event.workflow_run.head_branch == 'main'", workflow)
+        self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", workflow)
+        self.assertIn("github.event.workflow_run.event == 'schedule'", workflow)
