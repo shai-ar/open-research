@@ -27,7 +27,7 @@ class WatchdogTests(unittest.TestCase):
         now = datetime.now(timezone.utc)
         slot = now - timedelta(hours=3)
         backend = Backend()
-        backend.create(record_key("receipt", slot.isoformat()), {"slot": slot.isoformat(), "commit": "a"*40})
+        backend.create(record_key("receipt", slot.isoformat()), {"slot": slot.isoformat(), "commit": "a"*40, "status": "committed"})
         self.assertEqual(reconcile([slot], now, backend, lambda _: True, lambda _: True, lambda *_: self.fail("unexpected dispatch")), [])
 
     def test_conflicting_dispatch_fails_before_side_effect(self):
@@ -53,3 +53,4 @@ class WatchdogTests(unittest.TestCase):
         reconcile([slot], now, backend, lambda _: False, lambda _: False,
                   lambda slot, key: effects.add(key))
         self.assertEqual(len(effects), 1)
+
