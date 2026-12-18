@@ -1,0 +1,19 @@
+name: vLLM shard index boundary regression
+on:
+  pull_request:
+    paths:
+      - experiments/vllm_shard_index.py
+      - .github/workflows/vllm-shard-index.yml
+      - contributions/vllm-shard-integrity.md
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 experiments/vllm_shard_index.py -v
