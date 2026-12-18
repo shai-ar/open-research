@@ -1,0 +1,19 @@
+name: vLLM Mooncake fixture binding regression
+on:
+  pull_request:
+    paths:
+      - experiments/vllm_mooncake_fixture.py
+      - .github/workflows/vllm-mooncake-fixture.yml
+      - contributions/vllm-mooncake-tests.md
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 experiments/vllm_mooncake_fixture.py -v
