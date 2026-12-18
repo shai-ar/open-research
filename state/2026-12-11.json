@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-11",
+  "repos": {
+    "modelcontextprotocol/python-sdk": [
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4149",
+        "title": "[v2] One tool with a spec-invalid inputSchema makes list_tools() fail for the whole server",
+        "updated_at": "2026-12-18T11:20:20Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4151",
+        "title": "Prompt.render() wraps non-list/tuple Sequence returns (e.g. deque) as JSON text",
+        "updated_at": "2026-12-18T10:08:18Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4148",
+        "title": "`mcp install ~/server.py` writes a path with a literal `~` into claude_desktop_config.json",
+        "updated_at": "2026-12-17T23:23:20Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4147",
+        "title": "security: enforce strict ASCII port matching on wildcard Host/Origin allowlists",
+        "updated_at": "2026-12-17T22:23:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4145",
+        "title": "private_key_jwt is only available for the client_credentials grant; an authorization_code client cannot authenticate with it",
+        "updated_at": "2026-12-17T22:21:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3947",
+        "title": "Sampling tool_result validation skips all but the last message",
+        "updated_at": "2026-12-17T20:19:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3781",
+        "title": "OAuth scope selection falls back to the authorization server's scopes_supported, which the spec does not allow",
+        "updated_at": "2026-12-17T20:15:06Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4141",
+        "title": "mcp run/dev/install fail on server files using from __future__ import annotations with dataclasses or nested models",
+        "updated_at": "2026-12-17T18:08:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4134",
+        "title": "Notifications are sent without trace context, so each session leaves a one-span trace",
+        "updated_at": "2026-12-17T17:37:16Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4132",
+        "title": "call_tool skips output schema validation for a tool on page 2 of tools/list",
+        "updated_at": "2026-12-17T17:37:14Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/2629",
+        "title": "DCR registration accepts redirect_uris with non-HTTPS / non-loopback / fragmented schemes",
+        "updated_at": "2026-12-17T15:09:45Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4131",
+        "title": "Apps.add_resource() rejects FunctionResource.from_function() when mime_type is omitted",
+        "updated_at": "2026-12-17T14:13:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4133",
+        "title": "MCPServer prompt returning PromptMessage objects sends each one as JSON text in a user message",
+        "updated_at": "2026-12-17T10:39:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4118",
+        "title": "streamable_http: _handle_reconnection drops updated Last-Event-ID on error and _handle_resumption_request hangs on EOF",
+        "updated_at": "2026-12-17T06:38:34Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3985",
+        "title": "[v2] add_tool rejects an explicitly named functools.partial",
+        "updated_at": "2026-12-16T21:57:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3974",
+        "title": "Wrong or extra prompt arguments return an internal error instead of -32602",
+        "updated_at": "2026-12-16T18:25:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4129",
+        "title": "OAuth client: allow opt-out of implicit prompt=consent while retaining offline_access",
+        "updated_at": "2026-12-16T15:24:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4128",
+        "title": "String parameters typed as NewType, Literal or SecretStr still get JSON-decoded (follow-up to #3055)",
+        "updated_at": "2026-12-16T14:12:27Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4126",
+        "title": "TokenHandler rejects the registered redirect_uri at /token when /authorize left it out",
+        "updated_at": "2026-12-16T10:28:18Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/1744",
+        "title": "Improve exception tracebacks for easier debugging",
+        "updated_at": "2026-12-16T07:17:27Z",
+        "assigned": false
+      }
+    ]
+  },
+  "complete": false
+}
