@@ -1,0 +1,103 @@
+import unittest
+from datetime import datetime, timedelta
+from unittest.mock import Mock
+
+from production_watchdog import verify_commit, verify_ci, recover, TEST_STEP
+from recovery_watchdog import record_key
+from research_engine import REPOS
+
+SLOT = datetime.fromisoformat("2026-12-17T17:12:00+01:00")
+KEY = SLOT.isoformat()
+SHA = "a" * 40
+DAY = SLOT.date().isoformat()
+STATE = {"date": DAY, "complete": True, "repos": {repo: [] for repo in REPOS}}
+
+
+class Backend:
+    def __init__(self):
+        self.records = {}
+    def read(self, key):
+        return self.records.get(key)
+    def create(self, key, payload):
+        if key in self.records:
+            raise RuntimeError("exists")
+        self.records[key] = payload
+
+
+class ProductionWatchdogTests(unittest.TestCase):
+    def setUp(self):
+        self.api = Mock()
+        self.api.active.return_value = False
+        self.api.ancestor.return_value = True
+        self.api.checkpoint.return_value = STATE
+        self.backend = Backend()
+        self.backend.create(record_key("receipt", KEY),
+                            {"slot": KEY, "commit": SHA, "status": "committed"})
+        self.backend.create(record_key("report", DAY),
+                            {"date": DAY, "repos": STATE["repos"]})
+        self.backend.create(record_key("ci", KEY),
+                            {"slot": KEY, "commit": SHA, "run_id": 7, "run_attempt": 2})
+        self.run = {"id": 7, "run_attempt": 2, "head_branch": "main",
+                    "path": ".github/workflows/research.yml",
+                    "event": "workflow_dispatch", "display_title": "Research discovery " + KEY}
+        self.jobs = {"jobs": [{"name": "discover", "steps": [
+            {"name": TEST_STEP, "conclusion": "success"}]}]}
+        def get(path):
+            if path == "actions/runs/7/attempts/2":
+                return self.run
+            if path == "actions/runs/7/attempts/2/jobs?per_page=100":
+                return self.jobs
+            self.fail("Unexpected API path " + path)
+        self.api.get.side_effect = get
+
+    def test_verified_slot_is_not_dispatched(self):
+        self.assertTrue(verify_commit(self.api, self.backend, KEY, SHA))
+        self.assertTrue(verify_ci(self.api, self.backend, KEY, SHA))
+        self.assertEqual(recover(self.api, self.backend, SLOT + timedelta(hours=3), [SLOT]), [])
+        self.api.dispatch.assert_not_called()
+
+    def test_missing_or_incomplete_state_stays_unverified(self):
+        for state in (None, dict(STATE, complete=False), dict(STATE, repos={})):
+            with self.subTest(state=state):
+                self.api.checkpoint.return_value = state
+                self.assertFalse(verify_commit(self.api, self.backend, KEY, SHA))
+        self.api.checkpoint.return_value = STATE
+        self.backend.records.pop(record_key("report", DAY))
+        self.assertFalse(verify_commit(self.api, self.backend, KEY, SHA))
+
+    def test_wrong_run_branch_or_slot_does_not_verify(self):
+        for key, value in [("head_branch", "feature"), ("display_title", "wrong"),
+                           ("run_attempt", 1), ("path", ".github/workflows/other.yml"),
+                           ("event", "pull_request")]:
+            with self.subTest(key=key):
+                previous = self.run[key]
+                self.run[key] = value
+                self.assertFalse(verify_ci(self.api, self.backend, KEY, SHA))
+                self.run[key] = previous
+
+    def test_wrong_test_step_or_failed_ci_stays_eligible(self):
+        self.jobs["jobs"][0]["steps"][0]["conclusion"] = "failure"
+        now = SLOT + timedelta(hours=3)
+        self.assertEqual(recover(self.api, self.backend, now, [SLOT]), [KEY])
+        self.assertEqual(self.backend.read(record_key("dispatch", KEY)),
+                         {"slot": KEY, "status": "requested"})
+        self.api.dispatch.assert_called_once_with(KEY, record_key("dispatch", KEY))
+
+    def test_active_worker_and_dispatch_limit(self):
+        self.backend.records.clear()
+        now = SLOT + timedelta(hours=10)
+        slots = [SLOT, SLOT + timedelta(hours=3)]
+        self.api.active.return_value = True
+        self.assertEqual(recover(self.api, self.backend, now, slots), [])
+        self.api.dispatch.assert_not_called()
+        self.api.active.return_value = False
+        self.assertEqual(recover(self.api, self.backend, now, slots), [KEY])
+        self.api.dispatch.assert_called_once_with(KEY, record_key("dispatch", KEY))
+        self.assertEqual(len(self.backend.records), 1)
+
+    def test_delayed_scheduled_run_is_bound_to_created_slot(self):
+        self.run.update(event="schedule", display_title="Research discovery automatic",
+                        created_at="2026-12-17T16:30:00Z")
+        self.assertTrue(verify_ci(self.api, self.backend, KEY, SHA))
+        self.run["created_at"] = "2026-12-17T19:30:00Z"
+        self.assertFalse(verify_ci(self.api, self.backend, KEY, SHA))

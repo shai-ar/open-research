@@ -5,8 +5,10 @@ import re
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
+STATE_BRANCH = "research-state"
+
 class GitHubRecoveryBackend:
-    def __init__(self, token, branch="main", opener=urlopen):
+    def __init__(self, token, branch=STATE_BRANCH, opener=urlopen):
         self.token = token
         self.branch = branch
         self.opener = opener
@@ -38,3 +40,4 @@ class GitHubRecoveryBackend:
         # No blob SHA: existing files cannot be overwritten by this request.
         self.request(key, "PUT", {"message": "Publish recovery record " + key,
                                   "content": encoded, "branch": self.branch})
+

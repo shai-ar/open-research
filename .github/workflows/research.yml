@@ -1,4 +1,5 @@
 name: Research discovery
+run-name: Research discovery ${{ inputs.recovery_slot || 'automatic' }}
 on:
   pull_request:
   workflow_dispatch:
@@ -7,6 +8,14 @@ on:
         description: Canonical Amsterdam slot to resume (optional)
         required: false
         type: string
+      fault_phase:
+        description: Optional fault injection (requires an explicit recovery slot)
+        type: choice
+        default: none
+        options:
+          - none
+          - after_stage
+          - after_report
   schedule:
     - cron: '12 17,20,21 * * *'
       timezone: 'Europe/Amsterdam'
@@ -37,6 +46,8 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Verify checked-out recovery code
+        run: python3 -m unittest discover -s tests -v && python3 -m unittest -v test_execution_hooks
       - name: Discover and checkpoint
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -44,7 +55,9 @@ jobs:
           PUBLISH_COMPLETION: '1'
           RESEARCH_SLOT: ${{ github.run_id }}
           RECOVERY_SLOT: ${{ inputs.recovery_slot || '' }}
+          RECOVERY_FAULT: ${{ inputs.fault_phase || 'none' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 research_engine.py
+

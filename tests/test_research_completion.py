@@ -31,3 +31,20 @@ class CompletionTests(unittest.TestCase):
     def test_incomplete_rejected(self):
         with self.assertRaises(ValueError):
             complete({"complete": False}, "slot", "a"*40, None, None)
+
+
+    def test_ci_reference_survives_fresh_attempt(self):
+        from recovery_watchdog import record_key
+        backend = Backend()
+        state = {"date": "2026-12-14", "repos": {}, "complete": True}
+        with tempfile.TemporaryDirectory() as root:
+            with self.assertRaises(TimeoutError):
+                complete(state, "slot", "a"*40, RecoveryStore(Path(root)/"first.db"),
+                         backend, run_info={"run_id": 5, "run_attempt": 1})
+            self.assertEqual(len(backend.records), 2)
+            backend.fail = False
+            complete(state, "slot", "a"*40, RecoveryStore(Path(root)/"second.db"),
+                     backend, run_info={"run_id": 6, "run_attempt": 2})
+            self.assertEqual(backend.read(record_key("ci", "slot")),
+                             {"slot": "slot", "commit": "a"*40, "run_id": 5, "run_attempt": 1})
+            self.assertEqual(len(backend.records), 3)

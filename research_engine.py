@@ -92,24 +92,32 @@ def run(root, token, getter=fetch, day=None, clock=time.time, persist=lambda: No
     atomic(path,state)
     return state
 
-def publish_stage():
+def publish_stage(root=None, expected_branch=None):
     # Fail closed: never fetch the next repository until the checkpoint is pushed.
     def git(*args):
-        return subprocess.run(["git", *args], check=True, timeout=45)
+        return subprocess.run(["git", *args], check=True, timeout=45, cwd=root)
+    if expected_branch is not None:
+        branch = subprocess.run(["git", "symbolic-ref", "--short", "HEAD"],
+                                check=True, capture_output=True, text=True,
+                                timeout=45, cwd=root).stdout.strip()
+        if branch != expected_branch:
+            raise RuntimeError("Refusing to publish outside the state branch")
     git("add", "state/")
-    changed = subprocess.run(["git", "diff", "--cached", "--quiet"], timeout=45)
+    changed = subprocess.run(["git", "diff", "--cached", "--quiet"], timeout=45, cwd=root)
     if changed.returncode not in (0, 1):
         changed.check_returncode()
     if changed.returncode == 1:
         git("commit", "-m", "Checkpoint research stage")
     def read(*args):
         return subprocess.run(["git", *args], check=True, timeout=45,
-                              capture_output=True, text=True).stdout.strip()
+                              capture_output=True, text=True, cwd=root).stdout.strip()
     local = read("rev-parse", "HEAD")
     upstream = read("rev-parse", "--symbolic-full-name", "@{upstream}")
     if not upstream.startswith("refs/remotes/origin/"):
         raise RuntimeError("Unexpected checkpoint upstream")
     target = "refs/heads/" + upstream.removeprefix("refs/remotes/origin/")
+    if expected_branch is not None and target != "refs/heads/" + expected_branch:
+        raise RuntimeError("Refusing to push outside the state branch")
     def published():
         return read("ls-remote", "--exit-code", "origin", target).split() == [local, target]
     if published():
@@ -122,8 +130,30 @@ def publish_stage():
     if not published():
         raise RuntimeError("Checkpoint remote readback mismatch")
 
+def prepare_state(root, branch):
+    """Fetch state from a non-code branch; never execute files from that branch."""
+    if branch != "research-state":
+        raise ValueError("Unexpected state branch")
+    subprocess.run(["git", "fetch", "origin", f"refs/heads/{branch}:refs/remotes/origin/{branch}"],
+                   check=True, timeout=45)
+    subprocess.run(["git", "worktree", "add", "-b", branch, str(root), f"origin/{branch}"],
+                   check=True, timeout=45)
+    subprocess.run(["git", "branch", "--set-upstream-to", f"origin/{branch}", branch],
+                   check=True, timeout=45, cwd=root)
+
+
 if __name__ == "__main__":
     recovery_slot = os.environ.get("RECOVERY_SLOT", "")
+    fault = os.environ.get("RECOVERY_FAULT", "") or "none"
+    if fault not in ("none", "after_stage", "after_report"):
+        raise ValueError("Invalid recovery fault phase")
+    if fault != "none" and (os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+                            or not recovery_slot
+                            or os.environ.get("PUBLISH_COMPLETION") != "1"):
+        raise ValueError("Fault injection requires explicit manual recovery slot")
+    def inject(phase):
+        if fault == phase:
+            raise RuntimeError("Intentional recovery fault: " + phase)
     recovery_day = None
     if recovery_slot:
         from research_slots import latest_slot
@@ -133,7 +163,7 @@ if __name__ == "__main__":
         recovery_day = parsed.astimezone(ZoneInfo("Europe/Amsterdam")).date().isoformat()
     if os.environ.get("PUBLISH_COMPLETION") == "1":
         slot = recovery_slot or os.environ["RESEARCH_SLOT"]
-        if not recovery_slot and os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+        if not recovery_slot:
             from research_slots import latest_slot
             from urllib.request import Request, urlopen
             request = Request("https://api.github.com/repos/shai-ar/open-research/actions/runs/" + slot,
@@ -142,10 +172,22 @@ if __name__ == "__main__":
             with urlopen(request, timeout=20) as response:
                 created = json.load(response)["created_at"]
             slot = latest_slot(datetime.fromisoformat(created.replace("Z", "+00:00"))).isoformat()
-        if os.environ.get("GITHUB_EVENT_NAME") == "schedule" or recovery_slot:
-            recovery_day = datetime.fromisoformat(slot).astimezone(ZoneInfo("Europe/Amsterdam")).date().isoformat()
-    result = run(".",os.environ["GITHUB_TOKEN"], day=recovery_day,
-        persist=publish_stage if os.environ.get("PUBLISH_STAGES") == "1" else lambda: None)
+        recovery_day = datetime.fromisoformat(slot).astimezone(ZoneInfo("Europe/Amsterdam")).date().isoformat()
+    state_root = Path(".")
+    publishing = os.environ.get("PUBLISH_STAGES") == "1"
+    if publishing or os.environ.get("PUBLISH_COMPLETION") == "1":
+        from github_recovery_backend import STATE_BRANCH
+        if not publishing:
+            raise ValueError("Completion requires durable stage publication")
+        state_root = Path(os.environ["RUNNER_TEMP"]) / "research-state-worktree"
+        prepare_state(state_root, STATE_BRANCH)
+    def persist():
+        if publishing:
+            publish_stage(state_root, STATE_BRANCH)
+            inject("after_stage")
+    result = run(state_root,os.environ["GITHUB_TOKEN"], day=recovery_day, persist=persist)
+    if publishing and (state_root / "state" / (result["date"] + ".json")).exists():
+        persist()
 
     if not result.get("complete", False):
         raise SystemExit("Discovery incomplete; durable checkpoint retained for recovery")
@@ -156,21 +198,25 @@ if __name__ == "__main__":
         from research_completion import complete
         revision = subprocess.run(["git", "log", "-1", "--format=%H", "--",
                                    "state/" + result["date"] + ".json"],
-                                  check=True, capture_output=True, text=True, timeout=45).stdout.strip()
+                                  check=True, capture_output=True, text=True, timeout=45, cwd=state_root).stdout.strip()
         from checkpoint_evidence import verify_checkpoint
         def git_read(*args):
             return subprocess.run(["git", *args], check=True, capture_output=True,
-                                  text=True, timeout=45).stdout.strip()
-        git_read("fetch", "origin", "main")
+                                  text=True, timeout=45, cwd=state_root).stdout.strip()
+        git_read("fetch", "origin", STATE_BRANCH)
         remote = git_read("rev-parse", "FETCH_HEAD")
         def ancestor(sha):
             return subprocess.run(["git", "merge-base", "--is-ancestor", sha, remote],
-                                  timeout=45).returncode == 0
+                                  timeout=45, cwd=state_root).returncode == 0
         def read_at(path, sha):
             return json.loads(git_read("show", sha + ":" + path))
         if not verify_checkpoint(result["date"], revision, result, read_at, ancestor):
             raise RuntimeError("Remote checkpoint evidence mismatch")
         complete(result, slot, revision,
                  RecoveryStore(Path(os.environ["RUNNER_TEMP"]) / "research-recovery.db"),
-                 GitHubRecoveryBackend(os.environ["GITHUB_TOKEN"]))
+                 GitHubRecoveryBackend(os.environ["GITHUB_TOKEN"]),
+                 run_info={"run_id": int(os.environ["GITHUB_RUN_ID"]),
+                           "run_attempt": int(os.environ["GITHUB_RUN_ATTEMPT"])},
+                 after_report=lambda: inject("after_report"))
+
 
