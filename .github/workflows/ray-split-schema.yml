@@ -1,0 +1,19 @@
+name: Ray split schema cache boundary
+on:
+  pull_request:
+    paths:
+      - experiments/ray_split_schema.py
+      - .github/workflows/ray-split-schema.yml
+      - contributions/ray-streaming-schema.md
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 experiments/ray_split_schema.py -v

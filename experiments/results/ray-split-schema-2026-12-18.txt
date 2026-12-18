@@ -1,0 +1,8 @@
+test_actual_epoch_reset_does_not_invalidate_schema (__main__.SplitSchemaContract.test_actual_epoch_reset_does_not_invalidate_schema) ... ok
+test_early_query_and_shared_cache (__main__.SplitSchemaContract.test_early_query_and_shared_cache) ... ok
+test_uncached_active_execution_is_rejected (__main__.SplitSchemaContract.test_uncached_active_execution_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.029s
+
+OK
