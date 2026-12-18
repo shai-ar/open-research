@@ -107,3 +107,5 @@ The earlier proposed-state descriptions above are historical. [PR #24](https://g
 - [ ] Individually reproduce and review the remaining candidate-only contribution PRs. No duplicate upstream submissions.
 
 The detailed [runbook](docs/recovery-delivery.md) documents the remaining limitations and manual recovery inputs.
+
+The watchdog also performs a bounded serial catch-up (up to six slots or eight minutes per invocation), observing each newly dispatched worker and independently verifying its durable evidence before continuing. It stops on active, failed, unconfirmed, or timed-out recovery. This is a fallback when a completion-triggered invocation is delayed or unavailable. The hourly schedule remains unchanged.
