@@ -91,3 +91,19 @@ Each project retains its own source, tests, license and release gates. Share ver
 [PR #24](https://github.com/shai-ar/open-research/pull/24) proposes transactional SQLite receipts and report outbox records, immutable GitHub-backed publication with readback reconciliation, and evidence-gated recovery requests. The production workflow configuration and scheduled slot mapping are included in the review branch. Recovery requests are persisted before dispatch; replay requires a consumer that deduplicates across process restarts. A dispatch request is not evidence of completed research.
 
 Reproduce the unit suite with `python3 -m unittest discover -s tests -v` and `python3 -m unittest -v test_execution_hooks`. See [delivery acceptance gates](docs/recovery-delivery.md). Independent consumer integration, remote checkpoint verification and live fresh-runner fault injection remain open. No production recovery guarantee is asserted.
+
+
+## Verified recovery delivery (December 18, 2026)
+
+The earlier proposed-state descriptions above are historical. [PR #24](https://github.com/shai-ar/open-research/pull/24) is merged. An observed GH013 protected-main checkpoint write rejection was corrected without weakening rules: reviewed code remains on main, durable discovery state and immutable recovery records live on [research-state](https://github.com/shai-ar/open-research/tree/research-state/state). The independent watchdog dispatched overdue production slots, matched the committed checkpoint/report/CI reference, and skipped a verified slot on a second invocation. A fresh hosted replay left the data-branch head unchanged.
+
+[PR #26](https://github.com/shai-ar/open-research/pull/26) is merged. The [live remote fault canary](https://github.com/shai-ar/open-research/actions/runs/50285779292) passed all three hard-exit phases and a separate fresh-runner recovery job with zero replay writes. It uses isolated synthetic records on research-recovery-smoke, not production faults. The [evidence dossier](docs/milestone-evidence-2026-12-18.md) includes actual run IDs, verified revisions, comparative CPU microbenchmark results and contribution overlap review.
+
+- [x] Durable receipts, independently verified checkpoint and report publication.
+- [x] Independent production watchdog dispatch and fresh hosted replay.
+- [x] Isolated hosted remote fault-injection and recovery tests.
+- [x] Pinned-source comparative retry-helper CPU microbenchmark and raw evidence.
+- [ ] Reconcile all remaining historical overdue slots; the watchdog chains successful production recoveries with an hourly fallback. Reconstructed reports reflect actual retrieval time, not historical snapshots.
+- [ ] Individually reproduce and review the remaining candidate-only contribution PRs. No duplicate upstream submissions.
+
+The detailed [runbook](docs/recovery-delivery.md) documents the remaining limitations and manual recovery inputs.

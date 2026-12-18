@@ -8,6 +8,10 @@ on:
   schedule:
     - cron: '37 * * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: [Research discovery]
+    branches: [main]
+    types: [completed]
 permissions:
   contents: read
 concurrency:
@@ -15,7 +19,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   reconcile:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.head_branch == 'main' &&
+         (github.event.workflow_run.event == 'schedule' ||
+          github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
