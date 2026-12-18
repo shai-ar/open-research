@@ -244,6 +244,128 @@
         "updated_at": "2026-12-18T17:22:58Z",
         "assigned": false
       }
+    ],
+    "ray-project/ray": [
+      {
+        "url": "https://github.com/ray-project/ray/issues/69212",
+        "title": "[Core][CLI] Prometheus launch and shutdown commands can exit 0 on failure",
+        "updated_at": "2026-12-18T19:02:49Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69214",
+        "title": "[Core][CLI] Prometheus installer can download one version and look for another",
+        "updated_at": "2026-12-18T19:02:46Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69215",
+        "title": "[Docs][KubeRay] Step 8 recording-rule example in the monitoring guide fails YAML parsing",
+        "updated_at": "2026-12-18T19:02:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69226",
+        "title": "[core] Measure the CPU and memory each task uses: tracking issue",
+        "updated_at": "2026-12-18T17:50:33Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69208",
+        "title": "[Data] JSON Lines and Iceberg V2 readers can fetch another batch after reaching a pushed-down limit",
+        "updated_at": "2026-12-18T13:02:26Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68307",
+        "title": "[Data] Move all file readers to DataSource V2 and remove the old V1 readers",
+        "updated_at": "2026-12-18T11:55:34Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69175",
+        "title": "[Data] DataSourceV2 full scans of many small Parquet files are ~3x slower than V1",
+        "updated_at": "2026-12-18T06:48:11Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/49716",
+        "title": "[RLlib] 'MeanStdFilter' connector is broken.",
+        "updated_at": "2026-12-18T06:13:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/67195",
+        "title": "[Data] JoinOperator receives GPU budget it never uses, preventing GPU actor pools from upscaling",
+        "updated_at": "2026-12-18T03:57:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/67893",
+        "title": "[Core] Podman worker containers are left running after worker registration timeout",
+        "updated_at": "2026-12-18T03:44:26Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68946",
+        "title": "[Dashboard] Report GPU hardware health (ECC, row remapping, throttling)",
+        "updated_at": "2026-12-17T22:51:11Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69142",
+        "title": "[Core][RuntimeEnv] Support optional SHA-256 verification for remote working_dir archives",
+        "updated_at": "2026-12-17T22:47:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69190",
+        "title": "[Serve] /metrics returns 500 when proxy and replica emit serve_event_loop_scheduling_latency_ms with different label schemas",
+        "updated_at": "2026-12-17T19:02:07Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/48053",
+        "title": "[RLlib] ModuleNotFoundError: No module named 'numpy._core.numeric'",
+        "updated_at": "2026-12-17T12:05:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/48726",
+        "title": "[Tune] Race condition in ray.train._checkpoint.py Checkpoint.to_directory ",
+        "updated_at": "2026-12-17T09:47:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/60773",
+        "title": "bug with PrioritizedEpisodeReplayBuffer",
+        "updated_at": "2026-12-17T09:47:27Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69181",
+        "title": "[Data] Preserve grouping-key types in the Python aggregation path",
+        "updated_at": "2026-12-17T08:41:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69179",
+        "title": "Trend-Aware Early Stopping Scheduler for Ray Tune",
+        "updated_at": "2026-12-17T07:02:20Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68787",
+        "title": "[Core][C++] Support streaming generators in the C++ SDK",
+        "updated_at": "2026-12-17T03:05:39Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68000",
+        "title": "[Serve] [RFC] Topology spread rules for replica scheduling",
+        "updated_at": "2026-12-17T02:55:10Z",
+        "assigned": true
+      }
     ]
   },
   "complete": false
