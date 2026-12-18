@@ -1,0 +1,19 @@
+name: Ray checkpoint provenance regression
+on:
+  pull_request:
+    paths:
+      - experiments/ray_checkpoint_provenance.py
+      - .github/workflows/ray-checkpoint-provenance.yml
+      - contributions/ray-checkpoint-provenance.md
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 experiments/ray_checkpoint_provenance.py -v

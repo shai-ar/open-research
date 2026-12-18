@@ -1,0 +1,11 @@
+test_current_checkpoint_must_be_directory (__main__.ProvenanceContract.test_current_checkpoint_must_be_directory) ... ok
+test_missing_current_checkpoint_never_falls_back_to_stale (__main__.ProvenanceContract.test_missing_current_checkpoint_never_falls_back_to_stale) ... ok
+test_missing_output_directory_reports_without_checkpoint (__main__.ProvenanceContract.test_missing_output_directory_reports_without_checkpoint) ... ok
+test_no_checkpoint_in_existing_directory (__main__.ProvenanceContract.test_no_checkpoint_in_existing_directory) ... ok
+test_none_output_directory (__main__.ProvenanceContract.test_none_output_directory) ... ok
+test_restart_prefers_current_step_and_preserves_local_shard (__main__.ProvenanceContract.test_restart_prefers_current_step_and_preserves_local_shard) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.030s
+
+OK
