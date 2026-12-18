@@ -122,6 +122,128 @@
         "updated_at": "2026-12-16T10:28:18Z",
         "assigned": false
       }
+    ],
+    "vllm-project/vllm": [
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75380",
+        "title": "[Bug]: ROCm: ROCM_ATTN ignores logits_soft_cap, so Gemma-2 runs without its attention soft cap by default",
+        "updated_at": "2026-12-18T20:26:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/53042",
+        "title": "[Bug][KV Offload] --kv-offloading-size allocates 1.92x the requested host memory as unreclaimable shmem",
+        "updated_at": "2026-12-18T20:23:36Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75685",
+        "title": "[Bug]: Rust frontend returns 400 for JSON schemas xgrammar can't enforce, where the Python frontend falls back to guidance",
+        "updated_at": "2026-12-18T20:02:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75457",
+        "title": "[Bug][OpenAI] Named tool_choice with malformed tools raises KeyError instead of 400",
+        "updated_at": "2026-12-18T19:25:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75586",
+        "title": "[Bug]: delay_iterations skips one fewer worker iteration than configured",
+        "updated_at": "2026-12-18T19:17:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75668",
+        "title": "[Bug] ColModernVBertMultiModalProcessor hardcodes do_image_splitting=False, drops Idefics3 structural tokens, and prepends <image>*64 before [CLS]",
+        "updated_at": "2026-12-18T19:06:37Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75677",
+        "title": "[Bug]: LLaVA-OneVision encoder CUDA graph fails on larger images when vision_aspect_ratio is not anyres_max_9",
+        "updated_at": "2026-12-18T18:54:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75671",
+        "title": "[Bug]: HiSparse startup fails when the MTP draft's KV cache dtype differs from the target",
+        "updated_at": "2026-12-18T18:36:06Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/57479",
+        "title": "[RFC][Tracking]: Frontend cost of delivering RL rollout outputs",
+        "updated_at": "2026-12-18T18:31:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/71632",
+        "title": "[RFC]: Network-cost-aware EPLB: the rearrangement gate on every platform, topology-aware migration and locality-aware replica selection",
+        "updated_at": "2026-12-18T18:21:48Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75657",
+        "title": "[Bug][ROCm][MoE] AITER MoE applies Llama-4's router weight twice (bf16, FP8 per-channel)",
+        "updated_at": "2026-12-18T18:18:42Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75376",
+        "title": "[Bug][Spec Decode]: RedHatAI/Inkling-2-Mini-speculator.dflash2 crashes at rejection_sampler_utils.py:1237 (assert draft_vocab_size <= vocab_size)",
+        "updated_at": "2026-12-18T18:12:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72851",
+        "title": "[Feature]: Native Qwen4 tokenizer",
+        "updated_at": "2026-12-18T18:11:25Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75317",
+        "title": "[Bug]: [P/D] Prefill shutdown returns HTTP 200 \"abort\" for a request not yet admitted; decode engine then exits on missing remote_block_ids",
+        "updated_at": "2026-12-18T17:55:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/74727",
+        "title": "[RFC]: Prefix snapshots: resumable prefixes as the unit of prefix-cache reuse, eviction and routing",
+        "updated_at": "2026-12-18T17:52:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75275",
+        "title": "[RFC]: Decouple prefix state production (--prefix-match-unit / Mamba checkpoints) from local HBM prefix caching (--enable-prefix-caching)",
+        "updated_at": "2026-12-18T17:48:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/74253",
+        "title": "[RFC] Decouple ReplaySSM rings from paged KV cache and support P/D disaggregation for GDN and Mamba2",
+        "updated_at": "2026-12-18T17:27:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75539",
+        "title": "[RFC]: Standardize offline test config/layer factories to break the SimpleNamespace \"whack-a-mole\" loop",
+        "updated_at": "2026-12-18T17:27:14Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/74094",
+        "title": "[Bug]: Qwen3EngineToolParser and Qwen4EngineToolParser truncate code parameter and leak residue into streaming content on embedded </parameter>",
+        "updated_at": "2026-12-18T17:25:58Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75472",
+        "title": "[RFC]: KV cache observability metrics in the scheduler",
+        "updated_at": "2026-12-18T17:22:58Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
