@@ -8,6 +8,8 @@ def assess(receipt, expected_slot, now, verify_commit, verify_ci):
         return "missing"
     if receipt.get("status") == "deferred":
         return "deferred"
+    if receipt.get("status") != "committed":
+        return "unverified"
     sha = receipt.get("commit", "")
     if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
         return "unverified"
@@ -32,3 +34,4 @@ def stale_slots(expected_slots, receipts, now, grace=timedelta(hours=2), *,
         if assess(receipts.get(key), key, now, verify_commit, verify_ci) != "ci_verified":
             overdue.append(key)
     return overdue
+

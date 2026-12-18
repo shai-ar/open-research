@@ -85,3 +85,9 @@ Production discovery now exits nonzero when its durable checkpoint is incomplete
 | [19](https://github.com/shai-ar/open-research/pull/19) | Schema consistency | Candidate |
 
 Each project retains its own source, tests, license and release gates. Share verified lessons through links to immutable commits and test runs, not copied credentials or unsupported deployment claims. Portfolio synchronization is documentation-level only; cross-repository writes require separate authorization.
+
+## Durable recovery integration (December 14, 2026)
+
+[PR #24](https://github.com/shai-ar/open-research/pull/24) proposes transactional SQLite receipts and report outbox records, immutable GitHub-backed publication with readback reconciliation, and evidence-gated recovery requests. The production workflow configuration and scheduled slot mapping are included in the review branch. Recovery requests are persisted before dispatch; replay requires a consumer that deduplicates across process restarts. A dispatch request is not evidence of completed research.
+
+Reproduce the unit suite with `python3 -m unittest discover -s tests -v` and `python3 -m unittest -v test_execution_hooks`. See [delivery acceptance gates](docs/recovery-delivery.md). Independent consumer integration, remote checkpoint verification and live fresh-runner fault injection remain open. No production recovery guarantee is asserted.
