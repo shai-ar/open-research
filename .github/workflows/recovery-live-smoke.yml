@@ -1,0 +1,49 @@
+name: Live recovery fault canary
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/recovery-live-smoke.yml
+      - experiments/live_recovery_smoke.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: recovery-live-smoke
+  cancel-in-progress: false
+jobs:
+  inject:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      namespace: ${{ steps.namespace.outputs.value }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: namespace
+        run: echo "value=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - name: Terminate after actual remote publication
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SMOKE_NAMESPACE: ${{ steps.namespace.outputs.value }}
+        run: python3 -m experiments.live_recovery_smoke inject "$SMOKE_NAMESPACE"
+  resume:
+    if: github.ref == 'refs/heads/main'
+    needs: inject
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fresh runner resumes and verifies no duplicate writes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SMOKE_NAMESPACE: ${{ needs.inject.outputs.namespace }}
+        run: python3 -m experiments.live_recovery_smoke resume "$SMOKE_NAMESPACE"

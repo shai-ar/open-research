@@ -1,0 +1,206 @@
+{
+  "source_blob": "cdfc002922765060ba40958aaebbf296364c662f",
+  "source_url": "https://raw.githubusercontent.com/ray-project/ray/06565464ef203818cebf05d1cba349473d38d015/python/ray/_common/retry.py",
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "count": 4000,
+  "repetitions": 7,
+  "seed_base": 20261218,
+  "summary": {
+    "baseline": {
+      "median_cpu_ns_per_call": 14307.79975,
+      "cap_violations": 28003,
+      "max_delay": 2.399979652602668,
+      "mean_delay": 1.6659221919790053
+    },
+    "post_jitter_clamp": {
+      "median_cpu_ns_per_call": 14096.51875,
+      "cap_violations": 0,
+      "max_delay": 2,
+      "mean_delay": 1.5994579178504633
+    },
+    "upstream_69035_formula": {
+      "median_cpu_ns_per_call": 13423.28775,
+      "cap_violations": 0,
+      "max_delay": 2,
+      "mean_delay": 1.6329235396386867
+    }
+  },
+  "trials": {
+    "baseline": [
+      {
+        "cpu_ns": 56596080,
+        "wall_ns": 56594374,
+        "sleeps": 12000,
+        "cap_violations": 3978,
+        "max_delay": 2.39981257987221,
+        "mean_delay": 1.666086863565852
+      },
+      {
+        "cpu_ns": 56659155,
+        "wall_ns": 56656595,
+        "sleeps": 12000,
+        "cap_violations": 4023,
+        "max_delay": 2.399979652602668,
+        "mean_delay": 1.6680437643976866
+      },
+      {
+        "cpu_ns": 57383602,
+        "wall_ns": 57380804,
+        "sleeps": 12000,
+        "cap_violations": 3911,
+        "max_delay": 2.3999475896875198,
+        "mean_delay": 1.6618407402487283
+      },
+      {
+        "cpu_ns": 56617117,
+        "wall_ns": 56622601,
+        "sleeps": 12000,
+        "cap_violations": 4022,
+        "max_delay": 2.399920092564651,
+        "mean_delay": 1.666423700462238
+      },
+      {
+        "cpu_ns": 62104396,
+        "wall_ns": 62102415,
+        "sleeps": 12000,
+        "cap_violations": 4016,
+        "max_delay": 2.3999718031103763,
+        "mean_delay": 1.6645795521280646
+      },
+      {
+        "cpu_ns": 57231199,
+        "wall_ns": 57253114,
+        "sleeps": 12000,
+        "cap_violations": 4017,
+        "max_delay": 2.399909764035555,
+        "mean_delay": 1.6669872281839708
+      },
+      {
+        "cpu_ns": 59897533,
+        "wall_ns": 59903075,
+        "sleeps": 12000,
+        "cap_violations": 4036,
+        "max_delay": 2.3999676500805585,
+        "mean_delay": 1.667493494866497
+      }
+    ],
+    "post_jitter_clamp": [
+      {
+        "cpu_ns": 57973913,
+        "wall_ns": 57972349,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.5996586516102074
+      },
+      {
+        "cpu_ns": 58021017,
+        "wall_ns": 58025314,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.6002807805424455
+      },
+      {
+        "cpu_ns": 54176630,
+        "wall_ns": 54174433,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.5973123818260104
+      },
+      {
+        "cpu_ns": 56478796,
+        "wall_ns": 56477138,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.600238763854717
+      },
+      {
+        "cpu_ns": 56386075,
+        "wall_ns": 56406831,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.5980410875808697
+      },
+      {
+        "cpu_ns": 53249822,
+        "wall_ns": 53254666,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.6005827557598353
+      },
+      {
+        "cpu_ns": 55456988,
+        "wall_ns": 55454547,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.6000910037791578
+      }
+    ],
+    "upstream_69035_formula": [
+      {
+        "cpu_ns": 50620947,
+        "wall_ns": 50624419,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.6324719915936978
+      },
+      {
+        "cpu_ns": 128826071,
+        "wall_ns": 128821395,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.6334698076095249
+      },
+      {
+        "cpu_ns": 53481518,
+        "wall_ns": 53479179,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.6315813557177692
+      },
+      {
+        "cpu_ns": 54631601,
+        "wall_ns": 54637011,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.634213689794553
+      },
+      {
+        "cpu_ns": 53693151,
+        "wall_ns": 53699744,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.6313161519293347
+      },
+      {
+        "cpu_ns": 53027653,
+        "wall_ns": 53025415,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.6345222524198812
+      },
+      {
+        "cpu_ns": 55077937,
+        "wall_ns": 55076006,
+        "sleeps": 12000,
+        "cap_violations": 0,
+        "max_delay": 2,
+        "mean_delay": 1.6328895284060454
+      }
+    ]
+  }
+}
