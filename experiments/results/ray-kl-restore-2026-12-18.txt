@@ -1,0 +1,8 @@
+test_component_filters (__main__.RestoreContract.test_component_filters) ... ok
+test_old_state_and_unknown_module (__main__.RestoreContract.test_old_state_and_unknown_module) ... ok
+test_roundtrip_preserves_adapted_coefficients (__main__.RestoreContract.test_roundtrip_preserves_adapted_coefficients) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.057s
+
+OK
