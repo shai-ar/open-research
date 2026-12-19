@@ -1,0 +1,39 @@
+name: Ray split schema cache boundary
+on:
+  pull_request:
+    paths:
+      - experiments/ray_split_schema.py
+      - experiments/ray_split_schema_runtime.py
+      - .github/workflows/ray-split-schema.yml
+      - contributions/ray-streaming-schema.md
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 experiments/ray_split_schema.py -v
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      RAY_USAGE_STATS_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.18'
+      - name: Install exact Ray CPU wheel and Arrow
+        run: |
+          python -m pip install --retries 1 --timeout 30 "ray[data] @ https://s3-us-west-2.amazonaws.com/ray-wheels/master/688f4e33254fe34001347b2923cee7edfff6ea5c/ray-3.0.0.dev0-cp311-cp311-manylinux2014_x86_64.whl" numpy==2.2.6 pandas==2.2.3 pyarrow==26.0.1
+          python -m pip check
+          python -m pip freeze
+      - name: Consume real Arrow batches across both split coordinator types
+        run: python experiments/ray_split_schema_runtime.py -v
