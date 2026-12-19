@@ -122,6 +122,128 @@
         "updated_at": "2026-12-16T03:56:35Z",
         "assigned": false
       }
+    ],
+    "vllm-project/vllm": [
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75864",
+        "title": "[Bug]: Adaptive verification startup profile crashes when max_num_seqs * (k + 1) > max_num_batched_tokens",
+        "updated_at": "2026-12-19T18:11:11Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75124",
+        "title": "[Performance]: Score only candidate blocks in DeepSeek-V4.1 Ampere MXFP4 indexer prefill",
+        "updated_at": "2026-12-19T18:05:07Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75860",
+        "title": "[Bug]: Gemma 4 attention_k_eq_v layers: compressed-tensors checkpoint with quantized q/k fails to load ('QKVParallelLinear' object has no attribute 'data')",
+        "updated_at": "2026-12-19T17:57:07Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/74253",
+        "title": "[RFC] Decouple ReplaySSM rings from paged KV cache and support P/D disaggregation for GDN and Mamba2",
+        "updated_at": "2026-12-19T17:02:42Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/62969",
+        "title": "[Bug]: Video pruning (EVS / VidCom2): M-RoPE positions are wrong for chunks that start inside a Qwen3-VL video placeholder",
+        "updated_at": "2026-12-19T16:57:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/61095",
+        "title": "[Perf][Attention] DiffKV prefill tiling on SM80: BLOCK_M=128 + KV tile 64 gives 3.0x on 200K-context chunks",
+        "updated_at": "2026-12-19T16:53:47Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72871",
+        "title": "[RFC]: Tracker for mm_device_do_normalize model support",
+        "updated_at": "2026-12-19T16:49:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75853",
+        "title": "[Bug]: --dcp-comm-backend flashinfer_a2a_fused (#69006) fails at startup with --moe-backend deep_gemm_mega_moe: \"NCCL host communicator for group N not found\"",
+        "updated_at": "2026-12-19T16:46:15Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75852",
+        "title": "[Bug]: Standalone CPU prompt logprobs fail on image tokens outside the output vocabulary",
+        "updated_at": "2026-12-19T16:40:36Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73159",
+        "title": "[RFC]: Decouple Adaptive Verification from Linear and Tree Speculative Decoding",
+        "updated_at": "2026-12-19T16:33:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75849",
+        "title": "[Feature]: Support SupportsEagle3 (extract_hidden_states) and chat prompt_embeds on Mistral5ForCausalLM (NemoChonk-Nano)",
+        "updated_at": "2026-12-19T16:11:27Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75847",
+        "title": "[RFC]: Reasoning-aware prefix-cache eviction",
+        "updated_at": "2026-12-19T15:58:56Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72991",
+        "title": "[Bug]: `enable_adaptive_verification` corrupts output tokens (duplicated/dropped/stray tokens) with MTP and DFlash on v0.34.0; ~2 pt accuracy loss on GLM-5.3",
+        "updated_at": "2026-12-19T15:50:25Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75593",
+        "title": "[Bug][Spec Decode]: Synthetic rejection sampling emits token id 0 when top-p leaves only the draft token",
+        "updated_at": "2026-12-19T15:38:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75837",
+        "title": "[Bug]: Kanana-V tokenizer encodes one token per character on Transformers v5",
+        "updated_at": "2026-12-19T15:26:46Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75788",
+        "title": "[Bug]: rms_norm_per_block_quant divides by zero when hidden_size / group_size > blockDim.x",
+        "updated_at": "2026-12-19T14:42:58Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75787",
+        "title": "[Bug]: Multi-slice FP8 LoRA kernels hardcode float8e4nv pointer cast (corrupting float8_e5m2) and break non-quantized shrink",
+        "updated_at": "2026-12-19T14:35:54Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75821",
+        "title": "[Feature]: Support optional token selection in FusedRMSNormGated",
+        "updated_at": "2026-12-19T13:54:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75539",
+        "title": "[RFC]: Standardize offline test config/layer factories to break the SimpleNamespace \"whack-a-mole\" loop",
+        "updated_at": "2026-12-19T13:46:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/58973",
+        "title": "[Bug]: V2 speculative prefill can change Qwen3-4B's first greedy token through RMSNorm autotune configuration",
+        "updated_at": "2026-12-19T13:39:49Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
