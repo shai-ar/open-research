@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - experiments/vllm_rpc_recovery.py
+      - experiments/vllm_rpc_ipc.py
       - .github/workflows/vllm-rpc-recovery.yml
       - contributions/vllm-rpc-recovery.md
   workflow_dispatch:
@@ -17,3 +18,4 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 experiments/vllm_rpc_recovery.py -v
+      - run: python3 experiments/vllm_rpc_ipc.py -v
