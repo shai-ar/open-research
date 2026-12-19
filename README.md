@@ -67,24 +67,24 @@ Production discovery now exits nonzero when its durable checkpoint is incomplete
 
 [Engineering portfolio](https://github.com/shai-ar/engineering-portfolio) is the broader engineering knowledge base. Open Research is the upstream contribution and reproducibility workstream, not a replacement for the portfolio. Related projects: [engineering intelligence lab](https://github.com/shai-ar/engineering-intelligence-lab), [engineering research lab](https://github.com/shai-ar/ai-engineering-research-lab), [application security](https://github.com/shai-ar/appsec-engineering-lab), [DevSecOps](https://github.com/shai-ar/devsecops-platform), [API security](https://github.com/shai-ar/api-security-engineering), [LLM security](https://github.com/shai-ar/llm-security-platform), [vulnerability management](https://github.com/shai-ar/vulnerability-management), [secure travel architecture](https://github.com/shai-ar/secure-travel-architecture). Links identify related work, not verified integration or production deployment.
 
-### Contribution register (December 18, 2026)
+### Contribution register (December 19, 2026)
 
-[Recovery PR #8](https://github.com/shai-ar/open-research/pull/8) and subsequent recovery integration have merged; see the verified milestone below. The withdrawn [PR #9](https://github.com/shai-ar/open-research/pull/9) remains historical. Each of the ten contribution topics now has executable pinned-source boundary evidence, not necessarily a full upstream runtime regression.
+All ten historical contribution topics have executable pinned-source evidence. This register distinguishes merged internal research artifacts from unmerged upstream changes and from genuine end-to-end deployment.
 
-| PR | Topic | Evidence status |
+| PR | Topic | Current evidence |
 |---|---|---|
-| [10](https://github.com/shai-ar/open-research/pull/10) | Retry cap | Merged; pinned regression and comparative benchmark; [CI](https://github.com/shai-ar/open-research/actions/runs/49045227073) |
-| [11](https://github.com/shai-ar/open-research/pull/11) / [30](https://github.com/shai-ar/open-research/pull/30) | Mooncake fixture binding | Original merged notes-only; follow-up #30 draft, four subcases; [CI](https://github.com/shai-ar/open-research/actions/runs/50336121754) |
-| [12](https://github.com/shai-ar/open-research/pull/12) | Shard integrity | Draft, four tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50333573751) |
-| [13](https://github.com/shai-ar/open-research/pull/13) | Producer failure | Draft, four tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50334120118) |
-| [14](https://github.com/shai-ar/open-research/pull/14) | Checkpoint provenance | Ready for internal review; upstream fix merged, six tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50333024580) |
-| [15](https://github.com/shai-ar/open-research/pull/15) | KL restore | Draft, three groups covering PPO and APPO; [CI](https://github.com/shai-ar/open-research/actions/runs/50334881905) |
-| [16](https://github.com/shai-ar/open-research/pull/16) | RPC recovery | Draft, four tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50334874859) |
-| [17](https://github.com/shai-ar/open-research/pull/17) | Streaming JSON | Draft, four tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50333816876) |
-| [18](https://github.com/shai-ar/open-research/pull/18) | Ingestion validation | Draft; pinned reader boundary tests; [CI](https://github.com/shai-ar/open-research/actions/runs/50286817657) |
-| [19](https://github.com/shai-ar/open-research/pull/19) | Schema consistency | Draft; three groups covering both coordinators; [CI](https://github.com/shai-ar/open-research/actions/runs/50334870290) |
+| [10](https://github.com/shai-ar/open-research/pull/10) | Retry cap | Merged; pinned CPU regression and comparative benchmark. |
+| [11](https://github.com/shai-ar/open-research/pull/11) / [30](https://github.com/shai-ar/open-research/pull/30) | Mooncake fixture binding | Notes merged; follow-up draft. Real pytest 5 baseline expected failures / 5 candidate passes; full transfer suite pending. [CI](https://github.com/shai-ar/open-research/actions/runs/50522719808) |
+| [12](https://github.com/shai-ar/open-research/pull/12) | Shard integrity | Draft. Real safetensors/Torch CPU shard comparison; missing assigned weight still not validated by candidate. [CI](https://github.com/shai-ar/open-research/actions/runs/50522822056) |
+| [13](https://github.com/shai-ar/open-research/pull/13) | Producer failure | Draft. Actual Ray task/failure accounting and six generator cases; real distributed lineage/object loss pending. [CI](https://github.com/shai-ar/open-research/actions/runs/50523247730) |
+| [14](https://github.com/shai-ar/open-research/pull/14) | Checkpoint provenance | Merged comparative filesystem/source artifact for already-merged upstream fix; six tests. Distributed shard/same-step limitations retained. [CI](https://github.com/shai-ar/open-research/actions/runs/50333024580) |
+| [15](https://github.com/shai-ar/open-research/pull/15) | KL restore | Merged internal artifact; actual PPO/APPO local Torch learner checkpoint-to-disk restore. [CI](https://github.com/shai-ar/open-research/actions/runs/50523829134) |
+| [16](https://github.com/shai-ar/open-research/pull/16) | RPC recovery | Merged internal artifact; real spawned rank processes, bounded pipe IPC, late replies. Native vLLM queue/GPU runtime pending. [CI](https://github.com/shai-ar/open-research/actions/runs/50523828199) |
+| [17](https://github.com/shai-ar/open-research/pull/17) | Streaming JSON | Draft; real protocol DTO, regex and synthetic byte-level tokenizer; four passes, one expected failure (multiple complete calls in one delta). [CI](https://github.com/shai-ar/open-research/actions/runs/50523594686) |
+| [18](https://github.com/shai-ar/open-research/pull/18) / [33](https://github.com/shai-ar/open-research/pull/33) | Ingestion validation | Merged internal artifact; six actual CPU V1/V2 CSV and JSON configurations, exact wheel/source/locked dependencies. [CI](https://github.com/shai-ar/open-research/actions/runs/50523502881) |
+| [19](https://github.com/shai-ar/open-research/pull/19) | Schema consistency | Merged internal reproduction; actual pull/push actor epochs and Arrow writer failure. Upstream lifecycle correction not implemented. [CI](https://github.com/shai-ar/open-research/actions/runs/50523829858) |
 
-Actual revisions, test commands, exact-head CI and limitations: [contribution validation dossier](docs/contribution-validation-2026-12-18.md). Remaining full-runtime gates: [issue #31](https://github.com/shai-ar/open-research/issues/31). No competing upstream submissions. Each project retains its own source, tests, license and release gates.
+See [December 19 runtime and recovery evidence](docs/runtime-recovery-2026-12-19.md) and the [December 18 historical dossier](docs/contribution-validation-2026-12-18.md). Remaining full-runtime and maintainer gates: [issue #31](https://github.com/shai-ar/open-research/issues/31). No competing upstream submissions; each project retains its own source, tests, license and release gates.
 
 [Workspace synchronization PR #20](https://github.com/shai-ar/open-research/pull/20) is merged. The current lockfile synchronizes nine immutable project revisions; fresh hosted clones and an idempotent second pass were independently verified through [workspace integration](https://github.com/shai-ar/open-research/actions/runs/50334870290). This is checkout compatibility, not a cross-project application build or deployment.
 
@@ -112,3 +112,8 @@ The earlier proposed-state descriptions above are historical. [PR #24](https://g
 The detailed [runbook](docs/recovery-delivery.md) documents the remaining limitations and manual recovery inputs.
 
 The watchdog also performs a bounded serial catch-up (up to six slots or eight minutes per invocation), observing each newly dispatched worker and independently verifying its durable evidence before continuing. It stops on active, failed, unconfirmed, or timed-out recovery. This is a fallback when a completion-triggered invocation is delayed or unavailable. The hourly schedule remains unchanged.
+
+
+## Production confirmation fix (December 19, 2026)
+
+[PR #34](https://github.com/shai-ar/open-research/pull/34) fixed immediate-absent readback after immutable publication. CI confirmed the bounded read-only retry, and post-merge [live canary](https://github.com/shai-ar/open-research/actions/runs/50522317686) verified one actual isolated write and zero duplicate writes despite two injected absent reads. The [watchdog](https://github.com/shai-ar/open-research/actions/runs/50522317706) independently recovered the December 19 17:12 Amsterdam slot; exact checkpoint and canonical report were verified on `research-state`. No schedules or token permissions changed. See the [runtime and recovery evidence](docs/runtime-recovery-2026-12-19.md) for precise limitations.
