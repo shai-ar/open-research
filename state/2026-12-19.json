@@ -244,6 +244,128 @@
         "updated_at": "2026-12-19T13:39:49Z",
         "assigned": false
       }
+    ],
+    "ray-project/ray": [
+      {
+        "url": "https://github.com/ray-project/ray/issues/69226",
+        "title": "[core] Measure the CPU and memory each task uses: tracking issue",
+        "updated_at": "2026-12-19T18:09:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69246",
+        "title": "[Autoscaler][v2] ALLOCATION_TIMEOUT terminates late-registering workers due to stale GCS snapshot (and Pending Pod churn on KubeRay)",
+        "updated_at": "2026-12-19T13:02:37Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69249",
+        "title": "[Data] Make the `executemany` batch size in `Dataset.write_sql` configurable",
+        "updated_at": "2026-12-19T13:02:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68908",
+        "title": "[Data] read_csv and read_json silently ignore string include_paths values",
+        "updated_at": "2026-12-19T11:05:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68117",
+        "title": "[Data] streaming_split regular and regular_equal benchmarks incorrectly enable early stopping",
+        "updated_at": "2026-12-19T05:44:03Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68615",
+        "title": "[Core] An AMD integrated GPU is counted as a GPU resource next to a discrete AMD GPU",
+        "updated_at": "2026-12-19T04:00:12Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/44799",
+        "title": "[Metrics] Incorrect provisioning path when using a custom temp dir",
+        "updated_at": "2026-12-18T20:50:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69212",
+        "title": "[Core][CLI] Prometheus launch and shutdown commands can exit 0 on failure",
+        "updated_at": "2026-12-18T19:02:49Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69214",
+        "title": "[Core][CLI] Prometheus installer can download one version and look for another",
+        "updated_at": "2026-12-18T19:02:46Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69215",
+        "title": "[Docs][KubeRay] Step 8 recording-rule example in the monitoring guide fails YAML parsing",
+        "updated_at": "2026-12-18T19:02:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69208",
+        "title": "[Data] JSON Lines and Iceberg V2 readers can fetch another batch after reaching a pushed-down limit",
+        "updated_at": "2026-12-18T13:02:26Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68307",
+        "title": "[Data] Move all file readers to DataSource V2 and remove the old V1 readers",
+        "updated_at": "2026-12-18T11:55:34Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69175",
+        "title": "[Data] DataSourceV2 full scans of many small Parquet files are ~3x slower than V1",
+        "updated_at": "2026-12-18T06:48:11Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/49716",
+        "title": "[RLlib] 'MeanStdFilter' connector is broken.",
+        "updated_at": "2026-12-18T06:13:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/67195",
+        "title": "[Data] JoinOperator receives GPU budget it never uses, preventing GPU actor pools from upscaling",
+        "updated_at": "2026-12-18T03:57:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/67893",
+        "title": "[Core] Podman worker containers are left running after worker registration timeout",
+        "updated_at": "2026-12-18T03:44:26Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68946",
+        "title": "[Dashboard] Report GPU hardware health (ECC, row remapping, throttling)",
+        "updated_at": "2026-12-17T22:51:11Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69142",
+        "title": "[Core][RuntimeEnv] Support optional SHA-256 verification for remote working_dir archives",
+        "updated_at": "2026-12-17T22:47:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69190",
+        "title": "[Serve] /metrics returns 500 when proxy and replica emit serve_event_loop_scheduling_latency_ms with different label schemas",
+        "updated_at": "2026-12-17T19:02:07Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/48053",
+        "title": "[RLlib] ModuleNotFoundError: No module named 'numpy._core.numeric'",
+        "updated_at": "2026-12-17T12:05:04Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
