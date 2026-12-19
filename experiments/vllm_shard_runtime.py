@@ -12,6 +12,7 @@ from safetensors.torch import load_file, save_file
 import torch
 
 import vllm_shard_index as source
+from strict_safetensors_index import IndexIntegrityError, strict_allowlist
 
 ITERATOR = "multi_thread_safetensors_weights_iterator"
 INDEX = "model.safetensors.index.json"
@@ -107,6 +108,44 @@ class BinaryShardTests(unittest.TestCase):
         # every declared weight exists. Record the gap, do not claim a fix.
         result = self.items(True, self.allowlist())
         self.assertEqual([name for name, _ in result], ["main"])
+
+    def strict(self):
+        return strict_allowlist(self.root, INDEX, self.paths, safe_open)
+
+    def test_strict_real_binary_filter_and_tensor_equality(self):
+        self.fixtures({"main": torch.full_like(self.main, 99),
+                       "aux": self.aux, "extra": torch.tensor([3])})
+        result = self.items(True, self.strict())
+        self.assertEqual(Counter(name for name, _ in result), {"main": 1, "aux": 1})
+        actual = dict(result)
+        for key, tensor in (("main", self.main), ("aux", self.aux)):
+            self.assertEqual(actual[key].dtype, tensor.dtype)
+            torch.testing.assert_close(actual[key], tensor, rtol=0, atol=0)
+
+    def test_strict_real_binary_missing_assignment_rejected(self):
+        self.fixtures({"extra": torch.tensor([3])})
+        with self.assertRaisesRegex(IndexIntegrityError, "missing declared tensors"):
+            self.strict()
+
+    def test_strict_real_binary_selection_and_corruption(self):
+        self.fixtures({"aux": self.aux})
+        self.assertEqual(self.strict(), {self.paths[0]: {"main"}, self.paths[1]: {"aux"}})
+        with self.assertRaisesRegex(IndexIntegrityError, "selected shards"):
+            strict_allowlist(self.root, INDEX, self.paths[:1], safe_open)
+        Path(self.paths[1]).write_bytes(b"broken header")
+        with self.assertRaisesRegex(IndexIntegrityError, "invalid shard header"):
+            self.strict()
+        Path(self.paths[1]).unlink()
+        with self.assertRaisesRegex(IndexIntegrityError, "missing or out-of-root"):
+            self.strict()
+
+    def test_strict_real_binary_no_index_and_duplicate_index(self):
+        self.fixtures({"aux": self.aux}, indexed=False)
+        self.assertIsNone(self.strict())
+        (self.root / INDEX).write_text(
+            '{"weight_map":{"main":"a.safetensors","main":"b.safetensors"}}')
+        with self.assertRaisesRegex(IndexIntegrityError, "duplicate JSON key"):
+            self.strict()
 
 
 if __name__ == "__main__":
