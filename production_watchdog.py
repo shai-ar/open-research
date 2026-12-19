@@ -1,5 +1,6 @@
 """Independently verify and recover repository-owned discovery slots."""
 import base64
+from dataclasses import dataclass
 import json
 import os
 import time
@@ -151,7 +152,7 @@ def recover(api, backend, now, slots):
     overdue slot; retries re-evaluate the independent evidence first.
     """
     if api.active():
-        return []
+        return None
     for slot in slots:
         identity = slot.isoformat()
         overdue = reconcile([slot], now, backend,
@@ -170,28 +171,45 @@ def verified_slot(api, backend, identity, now):
                   lambda sha: verify_ci(api, backend, identity, sha)) == "ci_verified"
 
 
+@dataclass(frozen=True)
+class DrainResult:
+    status: str
+    recovered: tuple[str, ...]
+    blocked_slot: str | None = None
+
+    @property
+    def needs_recovery(self):
+        return self.status not in {"verified", "deferred-active-worker"}
+
+
 def drain(api, backend, now, slots, *, max_runs=6, budget=480, clock=time.monotonic):
-    """Bounded serial catch-up: require hosted run success AND independent evidence."""
+    """Bounded serial catch-up with explicit verification/deferral/failure status.
+
+    Only "verified" means every supplied slot was independently verified.
+    An active worker defers dispatch without claiming the backlog is clear.
+    """
     slots = list(slots)
     deadline = clock() + budget
     recovered = []
     for _ in range(max_runs):
+        if not slots:
+            return DrainResult("verified", tuple(recovered))
         if deadline - clock() < 15:
-            break
+            return DrainResult("budget-exhausted", tuple(recovered))
         requested = recover(api, backend, now, slots)
+        if requested is None:
+            return DrainResult("deferred-active-worker", tuple(recovered))
         if not requested:
-            break
+            return DrainResult("verified", tuple(recovered))
         slot = requested[0]
         if not api.wait_for_dispatch(slot, min(120, max(0, deadline - clock()))):
-            print("Recovery still pending or unsuccessful:", slot, flush=True)
-            break
+            return DrainResult("pending-or-failed-dispatch", tuple(recovered), slot)
         if not verified_slot(api, backend, slot, now):
-            print("Recovery completion evidence unavailable:", slot, flush=True)
-            break
+            return DrainResult("unverified-receipt", tuple(recovered), slot)
         recovered.append(slot)
         slots = [candidate for candidate in slots if candidate.isoformat() != slot]
         print("Verified recovery:", slot, flush=True)
-    return recovered
+    return DrainResult("budget-exhausted" if slots else "verified", tuple(recovered))
 
 
 def main():
@@ -205,7 +223,11 @@ def main():
     api.get(f"actions/workflows/{WORKFLOW}")
     now = datetime.now(timezone.utc)
     slots = scheduled_slots(now - timedelta(days=7), now - timedelta(hours=2))
-    print("Verified recoveries:", drain(api, GitHubRecoveryBackend(token), now, slots))
+    result = drain(api, GitHubRecoveryBackend(token), now, slots)
+    print("Recovery status:", result.status, "verified recoveries:", list(result.recovered),
+          "blocked slot:", result.blocked_slot, flush=True)
+    if result.needs_recovery:
+        raise RuntimeError(f"Recovery incomplete: {result.status}; slot={result.blocked_slot}")
 
 
 if __name__ == "__main__":
