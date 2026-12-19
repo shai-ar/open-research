@@ -1,0 +1,6 @@
+test_patch_injection_shadows_fixture_in_all_four_tests (__main__.FixtureContract.test_patch_injection_shadows_fixture_in_all_four_tests) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.150s
+
+OK
