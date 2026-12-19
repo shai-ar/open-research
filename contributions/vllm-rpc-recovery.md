@@ -12,3 +12,7 @@ A deterministic two-rank bounded queue fixture raises instead of blocking on ful
 Four tests passed on CPython 3.12.16 on 2026-12-18; [raw transcript](../experiments/results/vllm-rpc-recovery-2026-12-18.txt). Run `python3 experiments/vllm_rpc_recovery.py -v`; offline supply the two named verified source files via `--source-dir`.
 
 Real worker processes, IPC, fault-tolerance aggregation, real scheduling delays, and model inference remain unverified. No competing upstream patch, runtime deployment, or upstream writes.
+
+
+### Actual rank-process IPC (2026-12-19)
+[Run 50522536595](https://github.com/shai-ar/open-research/actions/runs/50522536595) passed three additional real spawned rank-process cases plus four original boundary cases. The exact upstream FutureWrapper and executor methods exchanged messages with independent worker processes using OS pipes and a process-shared bounded semaphore. Baseline exhausted four-slot IPC capacity; candidate handled 25 consecutive rejected RPCs, then both-rank and unique-rank success, and recovered a deliberately delayed abandoned rank reply during nonblocking polling. Local and hosted tests passed. This is actual CPU IPC but uses an independent bounded adapter, not vLLM native shared-memory MessageQueue, GPU worker aggregation or model inference. Active upstream PR preserved; internal comparative artifact only.
