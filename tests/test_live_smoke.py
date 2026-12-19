@@ -21,3 +21,5 @@ class LiveSmokeContract(unittest.TestCase):
             summary = run("resume")
             self.assertEqual([x["new_writes"] for x in summary], [2, 1, 0])
             self.assertEqual([x["replay_writes"] for x in summary], [0, 0, 0])
+            self.assertEqual(run("visibility"), {"suppressed_reads": 2,
+                "writes": 1, "replay_writes": 0, "readback": "verified"})

@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths:
+      - recovery_publication.py
+      - github_recovery_backend.py
       - .github/workflows/recovery-live-smoke.yml
       - experiments/live_recovery_smoke.py
   workflow_dispatch:
@@ -47,3 +49,8 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           SMOKE_NAMESPACE: ${{ needs.inject.outputs.namespace }}
         run: python3 -m experiments.live_recovery_smoke resume "$SMOKE_NAMESPACE"
+      - name: Confirm live write despite injected delayed visibility
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SMOKE_NAMESPACE: ${{ needs.inject.outputs.namespace }}
+        run: python3 -m experiments.live_recovery_smoke visibility "$SMOKE_NAMESPACE"

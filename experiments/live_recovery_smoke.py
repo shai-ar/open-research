@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 
 from github_recovery_backend import GitHubRecoveryBackend
 from recovery_store import RecoveryStore
+from recovery_publication import publish, READBACK_DELAYS
 from recovery_watchdog import reconcile, record_key
 from research_completion import complete
 
@@ -124,9 +125,40 @@ def resume(namespace):
     print(json.dumps(results), flush=True)
 
 
+def visibility(namespace):
+    """Real isolated create plus two deliberately suppressed readbacks.
+
+    This exercises the production bounded confirmation path with an actual
+    immutable write; the visibility lag itself is injected, not attributed
+    to the live API.
+    """
+    remote = backend(namespace, "before")
+    key = record_key("visibility", namespace)
+    payload = {"namespace": namespace, "scenario": "delayed-readback"}
+    if remote.read(key) is not None:
+        raise RuntimeError("Canary namespace already exists")
+    suppressed = 0
+
+    def read(key):
+        nonlocal suppressed
+        if remote.writes and suppressed < len(READBACK_DELAYS):
+            suppressed += 1
+            return None
+        return remote.read(key)
+
+    publish(key, payload, read, remote.create)
+    replay = backend(namespace, "before")
+    publish(key, payload, replay.read, replay.create)
+    if remote.writes != 1 or replay.writes or replay.read(key) != payload:
+        raise RuntimeError("Visibility canary failed immutable readback")
+    print(json.dumps({"suppressed_reads": suppressed, "writes": remote.writes,
+                      "replay_writes": replay.writes, "readback": "verified"}),
+          flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("inject", "resume", "child"))
+    parser.add_argument("mode", choices=("inject", "resume", "visibility", "child"))
     parser.add_argument("namespace")
     parser.add_argument("--case", choices=CASES)
     args = parser.parse_args()
@@ -134,6 +166,8 @@ def main():
         inject(args.namespace)
     elif args.mode == "resume":
         resume(args.namespace)
+    elif args.mode == "visibility":
+        visibility(args.namespace)
     else:
         execute(backend(args.namespace, args.case, crash=True), args.namespace,
                 args.case, crash=True)
