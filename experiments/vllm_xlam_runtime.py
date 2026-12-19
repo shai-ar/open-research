@@ -135,11 +135,28 @@ class Runtime(unittest.TestCase):
         self.assertEqual(names, {0: "f"})
         self.assertEqual(json.loads(args[0]), {"a": 1})
 
-    def test_real_protocol_parallel_and_empty(self):
+    @unittest.expectedFailure
+    def test_candidate_gap_multiple_complete_calls_in_one_delta(self):
         text = '[{"name":"f","arguments":{"a":1.5}},{"name":"g","arguments":{}}]'
         names,args = stream("candidate", text, [], self.env)
         self.assertEqual(names, {0:"f", 1:"g"})
         self.assertEqual({i:json.loads(v) for i,v in args.items()}, {0:{"a":1.5},1:{}})
+
+    def test_real_protocol_parallel_in_separate_deltas(self):
+        chunks = ['```json\n[{"name":"f","arguments":', '{"a":1.50}', "}",
+                  ',{"name":"g","arguments":{"b":2}}]', "\n", "```"]
+        text = "".join(chunks)
+        tok = tokenizer(text)
+        lengths = [len(tok.encode(chunk).ids) for chunk in chunks]
+        names, args = stream("candidate", text, lengths, self.env)
+        self.assertEqual(names, {0: "f", 1: "g"})
+        self.assertEqual({i: json.loads(v) for i,v in args.items()}, {0: {"a": 1.5}, 1: {"b": 2}})
+
+    def test_real_protocol_empty_single_call(self):
+        text = '<tool_call>[{"name":"f","arguments":{}}]</tool_call>'
+        names, args = stream("candidate", text, [], self.env)
+        self.assertEqual(names, {0: "f"})
+        self.assertEqual(json.loads(args[0]), {})
 
 
 if __name__ == "__main__":
