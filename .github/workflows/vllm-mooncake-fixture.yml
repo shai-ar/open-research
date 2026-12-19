@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - experiments/vllm_mooncake_fixture.py
+      - experiments/vllm_mooncake_pytest_runtime.py
       - .github/workflows/vllm-mooncake-fixture.yml
       - contributions/vllm-mooncake-tests.md
   workflow_dispatch:
@@ -17,3 +18,20 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 experiments/vllm_mooncake_fixture.py -v
+  pytest-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned pytest runtime
+        run: |
+          python -m pip install --retries 1 --timeout 30 pytest==8.3.5 pytest-asyncio==0.25.3
+          python -m pip check
+          python -m pip freeze
+      - name: Collect and execute actual async fixture binding cases
+        run: python experiments/vllm_mooncake_pytest_runtime.py
