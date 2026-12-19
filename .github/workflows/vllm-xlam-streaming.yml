@@ -4,6 +4,8 @@ on:
     paths:
       - experiments/vllm_xlam_streaming.py
       - experiments/vllm_xlam_runtime.py
+      - experiments/xlam_complete_array.py
+      - experiments/test_xlam_complete_array.py
       - .github/workflows/vllm-xlam-streaming.yml
       - contributions/vllm-streaming-json.md
   workflow_dispatch:
@@ -18,6 +20,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 experiments/vllm_xlam_streaming.py -v
+      - run: python3 experiments/test_xlam_complete_array.py -v
   runtime:
     runs-on: ubuntu-latest
     timeout-minutes: 10

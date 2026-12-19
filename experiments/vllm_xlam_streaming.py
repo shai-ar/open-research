@@ -15,6 +15,7 @@ from urllib.request import urlopen
 
 PATH = "vllm/tool_parsers/xlam_tool_parser.py"
 PINS = {
+    "4-upstream-xlam_tool_parser.py": ("vllm-project/vllm", "f943c94721223f4f11613370a8c01f832943f471", "d2184dc6be87c5d75cfc3996cb7659d0b3a1d850"),
     "4-base-xlam_tool_parser.py": ("vllm-project/vllm", "61fffbc9c81d802c8c0b61cc647f5291e6f59f5f", "d2184dc6be87c5d75cfc3996cb7659d0b3a1d850"),
     "4-candidate-xlam_tool_parser.py": ("lingquan11/vllm", "7f10f81f1638787d0f270477c1572d8c3183c0ca", "304c5393da89e63bc3f75e01e308a9bdfd5c23ed"),
 }

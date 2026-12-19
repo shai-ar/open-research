@@ -18,6 +18,7 @@ import regex
 from tokenizers import Tokenizer, decoders, models, pre_tokenizers, trainers
 
 import vllm_xlam_streaming as source
+from xlam_complete_array import CompleteToolArray
 
 BASE_REV = source.PINS["4-base-xlam_tool_parser.py"][1]
 PROTOCOL_PINS = {
@@ -157,6 +158,36 @@ class Runtime(unittest.TestCase):
         names, args = stream("candidate", text, [], self.env)
         self.assertEqual(names, {0: "f"})
         self.assertEqual(json.loads(args[0]), {})
+
+    def test_current_upstream_matches_original_base_gap(self):
+        text = '[{"name":"f","arguments":{"a":1}}]'
+        self.assertEqual(stream("upstream", text, [], self.env), ({0: "f"}, {}))
+
+    def test_completed_array_fallback_actual_protocol_deltas(self):
+        text = '[{"name":"f","arguments":{"deep":{"x":"}"}}},{"name":"g","arguments":{}}]'
+        tok = tokenizer(text)
+        ids = tok.encode(text).ids
+        for width in (1, 7, len(ids)):
+            with self.subTest(width=width):
+                buf = CompleteToolArray()
+                prev = ""
+                for end in range(width, len(ids)+width, width):
+                    current = tok.decode(ids[:min(end, len(ids))])
+                    self.assertTrue(current.startswith(prev))
+                    self.assertIsNone(buf.feed(current[len(prev):]))
+                    prev = current
+                calls = buf.finish()
+                DeltaMessage = self.env["DeltaMessage"]
+                DeltaToolCall = self.env["DeltaToolCall"]
+                DeltaFunctionCall = self.env["DeltaFunctionCall"]
+                message = DeltaMessage(tool_calls=[
+                    DeltaToolCall(index=i, id=f"fallback-{i}", type="function",
+                                  function=DeltaFunctionCall(name=name, arguments=args))
+                    for i,(name,args) in enumerate(calls)])
+                parsed = DeltaMessage.model_validate_json(message.model_dump_json(exclude_none=True))
+                self.assertEqual([(call.index, call.function.name, json.loads(call.function.arguments))
+                                  for call in parsed.tool_calls],
+                                 [(0,"f",{"deep":{"x":"}"}}),(1,"g",{})])
 
 
 if __name__ == "__main__":
