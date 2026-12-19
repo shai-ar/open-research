@@ -2,6 +2,12 @@
 
 An independent initiative by shai-ar to advance AI engineering, security, reliability, performance and reproducibility through meaningful open-source collaboration.
 
+## Current delivery evidence (2026-12-19)
+
+The [rolling contribution ledger](docs/contribution-delivery.md) and [timestamped records](docs/contribution-delivery.jsonl) distinguish merged engineering scopes, validated drafts and open runtime gates. Run `python3 tools/contribution_ledger.py` from the repository root for the current 24-hour count rather than relying on a historical snapshot.
+
+Latest verified scoped work includes merged Mooncake reconciliation (#30), delivery-count tooling (#36) and explicit independent-watchdog terminal states (#37). The strict safetensors preflight (#12), real Ray lineage/Core node-loss experiment (#13), completed-output xLAM fallback (#17) and in-memory MCP schema pagination experiment (#38) remain drafts pending their stated native runtime or upstream coordination gates. See [issue #31](https://github.com/shai-ar/open-research/issues/31) for acceptance details and the latest production recovery evidence. Earlier dated architecture and acceptance sections below document historical milestones, not current gate status.
+
 ## Workflow
 
 Discover → verify → reproduce → investigate → test → propose upstream → document outcomes.
