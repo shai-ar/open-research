@@ -1,0 +1,9 @@
+test_baseline_exhausts_bounded_queue (__main__.RecoveryContract.test_baseline_exhausts_bounded_queue) ... ok
+test_candidate_nonblocking_poll_preserves_newer_replies (__main__.RecoveryContract.test_candidate_nonblocking_poll_preserves_newer_replies) ... ok
+test_candidate_repeated_rejection_then_success (__main__.RecoveryContract.test_candidate_repeated_rejection_then_success) ... ok
+test_unique_rank_success (__main__.RecoveryContract.test_unique_rank_success) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.039s
+
+OK
