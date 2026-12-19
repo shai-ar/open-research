@@ -116,7 +116,14 @@ class Regression(unittest.TestCase):
                     self.assertEqual(baseline("example", include_paths=value, **kwargs),
                                      fixed("example", include_paths=value, **kwargs))
                     self.assertEqual(before, after)
-                    self.assertEqual(before[0][1], value)
+                    expected = (
+                        "csv-v2" if v2 else "csv-v1"
+                    ) if name == "read_csv" else (
+                        "json-v2" if v2 else
+                        "json-v1-pandas" if kwargs.get("lines") else "json-v1-arrow"
+                    )
+                    self.assertEqual(before, [(expected, value)])
+                    self.assertEqual(after, [(expected, value)])
 
 
 if __name__ == "__main__":

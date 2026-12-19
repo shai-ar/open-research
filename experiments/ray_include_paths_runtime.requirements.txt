@@ -1,0 +1,26 @@
+# Exact Linux x86_64 CPython 3.11 dependencies observed in run 50522260353.
+attrs==26.1.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+filelock==4.7.0
+fsspec==2026.9.0
+idna==3.22
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+msgpack==1.2.4
+numpy==2.2.6
+packaging==26.4
+pandas==2.2.3
+protobuf==7.37.1
+pyarrow==23.0.0
+python-dateutil==4.0.0
+pytz==2026.6
+PyYAML==6.0.5
+ray[data] @ https://s3-us-west-2.amazonaws.com/ray-wheels/master/fcbcb108eb88200cc4a272755006dcfa17de09d4/ray-3.0.0.dev0-cp311-cp311-manylinux2014_x86_64.whl#sha256=cced3c59ca7d59ae1561e735c6172b0c43f07df0e4ad1e2ebf941fff0c12cb7b
+referencing==0.37.0
+requests==2.34.2
+rpds-py==2026.9.1
+typing_extensions==4.16.0
+tzdata==2026.6
+urllib3==2.8.1
