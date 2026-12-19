@@ -123,3 +123,5 @@ The watchdog also performs a bounded serial catch-up (up to six slots or eight m
 ## Production confirmation fix (December 19, 2026)
 
 [PR #34](https://github.com/shai-ar/open-research/pull/34) fixed immediate-absent readback after immutable publication. CI confirmed the bounded read-only retry, and post-merge [live canary](https://github.com/shai-ar/open-research/actions/runs/50522317686) verified one actual isolated write and zero duplicate writes despite two injected absent reads. The [watchdog](https://github.com/shai-ar/open-research/actions/runs/50522317706) independently recovered the December 19 17:12 Amsterdam slot; exact checkpoint and canonical report were verified on `research-state`. No schedules or token permissions changed. See the [runtime and recovery evidence](docs/runtime-recovery-2026-12-19.md) for precise limitations.
+
+[Rights and disclaimer](NOTICE.md) · [Security policy](SECURITY.md)
