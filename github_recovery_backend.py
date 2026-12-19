@@ -23,6 +23,8 @@ class GitHubRecoveryBackend:
         req = Request(url, data=None if body is None else json.dumps(body).encode(), method=method,
                       headers={"Authorization": "Bearer " + self.token, "Accept": "application/vnd.github+json",
                                "Content-Type": "application/json", "X-GitHub-Api-Version": "2022-11-28"})
+        if method == "GET":
+            req.add_header("Cache-Control", "no-cache")
         with self.opener(req, timeout=20) as response:
             return json.load(response)
 
@@ -31,6 +33,7 @@ class GitHubRecoveryBackend:
             result = self.request(key, "GET")
         except HTTPError as exc:
             if exc.code == 404:
+                exc.close()
                 return None
             raise
         return json.loads(base64.b64decode(result["content"]))

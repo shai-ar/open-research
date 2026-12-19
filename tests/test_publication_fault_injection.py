@@ -20,10 +20,10 @@ class PublicationTests(unittest.TestCase):
     def test_no_commit(self):
         def create(k,p): raise TimeoutError()
         with self.assertRaises(TimeoutError):
-            publish('k', {}, lambda k: None, create)
+            publish('k', {}, lambda k: None, create, sleep=lambda _: None)
     def test_unconfirmed(self):
         with self.assertRaises(RuntimeError):
-            publish('k', {}, lambda k: None, lambda *a: None)
+            publish('k', {}, lambda k: None, lambda *a: None, sleep=lambda _: None)
     def test_read_denied(self):
         def read(k): raise PermissionError()
         with self.assertRaises(PermissionError):

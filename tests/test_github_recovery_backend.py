@@ -13,6 +13,7 @@ class BackendTests(unittest.TestCase):
         def opener(req, timeout):
             self.assertEqual(timeout, 20)
             if req.method == "GET":
+                self.assertEqual(req.get_header("Cache-control"), "no-cache")
                 if not records:
                     raise HTTPError(req.full_url, 404, "absent", {}, None)
                 return io.BytesIO(json.dumps(records).encode())

@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from recovery_store import RecoveryStore
 from research_completion import complete
 
@@ -16,6 +17,11 @@ class Backend:
         self.records[key] = payload
 
 class CompletionTests(unittest.TestCase):
+    def setUp(self):
+        patcher = patch('recovery_publication.time.sleep')
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_resume_after_interrupted_receipt(self):
         backend = Backend()
         state = {"date": "2026-12-14", "repos": {}, "complete": True}

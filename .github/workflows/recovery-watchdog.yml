@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths:
+      - recovery_publication.py
+      - github_recovery_backend.py
       - .github/workflows/recovery-watchdog.yml
       - production_watchdog.py
   schedule:
