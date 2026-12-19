@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - experiments/ray_include_paths.py
+      - experiments/ray_include_paths_runtime.py
       - .github/workflows/ray-include-paths.yml
 permissions:
   contents: read
@@ -15,3 +16,31 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 experiments/ray_include_paths.py -v
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      RAY_USAGE_STATS_ENABLED: '0'
+      UPSTREAM_RAY_PATH: ${{ github.workspace }}/upstream-ray
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ray-project/ray
+          ref: fcbcb108eb88200cc4a272755006dcfa17de09d4
+          path: upstream-ray
+          sparse-checkout: python/ray/data/read_api.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install exact Ray CPU wheel and pinned data dependencies
+        run: |
+          python -m pip install --retries 1 --timeout 30 "ray[data] @ https://s3-us-west-2.amazonaws.com/ray-wheels/master/fcbcb108eb88200cc4a272755006dcfa17de09d4/ray-3.0.0.dev0-cp311-cp311-manylinux2014_x86_64.whl" numpy==2.2.6 pandas==2.2.3 pyarrow==23.0.0
+          python -m pip check
+          python -m pip freeze
+      - name: Materialize CSV and JSON on a local Ray CPU cluster
+        run: python experiments/ray_include_paths_runtime.py -v
