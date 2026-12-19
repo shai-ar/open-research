@@ -88,7 +88,7 @@ class ProductionWatchdogTests(unittest.TestCase):
         now = SLOT + timedelta(hours=10)
         slots = [SLOT, SLOT + timedelta(hours=3)]
         self.api.active.return_value = True
-        self.assertEqual(recover(self.api, self.backend, now, slots), [])
+        self.assertIsNone(recover(self.api, self.backend, now, slots))
         self.api.dispatch.assert_not_called()
         self.api.active.return_value = False
         self.assertEqual(recover(self.api, self.backend, now, slots), [KEY])
@@ -129,7 +129,11 @@ class ProductionWatchdogTests(unittest.TestCase):
         self.api.wait_for_dispatch.return_value = True
         with patch("production_watchdog.recover", return_value=[KEY]) as requested, \
              patch("production_watchdog.verified_slot", return_value=False):
-            self.assertEqual(drain(self.api, self.backend, now, [SLOT]), [])
+            result = drain(self.api, self.backend, now, [SLOT])
+            self.assertEqual(result.status, 'unverified-receipt')
+            self.assertEqual(result.blocked_slot, KEY)
+            self.assertTrue(result.needs_recovery)
+            self.assertEqual(result.recovered, ())
         requested.assert_called_once()
 
     def test_bounded_drain_verifies_each_slot_before_dispatching_next(self):
@@ -141,9 +145,55 @@ class ProductionWatchdogTests(unittest.TestCase):
         with patch("production_watchdog.recover", side_effect=[[KEY], [second.isoformat()], []]) as requested, \
              patch("production_watchdog.verified_slot", return_value=True) as verified:
             result = drain(self.api, self.backend, now, [SLOT, second])
-        self.assertEqual(result, [KEY, second.isoformat()])
-        self.assertEqual(requested.call_count, 3)
+        self.assertEqual(result.recovered, (KEY, second.isoformat()))
+        self.assertEqual(result.status, "verified")
+        self.assertFalse(result.needs_recovery)
+        self.assertEqual(requested.call_count, 2)
         self.assertEqual(verified.call_count, 2)
+
+    def test_drain_reports_deferral_without_claiming_verified(self):
+        from production_watchdog import drain
+        self.api.active.return_value = True
+        result = drain(self.api, self.backend, SLOT + timedelta(hours=3), [SLOT])
+        self.assertEqual(result.status, "deferred-active-worker")
+        self.assertEqual(result.recovered, ())
+        self.api.dispatch.assert_not_called()
+
+    def test_drain_pending_or_failed_dispatch_is_not_success(self):
+        from production_watchdog import drain
+        from unittest.mock import patch
+        self.api.wait_for_dispatch.return_value = False
+        with patch("production_watchdog.recover", return_value=[KEY]):
+            result = drain(self.api, self.backend, SLOT + timedelta(hours=3), [SLOT])
+        self.assertEqual(result.status, "pending-or-failed-dispatch")
+        self.assertTrue(result.needs_recovery)
+        self.assertEqual(result.blocked_slot, KEY)
+
+    def test_drain_budget_exhaustion_is_not_success(self):
+        from production_watchdog import drain
+        result = drain(self.api, self.backend, SLOT + timedelta(hours=3), [SLOT], budget=0)
+        self.assertEqual(result.status, "budget-exhausted")
+        self.assertTrue(result.needs_recovery)
+        self.api.dispatch.assert_not_called()
+
+    def test_drain_existing_verified_receipt_has_clean_terminal_status(self):
+        from production_watchdog import drain
+        result = drain(self.api, self.backend, SLOT + timedelta(hours=3), [SLOT])
+        self.assertEqual(result.status, "verified")
+        self.assertEqual(result.recovered, ())
+        self.assertFalse(result.needs_recovery)
+        self.api.dispatch.assert_not_called()
+
+    def test_main_fails_on_unverified_terminal_result(self):
+        from unittest.mock import patch
+        from production_watchdog import DrainResult, main
+        with patch.dict("os.environ", {"GITHUB_REF": "refs/heads/main", "GITHUB_TOKEN": "test"}), \
+             patch("production_watchdog.GitHubAPI"), \
+             patch("production_watchdog.GitHubRecoveryBackend"), \
+             patch("production_watchdog.drain", return_value=DrainResult(
+                 "unverified-receipt", (), KEY)):
+            with self.assertRaisesRegex(RuntimeError, "Recovery incomplete"):
+                main()
 
     def test_dispatch_wait_does_not_accept_old_completed_run(self):
         from production_watchdog import GitHubAPI
