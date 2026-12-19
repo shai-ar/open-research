@@ -366,7 +366,129 @@
         "updated_at": "2026-12-17T12:05:04Z",
         "assigned": false
       }
+    ],
+    "pytorch/pytorch": [
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/204788",
+        "title": "[CUDA] softmax/log_softmax along a non-last dim is up to ~180x slower than along the last dim",
+        "updated_at": "2026-12-19T18:12:07Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210362",
+        "title": "AOTAutogradCache is always bypassed with Triton 3.10 (`triton.__version__` is compared as a string)",
+        "updated_at": "2026-12-19T17:50:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210341",
+        "title": "[Dynamo] torch.compile gives a false hit for a dictionary lookup with a tuple built from a different NaN",
+        "updated_at": "2026-12-19T17:36:26Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210350",
+        "title": "[inductor] `torch.compile(mode=\"lite\")` crashes on custom ops that mutate their inputs",
+        "updated_at": "2026-12-19T17:36:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210355",
+        "title": "torch.compile fails with AssertionError for DDP with bucket_cap_mb=0.5 because DDPOptimizer ignores the first bucket cap",
+        "updated_at": "2026-12-19T17:36:18Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210358",
+        "title": "torch.compile fails on DTensor gather and row-wise embedding with \"Mixing fake modes NYI\" and breaks subsequent eager execution of the same operation",
+        "updated_at": "2026-12-19T17:36:17Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210364",
+        "title": "DDP optimize_ddp python_reducer with find_unused_parameters=True silently pairs unrelated parameter gradients across ranks or hangs",
+        "updated_at": "2026-12-19T17:36:16Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/199683",
+        "title": "[export] Dynamic H/W export fails with \"cannot be solved using solve_univariate_inequality\" for stride-2 / upsample / cat chains (YOLOv9 FPN)",
+        "updated_at": "2026-12-19T17:30:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208307",
+        "title": "FxGraphCache KeyError (and backward NameError) when a saved SymInt is replaced by s0 + 1",
+        "updated_at": "2026-12-19T17:30:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/206390",
+        "title": "aot_module_simplified retains compile-time GraphModule via zero_grad, named_parameters, and named_buffers",
+        "updated_at": "2026-12-19T17:30:37Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/207845",
+        "title": "`torch.export.export(strict=True)` keeps the exported module's parameters alive forever",
+        "updated_at": "2026-12-19T17:30:36Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209873",
+        "title": "[inductor] flex_attention decode kernel spills at 32/40 registers; `kernel_options` maxnreg is dropped",
+        "updated_at": "2026-12-19T17:30:34Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209561",
+        "title": "[dynamo] f-strings still show stale containers after a mutation (follow-up to #177582)",
+        "updated_at": "2026-12-19T17:17:45Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/75586",
+        "title": "Add ZeroTensor support for `mm`",
+        "updated_at": "2026-12-19T16:41:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209594",
+        "title": "RMSNorm backward crashes on Rubin with some shapes",
+        "updated_at": "2026-12-19T16:27:19Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/142815",
+        "title": "torch.linalg.solve fails on CPU with multiple threads and batch dimension",
+        "updated_at": "2026-12-19T16:04:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209739",
+        "title": "[Dynamo] AssertionError \"exception table entry start instruction has no offset\" when a try block starts with EXTENDED_ARG after a graph break",
+        "updated_at": "2026-12-19T15:34:09Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/180975",
+        "title": "[Tracking] RISC-V PyTorch enablement",
+        "updated_at": "2026-12-19T15:31:37Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209343",
+        "title": "RISC-V: linear_cross_entopy probability-target tests exceed the CPU FP32 ULP tolerance",
+        "updated_at": "2026-12-19T14:35:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210361",
+        "title": "PipelineStage does not validate uneven microbatch shapes before allocating receive buffers",
+        "updated_at": "2026-12-19T13:13:34Z",
+        "assigned": false
+      }
     ]
   },
-  "complete": false
+  "complete": true
 }
