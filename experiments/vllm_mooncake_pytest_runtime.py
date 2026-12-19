@@ -99,5 +99,5 @@ if __name__ == "__main__":
     parser.add_argument("--source-dir", type=Path)
     args = parser.parse_args()
     source.SOURCE_DIR = args.source_dir
-    for revision in ("base", "candidate"):
+    for revision in ("base", "candidate", "merged"):
         run(revision)

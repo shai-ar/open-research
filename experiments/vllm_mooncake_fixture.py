@@ -15,11 +15,14 @@ from urllib.request import urlopen
 ROOT = "tests/v1/kv_connector/unit/"
 BASE = ("vllm-project/vllm", "314684e7ec721d57e73d860185b84dd602703d87")
 PATCH = ("CAICAIIs/vllm", "94287c506b7c27056b73f0aef0fff13057707a8d")
+MERGED = ("vllm-project/vllm", "60ff48ebfcb87e258daf392c6ca78916e521dcc6")
 PINS = {
     "11-base-test_mooncake_connector.py": (*BASE, ROOT + "test_mooncake_connector.py", "fa9f9c802f622d6f465b537ab906d15273e8d477"),
     "11-candidate-test_mooncake_connector.py": (*PATCH, ROOT + "test_mooncake_connector.py", "e5823c7055657523011c2dca099cf0fd66e3a3c1"),
     "11-base-test_mooncake_connector_hma.py": (*BASE, ROOT + "test_mooncake_connector_hma.py", "124b6a9ffbef2e781141236fe7d4e1d3cd23a19c"),
     "11-candidate-test_mooncake_connector_hma.py": (*PATCH, ROOT + "test_mooncake_connector_hma.py", "ee8678a9dcf5682b83eb597ce594637641621797"),
+    "11-merged-test_mooncake_connector.py": (*MERGED, ROOT + "test_mooncake_connector.py", "e5823c7055657523011c2dca099cf0fd66e3a3c1"),
+    "11-merged-test_mooncake_connector_hma.py": (*MERGED, ROOT + "test_mooncake_connector_hma.py", "ee8678a9dcf5682b83eb597ce594637641621797"),
 }
 TARGET = "vllm.distributed.kv_transfer.kv_connector.v1.mooncake.mooncake_connector._load_transfer_engine"
 KEY = "VLLM_MOONCAKE_ABORT_REQUEST_TIMEOUT"
@@ -92,10 +95,12 @@ class FixtureContract(unittest.TestCase):
         for filename, names in tests.items():
             before = source("11-base-" + filename)
             after = source("11-candidate-" + filename)
+            merged = source("11-merged-" + filename)
             for name in names:
                 with self.subTest(name=name):
                     self.assertIsNone(probe(before, name, False))
                     self.assertEqual(probe(after, name, True), "5")
+                    self.assertEqual(probe(merged, name, True), "5")
 
 
 if __name__ == "__main__":
