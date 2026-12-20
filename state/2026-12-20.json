@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-20",
+  "repos": {
+    "modelcontextprotocol/python-sdk": [
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4179",
+        "title": "ToolManager(tools=...) overwrites the first tool on duplicate names",
+        "updated_at": "2026-12-20T18:40:55Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3811",
+        "title": "OTel client span sets ERROR status for -32602 and other caller-error codes",
+        "updated_at": "2026-12-20T14:36:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3837",
+        "title": "A resource template value that fails the handler's type hint is logged as a crash and answered -32603",
+        "updated_at": "2026-12-20T14:36:28Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3863",
+        "title": "Streamable HTTP serves a 2026-07-28 request as legacy when the MCP-Protocol-Version header is 2025-era or missing",
+        "updated_at": "2026-12-20T14:36:27Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3866",
+        "title": "Cache TTL normalization changes non-cacheable extension retention values before validation",
+        "updated_at": "2026-12-20T14:36:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4175",
+        "title": "ClientSessionGroup raises RuntimeError on exit with a caller-owned AsyncExitStack",
+        "updated_at": "2026-12-20T14:09:25Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3590",
+        "title": "Deploy docs: reused-process runtimes (Lambda) hit the single-use session manager error, but aren't covered",
+        "updated_at": "2026-12-20T13:02:25Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4149",
+        "title": "[v2] One tool with a spec-invalid inputSchema makes list_tools() fail for the whole server",
+        "updated_at": "2026-12-20T07:15:02Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4172",
+        "title": "[v2]",
+        "updated_at": "2026-12-20T05:36:20Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4171",
+        "title": "[v2.2",
+        "updated_at": "2026-12-20T05:35:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3886",
+        "title": "Tool return annotations for `Enum`/`UUID`/`datetime`/`Decimal`/`Path` drop structured output, and `AnyUrl`/`AnyHttpUrl` silently emit `{}`",
+        "updated_at": "2026-12-19T22:18:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4132",
+        "title": "call_tool skips output schema validation for a tool on page 2 of tools/list",
+        "updated_at": "2026-12-19T07:23:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4133",
+        "title": "MCPServer prompt returning PromptMessage objects sends each one as JSON text in a user message",
+        "updated_at": "2026-12-19T02:57:06Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4148",
+        "title": "`mcp install ~/server.py` writes a path with a literal `~` into claude_desktop_config.json",
+        "updated_at": "2026-12-19T01:57:05Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4141",
+        "title": "mcp run/dev/install fail on server files using from __future__ import annotations with dataclasses or nested models",
+        "updated_at": "2026-12-18T15:54:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/2233",
+        "title": "pywin32 installation fails on Windows \u2014 hard dep only needed for client stdio, but pulled in for all users via eager import in __init__.py",
+        "updated_at": "2026-12-18T12:03:49Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4151",
+        "title": "Prompt.render() wraps non-list/tuple Sequence returns (e.g. deque) as JSON text",
+        "updated_at": "2026-12-18T10:08:18Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4147",
+        "title": "security: enforce strict ASCII port matching on wildcard Host/Origin allowlists",
+        "updated_at": "2026-12-17T22:23:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3947",
+        "title": "Sampling tool_result validation skips all but the last message",
+        "updated_at": "2026-12-17T20:19:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3781",
+        "title": "OAuth scope selection falls back to the authorization server's scopes_supported, which the spec does not allow",
+        "updated_at": "2026-12-17T20:15:06Z",
+        "assigned": false
+      }
+    ]
+  },
+  "complete": false
+}
