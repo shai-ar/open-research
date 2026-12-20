@@ -1,0 +1,65 @@
+name: Engineering backlog reconciler
+on:
+  pull_request:
+    paths:
+      - tools/engineering_backlog.py
+      - tests/test_engineering_backlog.py
+      - .github/workflows/engineering-backlog.yml
+  push:
+    branches: [main]
+    paths:
+      - tools/engineering_backlog.py
+      - tests/test_engineering_backlog.py
+      - .github/workflows/engineering-backlog.yml
+  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Research discovery
+      - Workspace integration
+      - Independent recovery watchdog
+      - vLLM shard index boundary regression
+      - Ray metadata producer failure boundary
+      - vLLM xLAM streaming boundary regression
+      - MCP paginated output-schema runtime
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+concurrency:
+  group: engineering-backlog-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_engineering_backlog.py -v
+      - name: Read-only reconciliation of live managed backlog
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/engineering_backlog.py
+  reconcile:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: read
+    steps:
+      # Never checkout the triggering PR/head, download its artifacts, or
+      # evaluate event-provided commands with this privileged token.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_engineering_backlog.py -v
+      - name: Reconcile exact heads and request at most one startup retry
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/engineering_backlog.py --apply
