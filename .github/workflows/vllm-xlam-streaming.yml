@@ -4,6 +4,7 @@ on:
     paths:
       - experiments/vllm_xlam_streaming.py
       - experiments/vllm_xlam_runtime.py
+      - experiments/xlam_candidate_repair.py
       - experiments/xlam_complete_array.py
       - experiments/test_xlam_complete_array.py
       - .github/workflows/vllm-xlam-streaming.yml

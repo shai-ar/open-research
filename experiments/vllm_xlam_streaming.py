@@ -13,6 +13,8 @@ from types import SimpleNamespace
 import unittest
 from urllib.request import urlopen
 
+from xlam_candidate_repair import repair_empty_argument_lookup
+
 PATH = "vllm/tool_parsers/xlam_tool_parser.py"
 PINS = {
     "4-upstream-xlam_tool_parser.py": ("vllm-project/vllm", "f943c94721223f4f11613370a8c01f832943f471", "d2184dc6be87c5d75cfc3996cb7659d0b3a1d850"),
@@ -23,6 +25,9 @@ SOURCE_DIR = None
 
 
 def source(name):
+    repaired = name == "4-repaired-xlam_tool_parser.py"
+    if repaired:
+        name = "4-candidate-xlam_tool_parser.py"
     repo, rev, expected = PINS[name]
     if SOURCE_DIR is None:
         with urlopen(f"https://raw.githubusercontent.com/{repo}/{rev}/{PATH}", timeout=20) as response:
@@ -32,7 +37,8 @@ def source(name):
     actual = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
     if len(data) > 2_000_000 or actual != expected:
         raise ValueError(f"{name}: source size or blob mismatch")
-    return ast.parse(data)
+    tree = ast.parse(data)
+    return repair_empty_argument_lookup(tree) if repaired else tree
 
 
 class ToolParser:
@@ -122,6 +128,36 @@ class StreamingContract(unittest.TestCase):
 
     def test_wrapped_empty_arguments(self):
         self.check_repaired(['<tool_call>[{"name":"f","arguments":{}}]</tool_call>'], [("f", {})])
+
+    def test_global_empty_lookup_negative_control(self):
+        cases = [
+            ('[{"name":"f","arguments":{"a":1.5}},{"name":"g","arguments":{}}]',
+             ({0: "f"}, {0: "{}"})),
+            ('[{"name":"f","arguments":{}},{"name":"g","arguments":{"b":2}}]',
+             ({0: "f", 1: "g"}, {0: "{}", 1: "{}"})),
+        ]
+        for text, broken in cases:
+            with self.subTest(text=text):
+                self.assertEqual(compare("4-candidate-xlam_tool_parser.py", [text]), broken)
+
+    def test_repaired_mixed_empty_arguments_across_chunk_boundaries(self):
+        cases = [
+            '[{"name":"f","arguments":{"a":1.5}},{"name":"g","arguments":{}}]',
+            '[{"name":"f","arguments":{}},{"name":"g","arguments":{"b":2}}]',
+            '[{"name":"f","arguments":{}},{"name":"g","arguments":{}},{"name":"h","arguments":{"b":2}}]',
+            '[{"name":"f","arguments":{"a":1}},{"name":"g","arguments":{ }}]',
+        ]
+        for text in cases:
+            wanted = json.loads(text)
+            expected = ({i: c["name"] for i, c in enumerate(wanted)},
+                        {i: c["arguments"] for i, c in enumerate(wanted)})
+            chunkings = [[text[:i], text[i:]] for i in range(len(text) + 1)]
+            chunkings += [[text[i:i + width] for i in range(0, len(text), width)]
+                          for width in range(1, len(text) + 1)]
+            for chunks in chunkings:
+                with self.subTest(text=text, chunks=chunks):
+                    names, args = compare("4-repaired-xlam_tool_parser.py", chunks)
+                    self.assertEqual((names, {i: json.loads(v) for i, v in args.items()}), expected)
 
 
 if __name__ == "__main__":

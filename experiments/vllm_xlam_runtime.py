@@ -143,6 +143,26 @@ class Runtime(unittest.TestCase):
         self.assertEqual(names, {0:"f", 1:"g"})
         self.assertEqual({i:json.loads(v) for i,v in args.items()}, {0:{"a":1.5},1:{}})
 
+    def test_repaired_native_incremental_mixed_arguments(self):
+        # The candidate's historical expected failure remains a negative control.
+        # Verify the overlay with actual token IDs and DTO serialization, not
+        # the completed-array fallback.
+        texts = [
+            '[{"name":"f","arguments":{"a":1.5}},{"name":"g","arguments":{}}]',
+            '[{"name":"f","arguments":{}},{"name":"g","arguments":{"b":2}}]',
+            '[{"name":"f","arguments":{}},{"name":"g","arguments":{}},{"name":"h","arguments":{"b":2}}]',
+            '[{"name":"f","arguments":{"a":1}},{"name":"g","arguments":{ }}]',
+        ]
+        for text in texts:
+            expected = json.loads(text)
+            size = len(tokenizer(text).encode(text).ids)
+            for width in (1, 2, 7, size):
+                with self.subTest(text=text, width=width):
+                    names, args = stream("repaired", text, [width] * (size // width), self.env)
+                    self.assertEqual(names, {i: c["name"] for i, c in enumerate(expected)})
+                    self.assertEqual({i: json.loads(v) for i, v in args.items()},
+                                     {i: c["arguments"] for i, c in enumerate(expected)})
+
     def test_real_protocol_parallel_in_separate_deltas(self):
         chunks = ['```json\n[{"name":"f","arguments":', '{"a":1.50}', "}",
                   ',{"name":"g","arguments":{"b":2}}]', "\n", "```"]
