@@ -41,7 +41,8 @@ LANES = {
     12: Lane("contribution/vllm-shard-integrity", "Native loader, accelerated backend and inference", {
         ".github/workflows/vllm-shard-index.yml": {
             "regression": ("Run python3 experiments/test_strict_safetensors_index.py -v",),
-            "runtime": ("Load genuine indexed safetensors and audit completeness",)}}),
+            "runtime": ("Load genuine indexed safetensors and audit completeness",),
+            "native-release-cpu": ("Verify native CPU checkpoint loader and unconstrained inference",)}}),
     13: Lane("contribution/ray-producer-failure", "Full distributed Data metadata reconstruction", {
         ".github/workflows/ray-metadata-failure.yml": {
             "regression": ("Run python3 experiments/ray_metadata_failure.py -v",),
