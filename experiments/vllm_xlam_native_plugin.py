@@ -6,6 +6,7 @@ in-process because finish_reason is not available in a ToolParser callback.
 """
 from importlib.metadata import distribution
 import hashlib
+import os
 
 BASE_REV = "61fffbc9c81d802c8c0b61cc647f5291e6f59f5f"
 PARSER_NAME = "xlam_structural_research"
@@ -19,14 +20,29 @@ PINS = {
     "vllm/entrypoints/openai/chat_completion/api_router.py": "ce9decd694bb4542df5005d9f44f7e0ad608a627",
     "vllm/entrypoints/openai/chat_completion/protocol.py": "153a391ddfd6010603bb4739ee7b0abe8439e662",
 }
+RELEASE_PINS={**PINS,
+    "vllm/tool_parsers/xlam_tool_parser.py":"dec34fc0b9a1f77648cdbab701d9ea745a24b0ba",
+    "vllm/entrypoints/openai/chat_completion/serving.py":"ddf60d4c85365882e454703f157c710e7727491c",
+    "vllm/entrypoints/openai/chat_completion/api_router.py":"0997e8d6347ee34f42dcba65e9bb1395f776a317",
+    "vllm/entrypoints/openai/chat_completion/protocol.py":"fcd02016525acb59496b603276cb40261782383e",
+}
 def verify_installation():
     dist=distribution("vllm")
-    for path,expected in PINS.items():
+    profile=os.environ.get("XLAM_NATIVE_PROFILE","exact")
+    if profile=="exact":
+        pins=PINS; revision=BASE_REV
+    elif profile=="release-0.35.0":
+        if dist.version not in {"0.35.0","0.35.0+cpu"}:
+            raise RuntimeError(f"release profile requires v0.35.0 CPU: {dist.version}")
+        pins=RELEASE_PINS; revision="v0.35.0 (separate release compatibility)"
+    else:
+        raise RuntimeError(f"unknown native profile: {profile}")
+    for path,expected in pins.items():
         raw=dist.locate_file(path).read_bytes()
         actual=hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()
         if actual!=expected:
             raise RuntimeError(f"installed vLLM source mismatch: {path} {actual} != {expected}")
-    print(f"Native vLLM {dist.version}: all {len(PINS)} source pins match {BASE_REV}",flush=True)
+    print(f"Native vLLM {dist.version}: all {len(pins)} source pins match {revision}",flush=True)
 
 verify_installation()
 

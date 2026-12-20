@@ -1,0 +1,31 @@
+name: vLLM xLAM exact native CPU availability gate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-exact-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Resolve exact upstream CPU wheel
+        id: wheel
+        run: |
+          WHEEL=$(python experiments/vllm_xlam_cpu_wheel.py)
+          printf 'url=%s\n' "$WHEEL" >> "$GITHUB_OUTPUT"
+      - name: Install exact CPU vLLM and dependencies
+        env:
+          WHEEL: ${{ steps.wheel.outputs.url }}
+        run: |
+          python -m pip install --retries 1 --timeout 30 uv==0.9.18
+          uv pip install --system "$WHEEL" --torch-backend cpu
+          uv pip check --system
+          uv pip freeze --system
+      - name: Run real native vLLM server with generated tiny CPU model
+        run: python experiments/vllm_xlam_native_server.py -v
