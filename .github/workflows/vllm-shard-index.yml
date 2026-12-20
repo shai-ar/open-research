@@ -4,6 +4,7 @@ on:
     paths:
       - experiments/vllm_shard_index.py
       - experiments/vllm_shard_runtime.py
+      - experiments/vllm_shard_native_release.py
       - experiments/strict_safetensors_index.py
       - experiments/test_strict_safetensors_index.py
       - .github/workflows/vllm-shard-index.yml
@@ -39,3 +40,27 @@ jobs:
           python -m pip freeze
       - name: Load genuine indexed safetensors and audit completeness
         run: python experiments/vllm_shard_runtime.py -v
+
+
+  native-release-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WHEEL: https://github.com/vllm-project/vllm/releases/download/v0.35.0/vllm-0.35.0%2Bcpu-cp38-abi3-manylinux_2_39_x86_64.whl#sha256=e4f71bdf01b433772c7b10f7bc4134e47ffba5f0ebe6a5eb6e9b39a3f5e0cc56
+      MAX_JOBS: '2'
+      TORCHINDUCTOR_COMPILE_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned release CPU wheel and dependencies
+        run: |
+          python -m pip install --retries 1 --timeout 30 uv==0.9.18
+          uv pip install --system "$WHEEL" --torch-backend cpu
+          uv pip check --system
+          uv pip freeze --system
+      - name: Verify native CPU checkpoint loader and unconstrained inference
+        run: python experiments/vllm_shard_native_release.py -v
