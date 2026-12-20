@@ -7,7 +7,7 @@ import ast
 
 
 def repair_empty_argument_lookup(tree: ast.Module) -> ast.Module:
-    """Remove the global empty-object shortcut; use the existing indexed path.
+    """Use the indexed argument path and the native shared finalizer ledger.
 
     The shortcut searches the entire buffer, then assigns its result to the
     current tool regardless of which name matched. The ordinary indexed
@@ -48,4 +48,31 @@ def repair_empty_argument_lookup(tree: ast.Module) -> ast.Module:
             or block[3].targets[0].id != "args_text"):
         raise ValueError("pinned shortcut shape changed")
     del loop.body[index:index + 3]
+
+    # The base ToolParser's finalizer reads streamed_args_for_tool, but
+    # xLAM tracks streamed_args independently. Preserve one shared list.
+    initializers = [
+        method for cls in tree.body
+        if isinstance(cls, ast.ClassDef) and cls.name == "xLAMToolParser"
+        for method in cls.body
+        if isinstance(method, ast.FunctionDef) and method.name == "__init__"
+    ]
+    if len(initializers) != 1:
+        raise ValueError("unexpected pinned parser initializer")
+    assignments = [
+        stmt for stmt in initializers[0].body
+        if isinstance(stmt, ast.AnnAssign)
+        and isinstance(stmt.target, ast.Attribute)
+        and isinstance(stmt.target.value, ast.Name)
+        and stmt.target.value.id == "self"
+        and stmt.target.attr == "streamed_args"
+    ]
+    if (len(assignments) != 1 or not isinstance(assignments[0].value, ast.List)
+            or assignments[0].value.elts):
+        raise ValueError("unexpected pinned streamed argument initializer")
+    assignments[0].value = ast.Attribute(
+        value=ast.Name(id="self", ctx=ast.Load()),
+        attr="streamed_args_for_tool",
+        ctx=ast.Load(),
+    )
     return tree

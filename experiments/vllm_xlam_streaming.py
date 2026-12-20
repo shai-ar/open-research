@@ -53,6 +53,7 @@ class ToolParser:
     def __init__(self, tokenizer, tools):
         self.tokenizer = tokenizer
         self.tools = tools
+        self.streamed_args_for_tool = []
 
 
 class Message(SimpleNamespace):
@@ -160,6 +161,13 @@ class StreamingContract(unittest.TestCase):
                 self.assertEqual(fetch.call_count, 2)  # corrupt bytes never enter the cache
         finally:
             verified_source_bytes.cache_clear()
+
+    def test_repaired_parser_updates_native_finalizer_ledger(self):
+        text = '[{"name":"f","arguments":{"a":1}},{"name":"g","arguments":{}}]'
+        parser = load_parser("4-repaired-xlam_tool_parser.py")
+        parser.extract_tool_calls_streaming("", text, text, [], [], [], None)
+        self.assertIs(parser.streamed_args, parser.streamed_args_for_tool)
+        self.assertEqual([json.loads(v) for v in parser.streamed_args_for_tool], [{"a": 1}, {}])
 
     def test_global_empty_lookup_negative_control(self):
         cases = [

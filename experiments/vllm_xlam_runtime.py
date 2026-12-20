@@ -10,6 +10,7 @@ import json
 import logging
 from pathlib import Path
 from typing import ClassVar, Literal
+from types import MethodType, SimpleNamespace
 import unittest
 from urllib.request import urlopen
 
@@ -25,6 +26,7 @@ PROTOCOL_PINS = {
     "vllm/entrypoints/generate/base/protocol.py": "de8815afb2ba00e82f51c1f008786321f81a4fc3",
     "vllm/entrypoints/serve/engine/protocol.py": "ef1592199625882fc5906e3e3316be1d750b30c6",
     "vllm/tool_parsers/abstract_tool_parser.py": "642673507b750cf7b319587fd1ef58b440e7dbce",
+    "vllm/parser/abstract_parser.py": "754362db68fb03b5a6926ae278e154097670d612",
 }
 IDS = itertools.count()
 
@@ -66,6 +68,13 @@ def models_env():
     node.body = [n for n in node.body if isinstance(n, ast.FunctionDef)
                  and n.name in {"__init__", "vocab", "get_remaining_unstreamed_args"}]
     compile_nodes([node], env)
+    delegating = tree("vllm/parser/abstract_parser.py")
+    cls = next(n for n in delegating.body if isinstance(n, ast.ClassDef)
+               and n.name == "DelegatingParser")
+    methods = [n for n in cls.body if isinstance(n, ast.FunctionDef)
+               and n.name in {"_append_unstreamed_tool_args", "finalize_generation"}]
+    assert {n.name for n in methods} == {"_append_unstreamed_tool_args", "finalize_generation"}
+    compile_nodes(methods, env)
     return env
 
 
@@ -79,7 +88,7 @@ def tokenizer(text):
     return tok
 
 
-def stream(variant, text, lengths, env):
+def stream(variant, text, lengths, env, *, finalize=False):
     tok = tokenizer(text)
     ids = tok.encode(text).ids
     assert tok.decode(ids) == text
@@ -99,6 +108,11 @@ def stream(variant, text, lengths, env):
         assert current.startswith(last)
         delta = parser.extract_tool_calls_streaming(last, current, current[len(last):],
                     ids[:offset], ids[:end], ids[offset:end], None)
+        if finalize and end == len(ids):
+            # Real pinned DelegatingParser methods; only unrelated context is stubbed.
+            delegate = SimpleNamespace(_tool_parser=parser, _reasoning_parser=None)
+            delegate._append_unstreamed_tool_args = MethodType(ns["_append_unstreamed_tool_args"], delegate)
+            delta = ns["finalize_generation"](delegate, delta, None, SimpleNamespace(reasoning_ended=True))
         if delta:
             # Exercise actual OpenAI protocol JSON serializer and validator.
             wire = delta.model_dump_json(exclude_none=True)
@@ -159,6 +173,27 @@ class Runtime(unittest.TestCase):
             for width in (1, 2, 7, size):
                 with self.subTest(text=text, width=width):
                     names, args = stream("repaired", text, [width] * (size // width), self.env)
+                    self.assertEqual(names, {i: c["name"] for i, c in enumerate(expected)})
+                    self.assertEqual({i: json.loads(v) for i, v in args.items()},
+                                     {i: c["arguments"] for i, c in enumerate(expected)})
+
+    def test_native_finalization_does_not_duplicate_complete_arguments(self):
+        text = '[{"name":"f","arguments":{"a":1}}]'
+        names, args = stream("candidate", text, [], self.env, finalize=True)
+        self.assertEqual(names, {0: "f"})
+        with self.assertRaises(json.JSONDecodeError):
+            json.loads(args[0])
+        for text in (
+            '[{"name":"f","arguments":{"a":1}}]',
+            '[{"name":"f","arguments":{"a":1}},{"name":"g","arguments":{}}]',
+            '[{"name":"f","arguments":{}},{"name":"g","arguments":{"b":2}}]',
+        ):
+            expected = json.loads(text)
+            size = len(tokenizer(text).encode(text).ids)
+            for width in (1, 2, 7, size):
+                with self.subTest(text=text, width=width):
+                    names, args = stream("repaired", text, [width] * (size // width),
+                                         self.env, finalize=True)
                     self.assertEqual(names, {i: c["name"] for i, c in enumerate(expected)})
                     self.assertEqual({i: json.loads(v) for i, v in args.items()},
                                      {i: c["arguments"] for i, c in enumerate(expected)})
