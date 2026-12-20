@@ -176,8 +176,16 @@ class NativeServer(unittest.TestCase):
         self.assertEqual(unauth.status_code,401)
         invalid=self.client.post("/v1/chat/completions",json={"model":"xlam-tiny-fixture","messages":"invalid"})
         self.assertIn(invalid.status_code,(400,422))
-        self.assertEqual(collect(self.stream(5,tool_choice="none")),({}, {}, ["length"], BODY))
-        self.assertEqual(collect(self.stream(9)),({}, {}, ["length"],OUTPUTS[4]))
+        # The real WordLevel incremental detokenizer adds a separating
+        # space after the rendered prompt. Preserve it exactly in no-tool
+        # and plain-content paths rather than stripping the generated text.
+        for idx,choice in ((5,"none"),(9,"auto")):
+            plain=" "+OUTPUTS[idx-5]
+            self.assertEqual(collect(self.stream(idx,tool_choice=choice)),({}, {}, ["length"],plain))
+            full=self.client.post("/v1/chat/completions",
+                json=self.request_body(idx,stream=False,tool_choice=choice))
+            self.assertEqual(full.status_code,200,full.text[:1500])
+            self.assertEqual(full.json()["choices"][0]["message"]["content"],plain)
         self.assertEqual(collect(self.stream(5,parallel_tool_calls=False)),
                          ({0:"f"},{0:{"nested":{"name":"inner","value":2}}},["length"],""))
 
