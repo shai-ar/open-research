@@ -2,12 +2,13 @@
 
 An independent initiative by shai-ar to advance AI engineering, security, reliability, performance and reproducibility through meaningful open-source collaboration.
 
-## Current delivery evidence (2026-12-19)
+## Current delivery evidence (2026-12-20)
 
 The [rolling contribution ledger](docs/contribution-delivery.md) and [timestamped records](docs/contribution-delivery.jsonl) distinguish merged engineering scopes, validated drafts and open runtime gates. Run `python3 tools/contribution_ledger.py` from the repository root for the current 24-hour count rather than relying on a historical snapshot.
 
-Latest verified scoped work includes merged Mooncake reconciliation (#30), delivery-count tooling (#36) and explicit independent-watchdog terminal states (#37). The strict safetensors preflight (#12), real Ray lineage/Core node-loss experiment (#13), completed-output xLAM fallback (#17) and in-memory MCP schema pagination experiment (#38) remain drafts pending their stated native runtime or upstream coordination gates. See [issue #31](https://github.com/shai-ar/open-research/issues/31) for acceptance details and the latest production recovery evidence. Earlier dated architecture and acceptance sections below document historical milestones, not current gate status.
+Latest verified work includes merged Mooncake reconciliation (#30), rolling delivery ledger tooling (#36) and explicit watchdog terminal states (#37). The strict indexed-shard preflight and pinned vLLM 0.35.0 CPU release validation (#12) now pass the exact-head regression, safetensors/Torch runtime and native release CPU jobs; the PR remains a draft pending upstream overlap review. The xLAM parser and native release CPU compatibility lane (#17) also pass its exact-head CI, while upstream PR #73628 overlaps the streaming issue. The MCP page-two schema guard (#38) has passing internal in-memory tests but still requires native SDK validation and maintainer coordination. See [issue #31](https://github.com/shai-ar/open-research/issues/31) for acceptance details and current handoffs.
 
+[PR #44](https://github.com/shai-ar/open-research/pull/44) adds the December 20 agent reliability and MCP research radar. [PR #43](https://github.com/shai-ar/open-research/pull/43) proposes exact-head backlog reconciliation; its privileged completion hook remains inactive pending scoped human review.
 ## Workflow
 
 Discover → verify → reproduce → investigate → test → propose upstream → document outcomes.
