@@ -122,6 +122,128 @@
         "updated_at": "2026-12-17T20:15:06Z",
         "assigned": false
       }
+    ],
+    "vllm-project/vllm": [
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75739",
+        "title": "[Bug]: `SwigluOAIAndMul.forward_cuda()` and `vllm._custom_ops.moe_sum()` silently poison CUDA stream with `cudaErrorInvalidValue` on empty (`num_tokens == 0`) batches",
+        "updated_at": "2026-12-20T18:15:36Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75864",
+        "title": "[Bug]: Adaptive verification startup profile crashes when max_num_seqs * (k + 1) > max_num_batched_tokens",
+        "updated_at": "2026-12-20T17:42:12Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76032",
+        "title": "[Bug]: Auto-truncation fails for echo-only completions at max_model_len",
+        "updated_at": "2026-12-20T17:36:33Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75988",
+        "title": "[Bug]: INCConfigParser ignores per-expert extra_config overrides on RoutedExperts",
+        "updated_at": "2026-12-20T17:19:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76024",
+        "title": "[Bug]: Misaligned CUDA reads in fused RMSNorm quantization on offset BF16 views",
+        "updated_at": "2026-12-20T17:00:47Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73445",
+        "title": "[RFC]: Storage Secondary Tiers (`fs`, `obj`): KV-Hint-Driven Store Admission",
+        "updated_at": "2026-12-20T16:41:36Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76023",
+        "title": "[Bug]: [InferHunt] `OpenAIServingResponses.responses_background_stream_generator` deadlocks indefinitely on resume-at-EOF or terminal failure/cancellation",
+        "updated_at": "2026-12-20T16:28:57Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76022",
+        "title": "[Bug]: [InferHunt] `AssertionError` in `LMCacheMPConnectorUpstream.request_finished` when `cached_token_stats` is requested for an untracked/aborted request",
+        "updated_at": "2026-12-20T16:28:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/59575",
+        "title": "[ROCm][AMD] Qwen3.8-Flash-Next gfx950 / MI355X Performance Optimization",
+        "updated_at": "2026-12-20T16:28:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75852",
+        "title": "[Bug]: Standalone CPU prompt logprobs fail on image tokens outside the output vocabulary",
+        "updated_at": "2026-12-20T16:13:25Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/70525",
+        "title": "[RFC][Tracking]: LoRA for RL post-training",
+        "updated_at": "2026-12-20T16:13:25Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72871",
+        "title": "[RFC]: Tracker for mm_device_do_normalize model support",
+        "updated_at": "2026-12-20T16:13:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/38175",
+        "title": "[RFC]: Support ViT Full CUDA Graph (Tracker)",
+        "updated_at": "2026-12-20T16:13:16Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75539",
+        "title": "[RFC]: Standardize offline test config/layer factories to break the SimpleNamespace \"whack-a-mole\" loop",
+        "updated_at": "2026-12-20T15:36:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75837",
+        "title": "[Bug]: Kanana-V tokenizer encodes one token per character on Transformers v5",
+        "updated_at": "2026-12-20T15:26:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76012",
+        "title": "[Bug][HiSparse] Reviving GPU copies on KV import can drain the pool below the read-from-host watermark",
+        "updated_at": "2026-12-20T15:26:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76011",
+        "title": "[Bug]: rms_norm_per_block_quant returns wrong scales without any error when hidden_size / group_size exceeds the block size (division by zero in the kernel)",
+        "updated_at": "2026-12-20T15:24:03Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76010",
+        "title": "[Bug]: merge_attn_states fails with misaligned address (CUDA error 716) when head stride is not 128-bit aligned",
+        "updated_at": "2026-12-20T15:23:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76009",
+        "title": "[Bug]: reshape_and_cache_flash hangs in an infinite loop on the per-head path when num_heads * head_size < 32",
+        "updated_at": "2026-12-20T15:23:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75953",
+        "title": "[RFC] Extend KVConnector for external KV memory backing",
+        "updated_at": "2026-12-20T15:17:25Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
