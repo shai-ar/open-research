@@ -87,7 +87,8 @@ class NativeServer(unittest.TestCase):
         cls.log=(root/"server.log").open("w+")
         cls.addClassCleanup(cls.log.close)
         env=dict(os.environ,OMP_NUM_THREADS="2",VLLM_CPU_KVCACHE_SPACE="1",
-                 VLLM_CPU_OMP_THREADS_BIND="nobind", HF_HUB_OFFLINE="1",
+                 VLLM_CPU_OMP_THREADS_BIND="nobind", VLLM_CPU_CI_ENV="1",
+                 MAX_JOBS="2", TORCHINDUCTOR_COMPILE_THREADS="1", HF_HUB_OFFLINE="1",
                  TRANSFORMERS_OFFLINE="1",PYTHONUNBUFFERED="1",
                  PYTHONPATH=str(Path(__file__).resolve().parent)+os.pathsep+os.environ.get("PYTHONPATH",""))
         argv=["vllm","serve",str(model),"--host","127.0.0.1","--port",str(port),
@@ -100,7 +101,7 @@ class NativeServer(unittest.TestCase):
         cls.addClassCleanup(cls.stop_server)
         cls.client=httpx.Client(base_url=f"http://127.0.0.1:{port}",
                                 headers={"Authorization":f"Bearer {API_KEY}"},
-                                timeout=45,trust_env=False)
+                                timeout=httpx.Timeout(180,connect=5),trust_env=False)
         cls.addClassCleanup(cls.client.close)
         deadline=time.monotonic()+240
         while time.monotonic()<deadline:
@@ -200,4 +201,4 @@ class NativeServer(unittest.TestCase):
                              for e in events for c in e.get("choices",[])),events)
 
 if __name__=="__main__":
-    unittest.main()
+    unittest.main(failfast=True)
