@@ -42,9 +42,9 @@ def create_model(directory):
     tokenizer.chat_template="{{ bos_token }}{% for message in messages %}{{ message['role'] }} {{ message['content'] }} {% endfor %}{% if add_generation_prompt %}assistant {% endif %}"
     tokenizer.save_pretrained(directory)
     torch.manual_seed(7)
-    model=LlamaForCausalLM(LlamaConfig(vocab_size=len(vocab),hidden_size=64,
-        intermediate_size=128,num_hidden_layers=1,num_attention_heads=4,
-        num_key_value_heads=2,max_position_embeddings=256,bos_token_id=1,
+    model=LlamaForCausalLM(LlamaConfig(vocab_size=len(vocab),hidden_size=128,
+        intermediate_size=256,num_hidden_layers=1,num_attention_heads=2,
+        num_key_value_heads=1,max_position_embeddings=256,bos_token_id=1,
         eos_token_id=2,pad_token_id=0,tie_word_embeddings=False))
     model.save_pretrained(directory,safe_serialization=True)
     for i,value in enumerate(OUTPUTS,5):
