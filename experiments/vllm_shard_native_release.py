@@ -97,6 +97,7 @@ class NativeShardTests(unittest.TestCase):
                 max_position_embeddings=128,bos_token_id=1,eos_token_id=2,pad_token_id=0,
                 tie_word_embeddings=False)
             reference=LlamaForCausalLM(config).eval()
+            config.architectures=["LlamaForCausalLM"]
             config.save_pretrained(source)
             vocab={"<pad>":0,"<bos>":1,"<eos>":2,"<unk>":3,"hello":4}
             vocab.update({f"word{i}":i for i in range(5,16)})
@@ -142,9 +143,11 @@ class NativeShardTests(unittest.TestCase):
                 expected_id=int(logits.argmax())
                 expected_logprob=float(torch.log_softmax(logits,dim=-1)[expected_id])
             # Tiny real native model, greedy token not forced.
-            engine=LLM(model=str(stage),tokenizer=str(stage),dtype="float32",
+            engine=LLM(model=str(stage),tokenizer=str(stage),runner="generate",
+                       convert="none",dtype="float32",
                        max_model_len=64,max_num_seqs=1,enforce_eager=True,
                        trust_remote_code=False,disable_log_stats=True)
+            self.assertIn("LlamaForCausalLM",engine.llm_engine.model_config.architectures)
             outputs=engine.generate([{"prompt_token_ids":prompt}],
                     SamplingParams(temperature=0,max_tokens=1,ignore_eos=True,logprobs=1),
                     use_tqdm=False)
