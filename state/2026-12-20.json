@@ -366,7 +366,129 @@
         "updated_at": "2026-12-17T22:51:11Z",
         "assigned": false
       }
+    ],
+    "pytorch/pytorch": [
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/162373",
+        "title": "Pylint E1102: torch.fft.rfft/istft/irfft and more is not callable",
+        "updated_at": "2026-12-20T18:16:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/185590",
+        "title": "[Test] PyTorch Test Case Refactoring and Track",
+        "updated_at": "2026-12-20T18:12:12Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210248",
+        "title": " CI jobs failing to download from GitHub: 429s in \"Set up job\", SSL timeouts in checkout",
+        "updated_at": "2026-12-20T18:08:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210488",
+        "title": "Adafactor silently produces NaN weights on zero gradients when eps1 is small (e.g. paper default 1e-30)",
+        "updated_at": "2026-12-20T17:38:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210487",
+        "title": "[FX] `optimization.fuse` folds a `BatchNorm1d` into a `Linear` that acts on a different dim",
+        "updated_at": "2026-12-20T17:27:46Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209820",
+        "title": "[c10d][nccl2] `RuntimeError: Memory already registered with NCCL` when a `CUDAPluggableAllocator` MemPool returns an address equal to the base of an existing CUDA-graph pool segment",
+        "updated_at": "2026-12-20T17:13:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210404",
+        "title": "[AOTInductor][B200] TorchBench BF16 inference memory compression regressed from 1.14 to 0.97 (-14.9%)",
+        "updated_at": "2026-12-20T16:04:40Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/130614",
+        "title": "Significant Memory Increase with Conv2d using padding_mode 'replicate', 'reflect', or 'circular'",
+        "updated_at": "2026-12-20T15:41:07Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209323",
+        "title": "Add usage guides for selected torch.distributions methods",
+        "updated_at": "2026-12-20T15:32:37Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210460",
+        "title": "RandomSampler accepts num_samples=True and silently draws one sample",
+        "updated_at": "2026-12-20T14:59:05Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210478",
+        "title": "[docs] Some public torch.ao.ns.fx / torch.ao.pruning.sparsifier.utils functions are hidden from Sphinx coverage",
+        "updated_at": "2026-12-20T14:55:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210476",
+        "title": "[Profiler] with_stack=True blocks swap_tensors on nn.Module parameters even with profile_memory=False",
+        "updated_at": "2026-12-20T14:30:42Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/82926",
+        "title": "Slice operation on \"ragged\" dimension in NestedTensor",
+        "updated_at": "2026-12-20T14:10:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210468",
+        "title": "[inductor] SymPyOps.to_dtype / index_expr drop bool saturation on symbolic indices (wrong results and CppCompileError)",
+        "updated_at": "2026-12-20T13:56:45Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210469",
+        "title": "[DTensor] F.rms_norm / nn.RMSNorm and scalar add_/sub_ crash on Partial(\"avg\")",
+        "updated_at": "2026-12-20T13:56:39Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210466",
+        "title": "pow(bool_tensor, True) is int64 on meta/FakeTensor but bool in eager, which breaks torch.compile",
+        "updated_at": "2026-12-20T12:35:51Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210465",
+        "title": "CPU native_batch_norm_backward decomposition returns bf16 grad_weight/grad_bias when weight is None",
+        "updated_at": "2026-12-20T12:35:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210464",
+        "title": "CPU batch norm decomposition returns bf16/fp16 saved stats where eager keeps float32",
+        "updated_at": "2026-12-20T12:34:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209026",
+        "title": "[ATen/FakeTensor] 0-batch mixed-dtype torch.bmm / torch.einsum succeeds in eager (returns bfloat16) but fails in meta_bmm / torch.compile",
+        "updated_at": "2026-12-20T12:33:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210463",
+        "title": "lp_pool1d/2d/3d with ceil_mode=True overcount the last partial window",
+        "updated_at": "2026-12-20T12:33:38Z",
+        "assigned": false
+      }
     ]
   },
-  "complete": false
+  "complete": true
 }
