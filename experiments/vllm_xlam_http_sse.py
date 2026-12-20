@@ -240,7 +240,8 @@ def build_app(env, tok):
         parser_classes[variant] = type("XLAMDelegating", (env["DelegatingParser"],),
                                        {"tool_parser_cls": ns["xLAMToolParser"]})
     structural = structural_parser_class(parser_classes["repaired"].tool_parser_cls,
-        env["DeltaMessage"],env["DeltaToolCall"],env["DeltaFunctionCall"],env["make_tool_call_id"])
+        env["DeltaMessage"],env["DeltaToolCall"],env["DeltaFunctionCall"],env["make_tool_call_id"],
+        env["ExtractedToolCallInformation"],env["ToolCall"],env["FunctionCall"])
     parser_classes["structural"] = type("StructuralDelegating",(env["DelegatingParser"],),
                                        {"tool_parser_cls":structural})
     class Serving:
@@ -409,6 +410,37 @@ class HTTPContract(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual({i:json.loads(v) for i,v in args.items()},
                                      {i:c["arguments"] for i,c in enumerate(expected)})
                     self.assertEqual((terminal,content),(["tool_calls"],""))
+
+    async def test_structural_wrapped_and_plain_text(self):
+        body='[{"arguments":{"nested":{"name":"inner","value":"café"}},"name":"f"},{"name":"g","arguments":{}}]'
+        expected=json.loads(body)
+        for prefix,suffix,content in (
+                ("[TOOL_CALLS] ","",""), ("<tool_call>","</tool_call>",""),
+                ("```json\n","\n```",""), ("```\n","\n```",""),
+                ("<think>checking</think> ","","<think>checking</think>")):
+            for width in (1,2,7,8192):
+                with self.subTest(prefix=prefix,width=width):
+                    events=await read_sse(self.client,output=prefix+body+suffix,width=width,variant="structural")
+                    names,args,terminal,plain=reconstruct(events,self.env)
+                    self.assertEqual(names,{i:c["name"] for i,c in enumerate(expected)})
+                    self.assertEqual({i:json.loads(v) for i,v in args.items()},
+                                     {i:c["arguments"] for i,c in enumerate(expected)})
+                    self.assertEqual((terminal,plain),(["tool_calls"],content))
+        for plain in ("[ordinary]", "  prose <tool_call>"+body+"</tool_call>", "    "):
+            events=await read_sse(self.client,output=plain,width=1,variant="structural")
+            self.assertEqual(reconstruct(events,self.env),({}, {}, ["stop"], plain))
+
+    async def test_structural_wrapper_end_gate(self):
+        body='[{"name":"f","arguments":{}}]'
+        for text in ("<tool_call>"+body,"```json\n"+body+"\n`","<tool_call>"+body+"</tool_calX>"):
+            events=await read_sse(self.client,output=text,width=2,variant="structural")
+            self.assertTrue(any("error" in event for event in events),text)
+            self.assertFalse(any(c.get("finish_reason") in {"stop","tool_calls"}
+                                 for e in events for c in e.get("choices",[])),text)
+        events=await read_sse(self.client,output="<tool_call>"+body,width=2,variant="structural",finish="length")
+        names,args,terminal,_=reconstruct(events,self.env)
+        self.assertEqual((names,{i:json.loads(v) for i,v in args.items()},terminal),
+                         ({0:"f"},{0:{}},["length"]))
 
     async def test_structural_malformed_reports_error(self):
         for text in ('[{"name":"f","name":"g","arguments":{}}]',

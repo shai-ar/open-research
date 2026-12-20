@@ -1,6 +1,6 @@
 import json
 import unittest
-from xlam_structural_stream import BareArrayStream, StructuralStreamError
+from xlam_structural_stream import BareArrayStream, FramedArrayStream, StructuralStreamError
 
 
 class StructuralTests(unittest.TestCase):
@@ -61,6 +61,52 @@ class StructuralTests(unittest.TestCase):
         stream=BareArrayStream()
         self.assertEqual(stream.advance(" [ ] "),[])
         self.assertTrue(stream.closed)
+
+    def test_wrappers_all_widths_and_two_way_splits(self):
+        body='[{"arguments":{"nested":{"name":"inner","text":"} ] café"}},"name":"f"},{"name":"g","arguments":{}}]'
+        expected=[(0,"f",{"nested":{"name":"inner","text":"} ] café"}}),(1,"g",{})]
+        cases=[("", "", ""),("[TOOL_CALLS] ","",""),("<tool_call>","</tool_call>",""),
+               ("```json\n","\n```",""),("```\n","\n```",""),
+               ("<think>checking</think> ","","<think>checking</think>"),
+               ("</think> <tool_call>","</tool_call>","</think>")]
+        for prefix,suffix,content in cases:
+            text=prefix+body+suffix
+            schedules=[[min(end,len(text)) for end in range(w,len(text)+w,w)]
+                       for w in range(1,len(text)+1)]
+            schedules.extend([[split,len(text)] for split in range(len(text)+1)])
+            for ends in schedules:
+                stream=FramedArrayStream()
+                out=[]; plain=[]
+                for end in ends:
+                    c,records=stream.advance(text[:end])
+                    plain.append(c)
+                    out.extend((i,call["name"],json.loads(args)) for i,call,args in records)
+                self.assertEqual(out,expected,(prefix,ends))
+                self.assertEqual("".join(plain)+stream.finish_content(),content,(prefix,ends))
+                self.assertFalse(stream.incomplete(),(prefix,ends))
+
+    def test_invalid_wrapped_terminal_and_plain_text(self):
+        body='[{"name":"f","arguments":{}}]'
+        for text in ("<tool_call>"+body, "```json\n"+body+"\n`", "[TOOL_CALLS]", "<think>open"):
+            stream=FramedArrayStream()
+            stream.advance(text)
+            self.assertTrue(stream.incomplete(),text)
+        for text in ("<tool_call>"+body+"</tool_calX>", "```json\n"+body+"\n``` trailing",
+                     "[TOOL_CALLS]not an array", "<tool_call>not an array"):
+            with self.subTest(text=text), self.assertRaises(StructuralStreamError):
+                FramedArrayStream().advance(text)
+        for text in ("  plain <tool_call>"+body+"</tool_call>", "[ordinary text]",
+                     "```python\nprint(1)\n```", "    ", "<thing>not a wrapper",
+                     "<think>checking</think> ordinary content"):
+            for width in range(1,len(text)+1):
+                stream=FramedArrayStream()
+                content=[]
+                for end in range(width,len(text)+width,width):
+                    plain,calls=stream.advance(text[:min(end,len(text))])
+                    content.append(plain)
+                    self.assertEqual(calls,[])
+                self.assertFalse(stream.incomplete(),text)
+                self.assertEqual("".join(content)+stream.finish_content(),text)
 
 
 if __name__=="__main__":
