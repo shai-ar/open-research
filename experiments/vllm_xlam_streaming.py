@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from functools import lru_cache
 import hashlib
 import itertools
 import json
@@ -11,6 +12,7 @@ from pathlib import Path
 import re
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 from urllib.request import urlopen
 
 from xlam_candidate_repair import repair_empty_argument_lookup
@@ -24,20 +26,26 @@ PINS = {
 SOURCE_DIR = None
 
 
+@lru_cache(maxsize=len(PINS))
+def verified_source_bytes(name, source_dir):
+    """Fetch and hash a pinned blob once per process; never cache mutable ASTs."""
+    repo, rev, expected = PINS[name]
+    if source_dir is None:
+        with urlopen(f"https://raw.githubusercontent.com/{repo}/{rev}/{PATH}", timeout=20) as response:
+            data = response.read(2_000_001)
+    else:
+        data = (source_dir / name).read_bytes()
+    actual = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+    if len(data) > 2_000_000 or actual != expected:
+        raise ValueError(f"{name}: source size or blob mismatch")
+    return data
+
+
 def source(name):
     repaired = name == "4-repaired-xlam_tool_parser.py"
     if repaired:
         name = "4-candidate-xlam_tool_parser.py"
-    repo, rev, expected = PINS[name]
-    if SOURCE_DIR is None:
-        with urlopen(f"https://raw.githubusercontent.com/{repo}/{rev}/{PATH}", timeout=20) as response:
-            data = response.read(2_000_001)
-    else:
-        data = (SOURCE_DIR / name).read_bytes()
-    actual = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
-    if len(data) > 2_000_000 or actual != expected:
-        raise ValueError(f"{name}: source size or blob mismatch")
-    tree = ast.parse(data)
+    tree = ast.parse(verified_source_bytes(name, SOURCE_DIR))
     return repair_empty_argument_lookup(tree) if repaired else tree
 
 
@@ -128,6 +136,30 @@ class StreamingContract(unittest.TestCase):
 
     def test_wrapped_empty_arguments(self):
         self.check_repaired(['<tool_call>[{"name":"f","arguments":{}}]</tool_call>'], [("f", {})])
+
+    def test_source_cache_verifies_once_and_isolates_overlay(self):
+        name = "4-candidate-xlam_tool_parser.py"
+        raw = verified_source_bytes(name, SOURCE_DIR)
+        verified_source_bytes.cache_clear()
+        import io
+        try:
+            with (patch(__name__ + ".SOURCE_DIR", None),
+                  patch(__name__ + ".urlopen", side_effect=lambda *a, **k: io.BytesIO(raw)) as fetch):
+                repaired = source("4-repaired-xlam_tool_parser.py")
+                original = source(name)
+                again = source(name)
+                self.assertEqual(fetch.call_count, 1)
+                self.assertIsNot(original, again)
+                self.assertEqual(ast.dump(original), ast.dump(again))
+                self.assertNotEqual(ast.dump(repaired), ast.dump(original))
+            verified_source_bytes.cache_clear()
+            with patch(__name__ + ".urlopen", side_effect=lambda *a, **k: io.BytesIO(b"wrong")) as fetch:
+                for _ in range(2):
+                    with self.assertRaisesRegex(ValueError, "blob mismatch"):
+                        verified_source_bytes(name, None)
+                self.assertEqual(fetch.call_count, 2)  # corrupt bytes never enter the cache
+        finally:
+            verified_source_bytes.cache_clear()
 
     def test_global_empty_lookup_negative_control(self):
         cases = [

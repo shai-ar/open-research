@@ -6,10 +6,11 @@ test_completed_in_two_deltas (__main__.StreamingContract.test_completed_in_two_d
 test_global_empty_lookup_negative_control (__main__.StreamingContract.test_global_empty_lookup_negative_control) ... ok
 test_parallel_compact_arguments (__main__.StreamingContract.test_parallel_compact_arguments) ... ok
 test_repaired_mixed_empty_arguments_across_chunk_boundaries (__main__.StreamingContract.test_repaired_mixed_empty_arguments_across_chunk_boundaries) ... ok
+test_source_cache_verifies_once_and_isolates_overlay (__main__.StreamingContract.test_source_cache_verifies_once_and_isolates_overlay) ... ok
 test_wrapped_empty_arguments (__main__.StreamingContract.test_wrapped_empty_arguments) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 5.392s
+Ran 7 tests in 5.125s
 
 OK
 python3 experiments/test_xlam_complete_array.py -v
@@ -19,6 +20,6 @@ test_malformed_and_ambiguous_never_release (__main__.CompletedArrayTests.test_ma
 test_supported_wrappers (__main__.CompletedArrayTests.test_supported_wrappers) ... ok
 
 ----------------------------------------------------------------------
-Ran 4 tests in 0.006s
+Ran 4 tests in 0.005s
 
 OK
