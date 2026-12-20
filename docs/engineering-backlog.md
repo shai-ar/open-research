@@ -1,6 +1,6 @@
 # Engineering backlog reconciliation
 
-Discovery slots are owned by the independent recovery watchdog (existing hourly schedule and successful-discovery completion hook). Engineering PRs are a different queue. This read-only planner tracks the seven open owned lanes as of December 20, 2026: #12, #13, #17, #38, #40, #41 and #42. New lanes must be enrolled with specific repository, branch, expected CI jobs/steps and remaining human/runtime gates.
+Discovery slots are owned by the independent recovery watchdog (existing hourly schedule and successful-discovery completion hook). Engineering PRs are a different queue. This read-only planner tracks the eight owned lanes as of December 20, 2026: #12, #13, #17, #38, #40, #41, #42 and the reconciler itself (#43). Other open PRs targeting main are reported as enrollment-required, not silently excluded or granted retry rights; a full first page is flagged as an incomplete inventory. New lanes must be enrolled with specific repository, branch, expected CI jobs/steps and remaining human/runtime gates.
 
 ## State transitions
 

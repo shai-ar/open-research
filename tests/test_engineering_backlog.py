@@ -36,6 +36,8 @@ class Fake:
         self.fresh=None
         self.pr_reads=0
     def get(self,path):
+        if path.startswith("pulls?"):
+            return [self.pr,{"number":99}]
         if path=="pulls/40":
             self.pr_reads+=1
             if self.pr_reads>1 and self.fresh is not None:
@@ -72,7 +74,9 @@ class BacklogTests(unittest.TestCase):
         a.jobs[1]=[job("test",[("Set up job","failure"),(STEP,"skipped")],"failure")]
         self.assertEqual(self.plan(a)["state"],"infrastructure-retry-eligible")
         with patch.object(q,"LANES",{40:LANE}):
-            self.assertIsNone(q.reconcile(a,False)["action"])
+            report=q.reconcile(a,False)
+            self.assertIsNone(report["action"])
+            self.assertEqual(report["unmanaged"],[{"pr":99,"state":"enrollment-required"}])
             self.assertEqual(q.reconcile(a,True)["action"]["state"],"retry-requested-not-verified")
         self.assertEqual(a.retries,[1])
         a.runs[0]["run_attempt"]=2

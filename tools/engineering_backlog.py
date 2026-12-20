@@ -61,6 +61,10 @@ LANES = {
     40: Lane("research/agent-tool-integrity-benchmark", "", {}),
     41: Lane("legal-hygiene-notices", "", {}),
     42: Lane("research/delivery-evidence-2026-12-20-xlam", "", {}),
+    43: Lane("research/engineering-backlog-reconciler", "", {
+        ".github/workflows/engineering-backlog.yml": {
+            "verify": ("Run python3 -m unittest discover -s tests -p test_engineering_backlog.py -v",
+                       "Read-only reconciliation of live managed backlog")}}),
 }
 
 
@@ -214,13 +218,18 @@ def plan_lane(api,number,lane):
     elif pr.get("draft") or lane.gate:
         status="draft-runtime-gate"
     else:
-        status=review_status(api.get(f"pulls/{number}/reviews?per_page=100"),head)
+        reviews=api.get(f"pulls/{number}/reviews?per_page=100")
+        status="review-evidence-incomplete" if len(reviews)>=100 else review_status(reviews,head)
     return {"pr":number,"head":head,"branch":lane.branch,"state":status,
             "gate":lane.gate,"checks":checks}
 
 
 def reconcile(api,apply=False):
     rows=[plan_lane(api,n,lane) for n,lane in LANES.items()]
+    # Discover new PRs for explicit enrollment without granting them retry rights.
+    inventory=api.get("pulls?state=open&base=main&per_page=100")
+    unmanaged=[{"pr":p["number"],"state":"enrollment-required"}
+               for p in inventory if p.get("number") not in LANES]
     action=None
     if apply:
         for row in rows:
@@ -243,7 +252,8 @@ def reconcile(api,apply=False):
             api.retry_failed(run["id"])
             action={"pr":row["pr"],"run":run["id"],"state":"retry-requested-not-verified"}
             break
-    return {"repository":REPO,"managed":rows,"action":action}
+    return {"repository":REPO,"managed":rows,"unmanaged":unmanaged,
+            "inventory_complete":len(inventory)<100,"action":action}
 
 
 def main():
@@ -261,6 +271,7 @@ def main():
             for row in report["managed"]:
                 items=", ".join(f'{c["path"].split("/")[-1]}: {c["state"]}' for c in row["checks"])
                 f.write(f'| [#{row["pr"]}](https://github.com/{REPO}/pull/{row["pr"]}) | {row["state"]} | {items} |\n')
+            f.write("\nUnmanaged PRs (explicit enrollment needed): "+json.dumps(report["unmanaged"])+"\n")
             f.write("\nRetry requested: "+json.dumps(report["action"])+"\n")
             f.write("\nNo merge, upstream write or deployment is automated.\n")
 
