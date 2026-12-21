@@ -1,0 +1,9 @@
+test_clean_index_preserves_existing_path (__main__.ShardIndexContract.test_clean_index_preserves_existing_path) ... ok
+test_duplicates_and_unindexed_keys_filtered (__main__.ShardIndexContract.test_duplicates_and_unindexed_keys_filtered) ... ok
+test_explicit_allowlist_rejects_uncovered_shard (__main__.ShardIndexContract.test_explicit_allowlist_rejects_uncovered_shard) ... ok
+test_no_index_preserves_existing_path (__main__.ShardIndexContract.test_no_index_preserves_existing_path) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.039s
+
+OK
