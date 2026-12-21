@@ -94,6 +94,132 @@ def unavailable_read_negative_control() -> None:
             LineageTracker.register_task_failed = original_register_failed
 
 
+def physical_data_worker_loss() -> None:
+    """Kill the sole Data output node after materialization and require replay."""
+    import signal
+    import time
+
+    from ray.cluster_utils import Cluster
+    from ray.data import DataContext
+    from ray.data._internal.execution.lineage_tracker import LineageTracker
+    from ray.experimental import get_object_locations
+    from ray.job_config import JobConfig
+
+    def timeout_handler(_signum, _frame):
+        raise TimeoutError("physical Ray Data worker-loss probe exceeded 180 seconds")
+
+    previous_handler = signal.signal(signal.SIGALRM, timeout_handler)
+    signal.alarm(180)
+    cluster = Cluster()
+    failed_tasks = []
+    original_register_failed = LineageTracker.register_task_failed
+    try:
+        memory = 128 * 1024 * 1024
+        cluster.add_node(
+            num_cpus=0,
+            object_store_memory=memory,
+            include_dashboard=False,
+        )
+        victim_worker = cluster.add_node(
+            num_cpus=2,
+            object_store_memory=memory,
+            resources={"lineage_probe": 1},
+        )
+        ray.init(
+            address=cluster.address,
+            log_to_driver=False,
+            job_config=JobConfig(_disable_job_level_lineage_reconstruction=True),
+        )
+        if not DataContext.get_current().enable_ray_data_reconstruction:
+            raise AssertionError("physical-loss probe did not enable Ray Data reconstruction")
+
+        def record_failed(self, lineage_task_id, reconstruction_plan_id=None):
+            failed_tasks.append(lineage_task_id)
+            return original_register_failed(self, lineage_task_id, reconstruction_plan_id)
+
+        LineageTracker.register_task_failed = record_failed
+
+        def identity(batch):
+            return batch
+
+        materialized = (
+            ray.data.range(32, override_num_blocks=2)
+            .map_batches(
+                identity,
+                batch_size=16,
+                ray_remote_args={"resources": {"lineage_probe": 1}},
+            )
+            .materialize()
+        )
+        if materialized.num_blocks() != 2:
+            raise AssertionError(f"expected two materialized blocks, got {materialized.num_blocks()}")
+        refs = [
+            ref
+            for bundle in materialized.iter_internal_ref_bundles()
+            for ref, _metadata in bundle.blocks
+        ]
+        if len(refs) != 2:
+            raise AssertionError(f"expected two output refs, got {len(refs)}")
+        worker_nodes = [
+            node
+            for node in ray.nodes()
+            if node["Alive"] and node["Resources"].get("lineage_probe") == 1
+        ]
+        if len(worker_nodes) != 1:
+            raise AssertionError(f"expected one producer worker, got {worker_nodes!r}")
+        victim_id = worker_nodes[0]["NodeID"]
+        locations = get_object_locations(refs)
+        if not all(locations[ref]["node_ids"] == [victim_id] for ref in refs):
+            raise AssertionError(f"output blocks were not isolated to victim node: {locations!r}")
+
+        cluster.remove_node(victim_worker, allow_graceful=False)
+        replacement_worker = cluster.add_node(
+            num_cpus=2,
+            object_store_memory=memory,
+            resources={"lineage_probe": 1},
+        )
+        replacement_id = replacement_worker.node_id
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            if any(
+                node["Alive"] and node["NodeID"] == replacement_id
+                for node in ray.nodes()
+            ):
+                break
+            time.sleep(0.1)
+        else:
+            raise AssertionError("replacement producer worker did not join the Ray cluster")
+
+        rows = materialized.take_all()
+        actual = sorted(int(row["id"]) for row in rows)
+        expected = list(range(32))
+        if actual != expected:
+            raise AssertionError(f"reconstructed rows differ: {actual!r}")
+        if not failed_tasks:
+            raise AssertionError("physical worker loss did not enter the Data lineage failure path")
+
+        print(
+            json.dumps(
+                {
+                    "victim_node": victim_id,
+                    "replacement_node": replacement_id,
+                    "output_blocks": len(refs),
+                    "rows": len(actual),
+                    "lineage_failure_notifications": len(failed_tasks),
+                    "all_rows_exactly_once": actual == expected,
+                },
+                sort_keys=True,
+            ),
+            flush=True,
+        )
+    finally:
+        LineageTracker.register_task_failed = original_register_failed
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous_handler)
+        ray.shutdown()
+        cluster.shutdown()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-dir", required=True, type=Path)
@@ -172,6 +298,7 @@ def main() -> int:
     )
     if exit_code == 0:
         unavailable_read_negative_control()
+        physical_data_worker_loss()
     return exit_code
 
 
