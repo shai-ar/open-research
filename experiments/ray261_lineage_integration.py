@@ -105,6 +105,7 @@ def main() -> int:
                 "test_iter_batches_reconstruction_matches_baseline or "
                 "test_two_losses_under_one_seed_match_baseline or "
                 "test_preserve_order_disables_reconstruction or "
+                "test_unsupported_plan_disables_reconstruction or "
                 "test_lost_child_reconstructs_across_graph_shapes",
             ]
         )
