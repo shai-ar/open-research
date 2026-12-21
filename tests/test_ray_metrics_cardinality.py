@@ -30,7 +30,7 @@ class PrometheusParserTests(unittest.TestCase):
         self.assertEqual(report["unique_series"], 2)
 
     def test_escaped_label_values_and_cardinality(self):
-        labels = parse_labels(r'dataset="line\\nfeed",operator="map\\"')
+        labels = parse_labels(r'dataset="line\nfeed",operator="map\\"')
         self.assertEqual(labels, (("dataset", "line\nfeed"), ("operator", "map\\")))
         report = parse_exposition(
             'ray_data_rows{dataset="d1",operator="map"} 1\n'
