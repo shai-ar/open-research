@@ -1,9 +1,13 @@
 import hashlib
+import os
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from experiments.ray_metrics_cardinality_workload import (
+    CARDINALITY_LEVELS,
+    configure_cardinality_level,
     sample_count,
     version_tuple,
     write_snapshot,
@@ -23,6 +27,14 @@ class MetricsWorkloadTests(unittest.TestCase):
         self.assertEqual(version_tuple("2.53.0.dev0"), (2, 53, 0))
         with self.assertRaises(ValueError):
             version_tuple("nightly")
+
+    def test_cardinality_level_is_explicit_and_validated(self):
+        for level in CARDINALITY_LEVELS:
+            with self.subTest(level=level), patch.dict(os.environ, {}, clear=True):
+                configure_cardinality_level(level)
+                self.assertEqual(os.environ["RAY_metric_cardinality_level"], level)
+        with self.assertRaises(ValueError):
+            configure_cardinality_level("implicit-default")
 
     def test_snapshot_is_immutable_and_machine_readable(self):
         payload = b"# TYPE ray_jobs gauge\nray_jobs 1\n"
