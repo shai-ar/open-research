@@ -147,7 +147,7 @@ def physical_data_worker_loss() -> None:
             .map_batches(
                 identity,
                 batch_size=16,
-                ray_remote_args={"resources": {"lineage_probe": 1}},
+                resources={"lineage_probe": 1},
             )
             .materialize()
         )
