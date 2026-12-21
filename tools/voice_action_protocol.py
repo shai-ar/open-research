@@ -46,7 +46,7 @@ class ActionProtocol:
 
     def __init__(self) -> None:
         self.actions: dict[str, Action] = {}
-        self.idempotency: dict[str, tuple[str, str, dict[str, Any]]] = {}
+        self.idempotency: dict[str, tuple[str, str, int, dict[str, Any]]] = {}
 
     def _record(self, action: Action, event: str, **details: Any) -> dict[str, Any]:
         item = {
@@ -107,10 +107,11 @@ class ActionProtocol:
             raise ProtocolError("idempotency_key must be non-empty")
         prior = self.idempotency.get(idempotency_key)
         if prior:
-            prior_action, prior_digest, receipt = prior
-            if prior_action == action_id and prior_digest == action.digest:
+            prior_action, prior_digest, prior_revision, receipt = prior
+            if (prior_action == action_id and prior_digest == action.digest
+                    and prior_revision == action.revision):
                 return dict(receipt)
-            raise ProtocolError("idempotency key reused for a different action or payload")
+            raise ProtocolError("idempotency key reused for a different action, payload, or revision")
         self._ensure_open(action)
         if (action.confirmed_digest != action.digest
                 or action.confirmed_revision != action.revision):
@@ -133,7 +134,8 @@ class ActionProtocol:
                                    "action_id": action_id, "event": "committed",
                                    "revision": action.revision, "digest": action.digest,
                                    "receipt_id": receipt_id})
-        self.idempotency[idempotency_key] = (action_id, action.digest, receipt)
+        self.idempotency[idempotency_key] = (
+            action_id, action.digest, action.revision, receipt)
         return dict(receipt)
 
     def cancel(self, action_id: str) -> dict[str, Any]:
