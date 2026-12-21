@@ -89,6 +89,14 @@ def snapshot(
         return payload
 
 
+def capture_snapshot(
+    directory: Path, label: str, url: str, token: str | None,
+    timeout: float, max_bytes: int,
+) -> dict:
+    """Fetch one bounded scrape and persist it with its digest metadata."""
+    return write_snapshot(directory, label, snapshot(url, token, timeout, max_bytes))
+
+
 def write_snapshot(directory: Path, label: str, payload: bytes) -> dict:
     path = directory / f"{label}.prom"
     path.write_bytes(payload)
@@ -218,15 +226,19 @@ def main() -> int:
             metadata["snapshots"].append(write_snapshot(args.output_dir, "baseline", initial))
             for index in range(1, args.jobs + 1):
                 run([sys.executable, "-c", JOB], env, args.timeout)
-                payload = snapshot(metrics_url, token, args.timeout, args.max_snapshot_bytes)
                 metadata["snapshots"].append(
-                    write_snapshot(args.output_dir, f"after-job-{index:03d}", payload)
+                    capture_snapshot(
+                        args.output_dir, f"after-job-{index:03d}", metrics_url,
+                        token, args.timeout, args.max_snapshot_bytes,
+                    )
                 )
             if args.idle_seconds:
                 time.sleep(args.idle_seconds)
-                payload = snapshot(metrics_url, token, args.timeout)
                 metadata["snapshots"].append(
-                    write_snapshot(args.output_dir, "after-idle", payload)
+                    capture_snapshot(
+                        args.output_dir, "after-idle", metrics_url, token,
+                        args.timeout, args.max_snapshot_bytes,
+                    )
                 )
         finally:
             if started:
