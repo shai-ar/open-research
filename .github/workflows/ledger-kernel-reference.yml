@@ -1,0 +1,24 @@
+name: Deterministic ledger reference oracle
+on:
+  pull_request:
+    paths:
+      - experiments/ledger_kernel_reference.py
+      - tests/test_ledger_kernel_reference.py
+      - .github/workflows/ledger-kernel-reference.yml
+      - docs/research/ledger-kernel-reference.md
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.11"
+      - name: Run reference contract tests
+        run: python -m unittest -v tests.test_ledger_kernel_reference
