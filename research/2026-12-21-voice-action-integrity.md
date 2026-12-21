@@ -106,7 +106,7 @@ The current isolated local suite ran **24 tests: OK** (13 generic action protoco
 - rebinding and reconfirmation after transcript revision;
 - stale action confirmation, idempotency conflict and deterministic receipts.
 
-The complete code/test revision 5098b5070c725a4fa49ff5944d8d858d2fa5adc2 passed repository unittest discovery and execution-hook tests. Workspace synchronization also passed at that exact head. The research note and README are being refreshed after that code verification and require their own final exact-head CI.
+The complete code/test revision 5098b5070c725a4fa49ff5944d8d858d2fa5adc2 passed repository unittest discovery and execution-hook tests; workspace synchronization also passed at that exact head. The final repository-head CI and workspace results are tracked in PR #48. These checks validate the prototype and repository integration, not audio-model behavior.
 
 ## 6. Next controlled experiment
 
