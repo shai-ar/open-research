@@ -14,7 +14,7 @@ permissions:
 jobs:
   runtime:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -41,6 +41,7 @@ jobs:
                 --expected-version "$RAY_VERSION" \
                 --cardinality-level recommended \
                 --jobs 10 --idle-seconds 10 --timeout 90 \
+                --fresh-cluster-control \
                 --output-dir "artifacts/ray-$RAY_VERSION" \
                 --allow-global-ray-stop
             '
