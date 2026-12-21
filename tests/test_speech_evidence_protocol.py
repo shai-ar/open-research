@@ -79,6 +79,11 @@ class SpeechEvidenceProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ProtocolError, "no longer matches"):
             self.ledger.validate([bad], require_final=False)
 
+    def test_malformed_evidence_reference_is_rejected(self):
+        malformed = EvidenceRef("call-1", "seg-1", True, 16, 20, "1500")
+        with self.assertRaisesRegex(ProtocolError, "fields are invalid"):
+            self.ledger.validate([malformed], require_final=False)
+
     def test_final_revision_requires_new_action_confirmation(self):
         self.ledger.upsert(TranscriptSegment(
             "call-1", "seg-1", 2, "Please transfer 1500 rupees to Asha",
