@@ -96,7 +96,10 @@ class TranscriptLedger:
         refs = tuple(refs)
         if not refs:
             raise ProtocolError("at least one speech evidence reference is required")
+        if payload is not None and not isinstance(payload, dict):
+            raise ProtocolError("action payload must be an object")
         identities = set()
+        bound_arguments: dict[str, Any] = {}
         rows = []
         for ref in refs:
             if not isinstance(ref, EvidenceRef):
@@ -122,12 +125,14 @@ class TranscriptLedger:
             if require_final and not segment.final:
                 raise ProtocolError("speech evidence is provisional, not final")
             if payload is not None:
-                if not isinstance(payload, dict):
-                    raise ProtocolError("action payload must be an object")
                 if ref.argument_name not in payload:
                     raise ProtocolError("action payload is missing an evidence-bound argument")
                 if payload[ref.argument_name] != ref.normalized_value:
                     raise ProtocolError("action argument does not match extracted evidence value")
+            if (ref.argument_name in bound_arguments
+                    and bound_arguments[ref.argument_name] != ref.normalized_value):
+                raise ProtocolError("conflicting extracted values for one action argument")
+            bound_arguments[ref.argument_name] = ref.normalized_value
             try:
                 normalized_value = json.dumps(
                     ref.normalized_value, sort_keys=True, separators=(",", ":"),
@@ -149,6 +154,8 @@ class TranscriptLedger:
                 "end_ms": segment.end_ms,
                 "final": segment.final,
             })
+        if payload is not None and set(payload) != set(bound_arguments):
+            raise ProtocolError("every action argument must have a speech evidence reference")
         rows.sort(key=lambda row: (row["stream_id"], row["segment_id"],
                                    row["start_char"], row["end_char"]))
         encoded = json.dumps(rows, sort_keys=True, separators=(",", ":"),
