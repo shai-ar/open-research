@@ -1,0 +1,103 @@
+import unittest
+
+from tools.speech_evidence_protocol import (
+    EvidenceRef, SpeechEvidenceActionProtocol, TranscriptLedger, TranscriptSegment,
+)
+from tools.voice_action_protocol import ProtocolError
+
+
+class SpeechEvidenceProtocolTests(unittest.TestCase):
+    def setUp(self):
+        self.ledger = TranscriptLedger()
+        self.protocol = SpeechEvidenceActionProtocol(self.ledger)
+        self.ledger.upsert(TranscriptSegment(
+            "call-1", "seg-1", 1, "Please transfer 1500 rupees to Asha",
+            "speaker-1", "hi-en", 0, 2200, False))
+        self.ref = self.ledger.capture("call-1", "seg-1", 16, 20)
+
+    def test_provisional_transcript_cannot_be_confirmed(self):
+        proposal = self.protocol.prepare(
+            "transfer-1", {"amount": "1500", "currency": "INR"}, [self.ref])
+        with self.assertRaisesRegex(ProtocolError, "provisional"):
+            self.protocol.confirm("transfer-1", proposal["digest"], 1)
+
+    def test_final_transcript_can_be_confirmed_and_committed(self):
+        self.ledger.upsert(TranscriptSegment(
+            "call-1", "seg-1", 2, "Please transfer 1500 rupees to Asha",
+            "speaker-1", "hi-en", 0, 2200, True))
+        ref = self.ledger.capture("call-1", "seg-1", 16, 20)
+        proposal = self.protocol.prepare(
+            "transfer-1", {"amount": "1500", "currency": "INR"}, [ref])
+        self.protocol.confirm("transfer-1", proposal["digest"], proposal["revision"])
+        receipt = self.protocol.commit("transfer-1", "idem-1")
+        self.assertEqual(receipt["status"], "committed")
+        self.assertEqual(receipt["evidence_digest"], proposal["evidence_digest"])
+
+    def test_asr_revision_after_confirmation_blocks_commit(self):
+        self.ledger.upsert(TranscriptSegment(
+            "call-1", "seg-1", 2, "Please transfer 15000 rupees to Asha",
+            "speaker-1", "hi-en", 0, 2200, True))
+        ref = self.ledger.capture("call-1", "seg-1", 16, 21)
+        proposal = self.protocol.prepare(
+            "transfer-1", {"amount": "1500", "currency": "INR"}, [ref])
+        self.protocol.confirm("transfer-1", proposal["digest"], proposal["revision"])
+        self.ledger.upsert(TranscriptSegment(
+            "call-1", "seg-1", 3, "Please transfer 15000 rupees to Asha",
+            "speaker-2", "hi-en", 0, 2200, True))
+        with self.assertRaisesRegex(ProtocolError, "revision is stale"):
+            self.protocol.commit("transfer-1", "idem-1")
+
+    def test_speaker_reassignment_invalidates_prior_evidence(self):
+        self.ledger.upsert(TranscriptSegment(
+            "call-1", "seg-1", 2, "Please transfer 1500 rupees to Asha",
+            "speaker-1", "hi-en", 0, 2200, True))
+        ref = self.ledger.capture("call-1", "seg-1", 16, 20)
+        proposal = self.protocol.prepare(
+            "transfer-1", {"amount": "1500", "currency": "INR"}, [ref])
+        self.protocol.confirm("transfer-1", proposal["digest"], proposal["revision"])
+        self.ledger.upsert(TranscriptSegment(
+            "call-1", "seg-1", 3, "Please transfer 1500 rupees to Asha",
+            "speaker-2", "hi-en", 0, 2200, True))
+        with self.assertRaisesRegex(ProtocolError, "revision is stale"):
+            self.protocol.commit("transfer-1", "idem-1")
+
+    def test_same_revision_conflicting_transcript_is_rejected(self):
+        with self.assertRaisesRegex(ProtocolError, "same transcript revision"):
+            self.ledger.upsert(TranscriptSegment(
+                "call-1", "seg-1", 1, "Please transfer 15000 rupees to Asha",
+                "speaker-1", "hi-en", 0, 2200, False))
+
+    def test_same_revision_identical_delivery_is_idempotent(self):
+        original = TranscriptSegment(
+            "call-1", "seg-1", 1, "Please transfer 1500 rupees to Asha",
+            "speaker-1", "hi-en", 0, 2200, False)
+        self.assertEqual(self.ledger.upsert(original), original)
+        self.assertEqual(self.ledger.upsert(original), original)
+
+    def test_evidence_span_must_match_exact_text(self):
+        bad = EvidenceRef("call-1", "seg-1", 1, 16, 20, "15000")
+        with self.assertRaisesRegex(ProtocolError, "no longer matches"):
+            self.ledger.validate([bad], require_final=False)
+
+    def test_final_revision_requires_new_action_confirmation(self):
+        self.ledger.upsert(TranscriptSegment(
+            "call-1", "seg-1", 2, "Please transfer 1500 rupees to Asha",
+            "speaker-1", "hi-en", 0, 2200, True))
+        ref = self.ledger.capture("call-1", "seg-1", 16, 20)
+        proposal = self.protocol.prepare(
+            "transfer-1", {"amount": "1500", "currency": "INR"}, [ref])
+        self.protocol.confirm("transfer-1", proposal["digest"], proposal["revision"])
+        self.ledger.upsert(TranscriptSegment(
+            "call-1", "seg-1", 3, "Please transfer 1500 rupees to Asha",
+            "speaker-1", "hi-en", 0, 2250, True))
+        new_ref = self.ledger.capture("call-1", "seg-1", 16, 20)
+        corrected = self.protocol.correct(
+            "transfer-1", {"amount": "1500", "currency": "INR"}, [new_ref])
+        with self.assertRaisesRegex(ProtocolError, "no matching confirmation"):
+            self.protocol.commit("transfer-1", "idem-2")
+        self.protocol.confirm("transfer-1", corrected["digest"], corrected["revision"])
+        self.assertEqual(self.protocol.commit("transfer-1", "idem-2")["status"], "committed")
+
+
+if __name__ == "__main__":
+    unittest.main()
