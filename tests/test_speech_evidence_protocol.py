@@ -14,15 +14,22 @@ class SpeechEvidenceProtocolTests(unittest.TestCase):
             "call-1", "seg-1", 1, "Please transfer 1500 rupees to Asha",
             "speaker-1", "hi-en", 0, 2200, False))
         self.ref = self.ledger.capture("call-1", "seg-1", 16, 20, "amount", "1500")
+        self.refs = [self.ref, self.ledger.capture(
+            "call-1", "seg-1", 21, 27, "currency", "INR")]
 
     def test_action_argument_must_match_extracted_span_value(self):
         with self.assertRaisesRegex(ProtocolError, "does not match extracted evidence"):
             self.protocol.prepare(
                 "transfer-mismatch", {"amount": "15000"}, [self.ref])
 
+    def test_every_action_argument_requires_evidence_binding(self):
+        with self.assertRaisesRegex(ProtocolError, "every action argument"):
+            self.protocol.prepare(
+                "transfer-unbound", {"amount": "1500", "currency": "INR"}, [self.ref])
+
     def test_provisional_transcript_cannot_be_confirmed(self):
         proposal = self.protocol.prepare(
-            "transfer-1", {"amount": "1500", "currency": "INR"}, [self.ref])
+            "transfer-1", {"amount": "1500", "currency": "INR"}, self.refs)
         with self.assertRaisesRegex(ProtocolError, "provisional"):
             self.protocol.confirm("transfer-1", proposal["digest"], 1)
 
@@ -30,9 +37,10 @@ class SpeechEvidenceProtocolTests(unittest.TestCase):
         self.ledger.upsert(TranscriptSegment(
             "call-1", "seg-1", 2, "Please transfer 1500 rupees to Asha",
             "speaker-1", "hi-en", 0, 2200, True))
-        ref = self.ledger.capture("call-1", "seg-1", 16, 20, "amount", "1500")
+        refs = [self.ledger.capture("call-1", "seg-1", 16, 20, "amount", "1500"),
+                self.ledger.capture("call-1", "seg-1", 21, 27, "currency", "INR")]
         proposal = self.protocol.prepare(
-            "transfer-1", {"amount": "1500", "currency": "INR"}, [ref])
+            "transfer-1", {"amount": "1500", "currency": "INR"}, refs)
         self.protocol.confirm("transfer-1", proposal["digest"], proposal["revision"])
         receipt = self.protocol.commit("transfer-1", "idem-1")
         self.assertEqual(receipt["status"], "committed")
@@ -42,9 +50,10 @@ class SpeechEvidenceProtocolTests(unittest.TestCase):
         self.ledger.upsert(TranscriptSegment(
             "call-1", "seg-1", 2, "Please transfer 15000 rupees to Asha",
             "speaker-1", "hi-en", 0, 2200, True))
-        ref = self.ledger.capture("call-1", "seg-1", 16, 21, "amount", "15000")
+        refs = [self.ledger.capture("call-1", "seg-1", 16, 21, "amount", "15000"),
+                self.ledger.capture("call-1", "seg-1", 22, 28, "currency", "INR")]
         proposal = self.protocol.prepare(
-            "transfer-1", {"amount": "15000", "currency": "INR"}, [ref])
+            "transfer-1", {"amount": "15000", "currency": "INR"}, refs)
         self.protocol.confirm("transfer-1", proposal["digest"], proposal["revision"])
         self.ledger.upsert(TranscriptSegment(
             "call-1", "seg-1", 3, "Please transfer 15000 rupees to Asha",
@@ -56,9 +65,10 @@ class SpeechEvidenceProtocolTests(unittest.TestCase):
         self.ledger.upsert(TranscriptSegment(
             "call-1", "seg-1", 2, "Please transfer 1500 rupees to Asha",
             "speaker-1", "hi-en", 0, 2200, True))
-        ref = self.ledger.capture("call-1", "seg-1", 16, 20, "amount", "1500")
+        refs = [self.ledger.capture("call-1", "seg-1", 16, 20, "amount", "1500"),
+                self.ledger.capture("call-1", "seg-1", 21, 27, "currency", "INR")]
         proposal = self.protocol.prepare(
-            "transfer-1", {"amount": "1500", "currency": "INR"}, [ref])
+            "transfer-1", {"amount": "1500", "currency": "INR"}, refs)
         self.protocol.confirm("transfer-1", proposal["digest"], proposal["revision"])
         self.ledger.upsert(TranscriptSegment(
             "call-1", "seg-1", 3, "Please transfer 1500 rupees to Asha",
@@ -93,16 +103,18 @@ class SpeechEvidenceProtocolTests(unittest.TestCase):
         self.ledger.upsert(TranscriptSegment(
             "call-1", "seg-1", 2, "Please transfer 1500 rupees to Asha",
             "speaker-1", "hi-en", 0, 2200, True))
-        ref = self.ledger.capture("call-1", "seg-1", 16, 20, "amount", "1500")
+        refs = [self.ledger.capture("call-1", "seg-1", 16, 20, "amount", "1500"),
+                self.ledger.capture("call-1", "seg-1", 21, 27, "currency", "INR")]
         proposal = self.protocol.prepare(
-            "transfer-1", {"amount": "1500", "currency": "INR"}, [ref])
+            "transfer-1", {"amount": "1500", "currency": "INR"}, refs)
         self.protocol.confirm("transfer-1", proposal["digest"], proposal["revision"])
         self.ledger.upsert(TranscriptSegment(
             "call-1", "seg-1", 3, "Please transfer 1500 rupees to Asha",
             "speaker-1", "hi-en", 0, 2250, True))
-        new_ref = self.ledger.capture("call-1", "seg-1", 16, 20, "amount", "1500")
+        new_refs = [self.ledger.capture("call-1", "seg-1", 16, 20, "amount", "1500"),
+                    self.ledger.capture("call-1", "seg-1", 21, 27, "currency", "INR")]
         corrected = self.protocol.correct(
-            "transfer-1", {"amount": "1500", "currency": "INR"}, [new_ref])
+            "transfer-1", {"amount": "1500", "currency": "INR"}, new_refs)
         with self.assertRaisesRegex(ProtocolError, "no matching confirmation"):
             self.protocol.commit("transfer-1", "idem-2")
         self.protocol.confirm("transfer-1", corrected["digest"], corrected["revision"])
