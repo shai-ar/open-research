@@ -1,0 +1,81 @@
+2026-12-20 UTC; local verification (ASCII smoke tokenizer, not model tokenizer)
+Python 3.12.16
+python3 experiments/test_xlam_structural_stream.py -v
+test_ambiguous_malformed_or_limit_rejected (__main__.StructuralTests.test_ambiguous_malformed_or_limit_rejected) ... ok
+test_emits_first_only_after_delimiter_before_second_complete (__main__.StructuralTests.test_emits_first_only_after_delimiter_before_second_complete) ... ok
+test_nested_keys_braces_escapes_and_reordered_fields (__main__.StructuralTests.test_nested_keys_braces_escapes_and_reordered_fields) ... ok
+test_rewrites_rejected_and_empty_array (__main__.StructuralTests.test_rewrites_rejected_and_empty_array) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+OK
+python3 experiments/vllm_xlam_http_sse.py --source-dir sources --ascii-smoke -v
+test_length_and_error_terminal_are_not_success (__main__.HTTPContract.test_length_and_error_terminal_are_not_success) ... Request fixture failed with an internal error during generation
+serving error: Internal server error
+ok
+test_original_candidate_duplicate_negative_control (__main__.HTTPContract.test_original_candidate_duplicate_negative_control) ... ok
+test_parallel_false_and_none_policy (__main__.HTTPContract.test_parallel_false_and_none_policy) ... ok
+test_real_sse_repaired_mixed_calls (__main__.HTTPContract.test_real_sse_repaired_mixed_calls) ... ok
+test_structural_incomplete_stop_and_length (__main__.HTTPContract.test_structural_incomplete_stop_and_length) ... Error in chat completion stream generator.
+Traceback (most recent call last):
+  File "<verified upstream AST>", line 718, in chat_completion_stream_generator_raw
+  File "<repo>/experiments/xlam_structural_stream.py", line 170, in step
+    raise StructuralStreamError("generation stopped before complete tool array")
+xlam_structural_stream.StructuralStreamError: generation stopped before complete tool array
+serving error: generation stopped before complete tool array
+ok
+test_structural_malformed_reports_error (__main__.HTTPContract.test_structural_malformed_reports_error) ... Error in chat completion stream generator.
+Traceback (most recent call last):
+  File "<verified upstream AST>", line 718, in chat_completion_stream_generator_raw
+  File "<repo>/experiments/xlam_structural_stream.py", line 165, in step
+    result=super().step(delta_text,delta_token_ids,finish_reason,prompt_token_ids)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<verified upstream AST>", line 77, in step
+  File "<verified upstream AST>", line 955, in parse_delta
+  File "<verified upstream AST>", line 766, in _extract_tool_calls_streaming
+  File "<verified upstream AST>", line 676, in extract_tool_calls_streaming
+  File "<repo>/experiments/xlam_structural_stream.py", line 141, in extract_tool_calls_streaming
+    records=self._bare_stream.advance(current_text)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 86, in advance
+    call, end=self.decoder.raw_decode(current,pos)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>/lib/python3.12/json/decoder.py", line 354, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 21, in _unique_pairs
+    raise StructuralStreamError(f"duplicate JSON key: {key!r}")
+xlam_structural_stream.StructuralStreamError: duplicate JSON key: 'name'
+serving error: duplicate JSON key: 'name'
+Error in chat completion stream generator.
+Traceback (most recent call last):
+  File "<verified upstream AST>", line 718, in chat_completion_stream_generator_raw
+  File "<repo>/experiments/xlam_structural_stream.py", line 165, in step
+    result=super().step(delta_text,delta_token_ids,finish_reason,prompt_token_ids)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<verified upstream AST>", line 77, in step
+  File "<verified upstream AST>", line 955, in parse_delta
+  File "<verified upstream AST>", line 766, in _extract_tool_calls_streaming
+  File "<verified upstream AST>", line 676, in extract_tool_calls_streaming
+  File "<repo>/experiments/xlam_structural_stream.py", line 141, in extract_tool_calls_streaming
+    records=self._bare_stream.advance(current_text)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 86, in advance
+    call, end=self.decoder.raw_decode(current,pos)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>/lib/python3.12/json/decoder.py", line 354, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 27, in _reject_constant
+    raise StructuralStreamError(f"nonfinite JSON constant: {value}")
+xlam_structural_stream.StructuralStreamError: nonfinite JSON constant: NaN
+serving error: nonfinite JSON constant: NaN
+ok
+test_structural_nested_name_and_reordered_arguments (__main__.HTTPContract.test_structural_nested_name_and_reordered_arguments) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.989s
+
+OK
+Tokenizer: explicitly requested local ASCII smoke fixture
