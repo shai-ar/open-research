@@ -10,7 +10,10 @@ import hashlib
 import json
 from pathlib import Path
 
-from experiments.ray_metrics_cardinality import summarize_snapshot
+try:
+    from .ray_metrics_cardinality import summarize_snapshot
+except ImportError:  # Direct script execution places experiments/ on sys.path.
+    from ray_metrics_cardinality import summarize_snapshot
 
 VERSIONS = ("2.53.0", "2.61.0")
 DELTA_FIELDS = (
