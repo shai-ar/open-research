@@ -36,6 +36,10 @@ Verify issue status and existing work; respect upstream contribution and AI poli
 
 AI/ML systems, inference optimization, agentic AI and MCP, security, distributed reliability, edge cases, regression testing and research reproducibility.
 
+## Focused language research
+
+- [Rattle enterprise application analysis](docs/research/rattle-enterprise-applications.md): 45 candidate high-assurance components, proof boundaries, enterprise integration limits and a reproducible evaluation protocol. This is opportunity research only; Rattle remains an unaudited research preview and is not recommended for production use.
+
 ## Engineering status (2026-12-11)
 
 - [PR #1](https://github.com/shai-ar/open-research/pull/1): initial resumable discovery engine and CI workflow, merged.
