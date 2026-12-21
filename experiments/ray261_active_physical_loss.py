@@ -94,6 +94,11 @@ def main() -> int:
                 ):
                     return
 
+                if "MapBatches(consume)" in self.operator_name:
+                    raise AssertionError(
+                        "producer and consumer are still fused; the loss gate must observe "
+                        "a producer-only physical operator"
+                    )
                 state.update(
                     used=True,
                     task=self,
