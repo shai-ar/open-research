@@ -22,6 +22,8 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+CARDINALITY_LEVELS = ("legacy", "recommended", "low")
+
 JOB = """
 import ray
 ray.init(address="auto")
@@ -40,6 +42,13 @@ def version_tuple(value: str) -> tuple[int, int, int]:
     if not match:
         raise ValueError(f"unrecognized Ray version: {value!r}")
     return tuple(int(part) for part in match.groups())
+
+
+def configure_cardinality_level(level: str) -> None:
+    """Set Ray's documented cardinality control before importing Ray."""
+    if level not in CARDINALITY_LEVELS:
+        raise ValueError(f"cardinality level must be one of {CARDINALITY_LEVELS}")
+    os.environ["RAY_metric_cardinality_level"] = level
 
 
 def sample_count(payload: bytes) -> int:
@@ -83,6 +92,8 @@ def run(command: list[str], env: dict[str, str], timeout: float) -> subprocess.C
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--expected-version", required=True, help="Exact installed Ray version, e.g. 2.53.0")
+    parser.add_argument("--cardinality-level", choices=CARDINALITY_LEVELS, default="recommended",
+                        help="Explicit RAY_metric_cardinality_level; match this across version comparisons")
     parser.add_argument("--jobs", type=int, default=10)
     parser.add_argument("--idle-seconds", type=float, default=10)
     parser.add_argument("--metrics-port", type=int, default=8080)
@@ -95,6 +106,9 @@ def main() -> int:
     if not 1 <= args.metrics_port <= 65535 or not 1 <= args.gcs_port <= 65535:
         parser.error("ports must be in 1..65535")
 
+    # Ray reads this setting during import; configure it before importing Ray
+    # and inherit the same value in the ray CLI and child driver processes.
+    configure_cardinality_level(args.cardinality_level)
     try:
         import ray
     except ImportError as exc:
@@ -111,6 +125,8 @@ def main() -> int:
     metadata = {
         "ray_version": ray.__version__,
         "ray_commit": getattr(ray, "__commit__", None),
+        "cardinality_level": args.cardinality_level,
+        "cardinality_environment_variable": "RAY_metric_cardinality_level",
         "started_at": datetime.now(timezone.utc).isoformat(),
         "jobs": args.jobs,
         "idle_seconds": args.idle_seconds,
@@ -128,6 +144,7 @@ def main() -> int:
         env["HOME"] = home
         env["RAY_USAGE_STATS_ENABLED"] = "0"
         env["RAY_USAGE_STATS_PROMPT_ENABLED"] = "0"
+        env["RAY_metric_cardinality_level"] = args.cardinality_level
         token = None
         if version_tuple(ray.__version__) >= (2, 59, 0):
             run([ray_cli, "get-auth-token", "--generate"], env, args.timeout)
