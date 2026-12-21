@@ -20,6 +20,18 @@ Anthropic labels the repository a **research preview**, says it is **not maintai
 
 The surface frontend's translation to MIR is trusted; the threat model also identifies assumptions about AnTT/toolchain bootstrap, foreign code and dependencies, build inputs, machine model correspondence, Linux behavior, resource exhaustion, and runtime environment. A proof is only as useful as its specification and trusted base. In particular, contracts must not silently model an external database, payment rail, identity provider, device, or network as more reliable than it is.
 
+### Additional soundness caveats documented by Anthropic
+
+The short threat-model summary is not the full risk picture. The current upstream detail pages disclose material known limitations in both the proof assistant and the Rattle frontend:
+
+- **AnTT has known open false-acceptance paths.** Its [soundness record](https://github.com/anthropics/rattle/blob/main/antt/docs/soundness-record.md) currently says that eight categories of false statements are known to remain open. It also says the list is not exhaustive. These are upstream-maintainer disclosures, not independently audited findings.
+- **The cache is explicitly identified as AnTT's weakest part.** The upstream record says more than half of the false statements it knows AnTT previously accepted involved the cache. It documents stale-cache and cross-build/interface hazards and prescribes empty, isolated cache/output directories and full rebuilds after edits. That procedure is a mitigation, not proof that all cache failure modes are closed.
+- **The elaborator can misread source statements.** The AnTT overview and threat-model details describe open cases where inferred terms, tactics, implicit arguments, instances, imports, operators or interfaces can make an axiom mean something different from its apparent text. A printed theorem statement may not expose every discrepancy.
+- **Rattle's frontend is a separate trusted boundary.** The Rattle threat-model details say source-to-MIR translation is not proved correct and can silently miscompile some programs. The same document reports that an AI-assisted review found about 40 frontend bugs and more than a dozen additional ways contracts could mislead; some were still open at the time of that document. Those counts are Anthropic's own report, not independent reproduction.
+- **A proof does not establish progress or resource safety.** The threat model allows aborts from stack, heap, thread or table exhaustion; stack overflow can satisfy a contract vacuously. Blocking system calls and scheduler starvation also limit termination claims.
+
+The AnTT README describes a slow-kernel path for rechecking selected finished terms with a fresh cache, but this does not verify the entire Rattle source-to-MIR frontend, build driver, external environment or operational behavior. The practical conclusion is stronger than “not independently audited”: **do not use Rattle or AnTT proof results as a production assurance control today**, consistent with the upstream repository's explicit no-production warning. For enterprise work, use these examples to identify invariants worth specifying, then prototype and independently check them in a mature supported verification ecosystem.
+
 ## Enterprise opportunity catalogue
 
 **Scoring:** *Strong* means a bounded algorithm or state machine with a tractable pure core; *Conditional* means substantial external-system or domain assumptions must be isolated; *Exploratory* means likely integration, platform, or proof-scale gaps. All scores are analyst assessments, not measured Rattle results.
