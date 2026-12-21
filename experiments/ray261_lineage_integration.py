@@ -146,8 +146,12 @@ def physical_data_worker_loss() -> None:
         payload_bytes_per_row = 64 * 1024
 
         def identity(batch):
+            # Ray Data map_batches passes a column mapping; len(batch) counts
+            # columns, not rows. Derive the row count from the id column so every
+            # Arrow column has the same length.
+            row_count = len(batch["id"])
             batch["placement_probe_payload"] = [
-                "x" * payload_bytes_per_row for _ in range(len(batch))
+                "x" * payload_bytes_per_row for _ in range(row_count)
             ]
             return batch
 
