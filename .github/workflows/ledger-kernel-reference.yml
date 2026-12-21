@@ -19,6 +19,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11.11"
-      - name: Run reference contract tests
-        run: python -m unittest discover -s tests -p test_ledger_kernel_reference.py -v
+          python-version: "3.11"
+      - name: Record interpreter and run reference contract tests
+        run: |
+          python --version
+          python -m unittest discover -s tests -p test_ledger_kernel_reference.py -v
