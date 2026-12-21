@@ -8,6 +8,7 @@ from unittest.mock import patch
 from experiments.ray_metrics_cardinality_workload import (
     CARDINALITY_LEVELS,
     configure_cardinality_level,
+    snapshot,
     sample_count,
     validate_cleanup_opt_in,
     version_tuple,
@@ -41,6 +42,26 @@ class MetricsWorkloadTests(unittest.TestCase):
                 self.assertEqual(os.environ["RAY_metric_cardinality_level"], level)
         with self.assertRaises(ValueError):
             configure_cardinality_level("implicit-default")
+
+    def test_snapshot_read_is_bounded_and_rejects_oversize_payload(self):
+        class Response:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self, limit):
+                self.limit = limit
+                return b"x" * limit
+
+        response = Response()
+        with patch("experiments.ray_metrics_cardinality_workload.urlopen", return_value=response):
+            with self.assertRaisesRegex(ValueError, "exceeds configured 4-byte limit"):
+                snapshot("http://127.0.0.1:8080/metrics", None, 1, 4)
+        self.assertEqual(response.limit, 5)
+
+        with self.assertRaisesRegex(ValueError, "must be positive"):
+            snapshot("http://127.0.0.1:8080/metrics", None, 1, 0)
 
     def test_snapshot_is_immutable_and_machine_readable(self):
         payload = b"# TYPE ray_jobs gauge\nray_jobs 1\n"
