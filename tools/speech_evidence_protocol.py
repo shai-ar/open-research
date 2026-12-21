@@ -43,14 +43,16 @@ class TranscriptLedger:
         self._segments: dict[tuple[str, str], TranscriptSegment] = {}
 
     def upsert(self, segment: TranscriptSegment) -> TranscriptSegment:
-        if not segment.stream_id or not segment.segment_id:
-            raise ProtocolError("stream_id and segment_id must be non-empty")
+        if (not isinstance(segment.stream_id, str) or not segment.stream_id
+                or not isinstance(segment.segment_id, str) or not segment.segment_id):
+            raise ProtocolError("stream_id and segment_id must be non-empty strings")
         if type(segment.revision) is not int or segment.revision < 1:
             raise ProtocolError("revision must be a positive integer")
         if not isinstance(segment.text, str) or not segment.text:
             raise ProtocolError("segment text must be non-empty")
-        if not segment.speaker_id or not segment.language:
-            raise ProtocolError("speaker_id and language must be non-empty")
+        if (not isinstance(segment.speaker_id, str) or not segment.speaker_id
+                or not isinstance(segment.language, str) or not segment.language):
+            raise ProtocolError("speaker_id and language must be non-empty strings")
         if (type(segment.start_ms) is not int or type(segment.end_ms) is not int
                 or segment.start_ms < 0 or segment.end_ms <= segment.start_ms):
             raise ProtocolError("invalid segment time range")
@@ -85,6 +87,14 @@ class TranscriptLedger:
         identities = set()
         rows = []
         for ref in refs:
+            if not isinstance(ref, EvidenceRef):
+                raise ProtocolError("evidence reference has an invalid type")
+            if (not isinstance(ref.stream_id, str) or not ref.stream_id
+                    or not isinstance(ref.segment_id, str) or not ref.segment_id
+                    or type(ref.revision) is not int or ref.revision < 1
+                    or type(ref.start_char) is not int or type(ref.end_char) is not int
+                    or not isinstance(ref.quoted_text, str)):
+                raise ProtocolError("evidence reference fields are invalid")
             key = (ref.stream_id, ref.segment_id, ref.start_char, ref.end_char)
             if key in identities:
                 raise ProtocolError("duplicate speech evidence reference")
