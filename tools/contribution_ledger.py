@@ -35,7 +35,7 @@ def summarize(entries, as_of, target=TARGET):
         raise ValueError("positive target required")
     end = as_of.astimezone(timezone.utc)
     start = end - timedelta(hours=24)
-    latest = {}
+    grouped = {}
     references = {}
     for entry in entries:
         scope = entry["scope"]
@@ -58,17 +58,34 @@ def summarize(entries, as_of, target=TARGET):
             if identity in references and references[identity] != scope:
                 raise ValueError(f"evidence reused by multiple scopes: {identity!r}")
             references[identity] = scope
+
         delivered = timestamp(entry["delivered_at"])
         verified = timestamp(entry["verified_at"])
-        # CI retries never refresh the age of an already delivered change.
-        if not start < delivered <= end or verified > end:
+        # Future evidence cannot affect this as-of snapshot.
+        if delivered > end or verified > end:
             continue
-        effective = delivered
-        if scope not in latest or effective > latest[scope][0]:
-            latest[scope] = effective, entry
-        elif effective == latest[scope][0] and entry != latest[scope][1]:
-            raise ValueError(f"conflicting evidence timestamp for scope: {scope!r}")
-    rows = [e for _, e in sorted(latest.values(), key=lambda pair: pair[1]["scope"])]
+
+        group = grouped.setdefault(
+            scope,
+            {"first_delivered": delivered, "latest_verified": None, "entry": None},
+        )
+        # Delivery age is immutable across retries and later verification.
+        if delivered < group["first_delivered"]:
+            group["first_delivered"] = delivered
+
+        current = group["latest_verified"]
+        if current is None or verified > current:
+            group["latest_verified"] = verified
+            group["entry"] = entry
+        elif verified == current and entry != group["entry"]:
+            raise ValueError(f"conflicting evidence verification timestamp for scope: {scope!r}")
+
+    rows = [
+        group["entry"]
+        for group in grouped.values()
+        if start < group["first_delivered"] <= end and group["entry"] is not None
+    ]
+    rows.sort(key=lambda entry: entry["scope"])
     count = len(rows)
     return {
         "window_start_exclusive": start.isoformat(),
