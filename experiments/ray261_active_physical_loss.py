@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import threading
 import time
 
 import ray
@@ -59,6 +60,10 @@ def main() -> int:
     os.environ["RAY_ACTIVE_LOSS_ATTEMPTS"] = str(attempts_path)
 
     state = {"used": False}
+    gate_ready = threading.Event()
+    release_gate = threading.Event()
+    consumer_rows = []
+    consumer_errors = []
     lineage_events = []
     original_on_data_ready = DataOpTask.on_data_ready
     original_register_failed = LineageTracker.register_task_failed
@@ -111,27 +116,12 @@ def main() -> int:
                 if not state["task_was_active"]:
                     raise AssertionError("captured DataOpTask was already drained")
 
-                # This callback runs synchronously on the driver/main thread.
-                # Cluster node shutdown installs signal handlers, so it must
-                # not be delegated to a helper thread.
-                cluster.remove_node(victim, allow_graceful=False)
-                replacement = cluster.add_node(
-                    num_cpus=2,
-                    object_store_memory=256 * 1024 * 1024,
-                    resources={"lineage_probe": 1},
-                )
-                state["replacement_node"] = replacement.node_id
-                deadline = time.monotonic() + REPLACEMENT_TIMEOUT_S
-                while time.monotonic() < deadline:
-                    if any(
-                        node["Alive"] and node["NodeID"] == replacement.node_id
-                        for node in ray.nodes()
-                    ):
-                        state["replacement_joined"] = True
-                        break
-                    time.sleep(0.1)
-                else:
-                    raise TimeoutError("replacement producer node did not join")
+                # Ray invokes on_data_ready from its streaming-executor thread,
+                # not the Python main thread. Cluster node lifecycle operations
+                # install signal handlers, so hand the gate to the main thread.
+                gate_ready.set()
+                if not release_gate.wait(timeout=REPLACEMENT_TIMEOUT_S):
+                    raise TimeoutError("main thread did not complete the physical-loss gate")
 
             self._block_ready_callback = block_ready
             try:
@@ -213,7 +203,53 @@ def main() -> int:
                 max_retries=0,
             )
         )
-        rows = dataset.take_all()
+        def consume_dataset():
+            try:
+                consumer_rows.extend(dataset.take_all())
+            except BaseException as exc:
+                consumer_errors.append(exc)
+
+        consumer = threading.Thread(
+            target=consume_dataset,
+            name="ray-data-active-loss-consumer",
+            daemon=True,
+        )
+        consumer.start()
+        try:
+            if not gate_ready.wait(timeout=REPLACEMENT_TIMEOUT_S):
+                if consumer_errors:
+                    raise consumer_errors[0]
+                raise TimeoutError("producer output placement gate was not reached")
+
+            # This block runs on the Python main thread, which is required by
+            # Ray Cluster's signal-handler registration during node lifecycle.
+            cluster.remove_node(victim, allow_graceful=False)
+            replacement = cluster.add_node(
+                num_cpus=2,
+                object_store_memory=256 * 1024 * 1024,
+                resources={"lineage_probe": 1},
+            )
+            state["replacement_node"] = replacement.node_id
+            deadline = time.monotonic() + REPLACEMENT_TIMEOUT_S
+            while time.monotonic() < deadline:
+                if any(
+                    node["Alive"] and node["NodeID"] == replacement.node_id
+                    for node in ray.nodes()
+                ):
+                    state["replacement_joined"] = True
+                    break
+                time.sleep(0.1)
+            else:
+                raise TimeoutError("replacement producer node did not join")
+        finally:
+            release_gate.set()
+
+        consumer.join(timeout=REPLACEMENT_TIMEOUT_S)
+        if consumer.is_alive():
+            raise TimeoutError("Ray Data consumer thread did not finish")
+        if consumer_errors:
+            raise consumer_errors[0]
+        rows = consumer_rows
         if not state["used"] or not state.get("replacement_joined"):
             raise AssertionError(f"active physical-loss gate did not complete: {state!r}")
 
