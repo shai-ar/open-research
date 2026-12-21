@@ -36,7 +36,7 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends libgomp1
               rm -rf /var/lib/apt/lists/*
-              python -m pip install --no-cache-dir "ray[data]==$RAY_VERSION"
+              python -m pip install --no-cache-dir "ray[default,data]==$RAY_VERSION"
               python experiments/ray_metrics_cardinality_workload.py \
                 --expected-version "$RAY_VERSION" \
                 --cardinality-level recommended \
