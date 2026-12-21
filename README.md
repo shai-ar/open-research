@@ -2,13 +2,15 @@
 
 An independent initiative by shai-ar to advance AI engineering, security, reliability, performance and reproducibility through meaningful open-source collaboration.
 
-## Current delivery evidence (2026-12-20)
+## Current delivery evidence (2026-12-21)
 
 The [rolling contribution ledger](docs/contribution-delivery.md) and [timestamped records](docs/contribution-delivery.jsonl) distinguish merged engineering scopes, validated drafts and open runtime gates. Run `python3 tools/contribution_ledger.py` from the repository root for the current 24-hour count rather than relying on a historical snapshot.
 
 Latest verified work includes merged Mooncake reconciliation (#30), rolling delivery ledger tooling (#36) and explicit watchdog terminal states (#37). The strict indexed-shard preflight and pinned vLLM 0.35.0 CPU release validation (#12) pass the exact-head regression, safetensors/Torch runtime and native release CPU jobs; the PR remains a draft pending upstream review while vLLM PR #54230 remains open. The xLAM parser and native release CPU compatibility lane (#17) also pass exact-head CI. Upstream PR #73628 closed without merge on December 19 while issue #73621 remains open; maintainer approval for any new proposal is outstanding. The MCP page-two schema guard (#38) has passing internal in-memory tests but still requires native SDK validation and maintainer coordination. See [issue #31](https://github.com/shai-ar/open-research/issues/31) for acceptance details and current handoffs.
 
 [PR #44](https://github.com/shai-ar/open-research/pull/44) adds the December 20 agent reliability and MCP research radar. [PR #43](https://github.com/shai-ar/open-research/pull/43) proposes exact-head backlog reconciliation; its privileged completion hook remains inactive pending scoped human review.
+
+[PR #13](https://github.com/shai-ar/open-research/pull/13) now includes a pinned Ray 2.61.0 job-configuration contract: exact-head CI verifies default-off behavior, driver/worker propagation through `JobConfig`, a supported 64-row read/map pipeline, 18 pinned lineage unit cases, and separate Ray Core worker-loss reconstruction. This does **not** validate Ray Data-managed lost-block recovery or its resource accounting; the PR remains draft and its branch must be synchronized with current main before review.
 ## Workflow
 
 Discover → verify → reproduce → investigate → test → propose upstream → document outcomes.
@@ -82,12 +84,12 @@ All ten historical contribution topics have executable pinned-source evidence. T
 |---|---|---|
 | [10](https://github.com/shai-ar/open-research/pull/10) | Retry cap | Merged; pinned CPU regression and comparative benchmark. |
 | [11](https://github.com/shai-ar/open-research/pull/11) / [30](https://github.com/shai-ar/open-research/pull/30) | Mooncake fixture binding | Notes merged; follow-up draft. Real pytest 5 baseline expected failures / 5 candidate passes; full transfer suite pending. [CI](https://github.com/shai-ar/open-research/actions/runs/50522719808) |
-| [12](https://github.com/shai-ar/open-research/pull/12) | Shard integrity | Draft. Real safetensors/Torch CPU shard comparison; missing assigned weight still not validated by candidate. [CI](https://github.com/shai-ar/open-research/actions/runs/50522822056) |
-| [13](https://github.com/shai-ar/open-research/pull/13) | Producer failure | Draft. Actual Ray task/failure accounting and six generator cases; real distributed lineage/object loss pending. [CI](https://github.com/shai-ar/open-research/actions/runs/50523247730) |
+| [12](https://github.com/shai-ar/open-research/pull/12) | Shard integrity | Draft. 19 strict index/binary boundary cases and pinned vLLM 0.35.0 CPU loader/inference passed; upstream candidate still omits an assigned tensor when absent, and accelerated backends/upstream coordination remain. [CI](https://github.com/shai-ar/open-research/actions/runs/50680842112) |
+| [13](https://github.com/shai-ar/open-research/pull/13) | Producer failure and lineage | Draft. Real producer accounting, 18 pinned lineage tests, Core 2 MiB node-loss recovery and Ray 2.61.0 job-config propagation/read-map smoke passed. Ray Data-managed loss injection and resource accounting remain unverified. [CI](https://github.com/shai-ar/open-research/actions/runs/50705551230) |
 | [14](https://github.com/shai-ar/open-research/pull/14) | Checkpoint provenance | Merged comparative filesystem/source artifact for already-merged upstream fix; six tests. Distributed shard/same-step limitations retained. [CI](https://github.com/shai-ar/open-research/actions/runs/50333024580) |
 | [15](https://github.com/shai-ar/open-research/pull/15) | KL restore | Merged internal artifact; actual PPO/APPO local Torch learner checkpoint-to-disk restore. [CI](https://github.com/shai-ar/open-research/actions/runs/50523829134) |
 | [16](https://github.com/shai-ar/open-research/pull/16) | RPC recovery | Merged internal artifact; real spawned rank processes, bounded pipe IPC, late replies. Native vLLM queue/GPU runtime pending. [CI](https://github.com/shai-ar/open-research/actions/runs/50523828199) |
-| [17](https://github.com/shai-ar/open-research/pull/17) | Streaming JSON | Draft; real protocol DTO, regex and synthetic byte-level tokenizer; four passes, one expected failure (multiple complete calls in one delta). [CI](https://github.com/shai-ar/open-research/actions/runs/50523594686) |
+| [17](https://github.com/shai-ar/open-research/pull/17) | Streaming JSON | Draft; structural argument parser, pinned Salesforce tokenizer, localhost HTTP/SSE and installed vLLM 0.35.0 CPU native serving/generation checks passed. Exact upstream wheel artifact, full grammar/model coverage and maintainer coordination remain. [CI](https://github.com/shai-ar/open-research/actions/runs/50631547703) |
 | [18](https://github.com/shai-ar/open-research/pull/18) / [33](https://github.com/shai-ar/open-research/pull/33) | Ingestion validation | Merged internal artifact; six actual CPU V1/V2 CSV and JSON configurations, exact wheel/source/locked dependencies. [CI](https://github.com/shai-ar/open-research/actions/runs/50523502881) |
 | [19](https://github.com/shai-ar/open-research/pull/19) | Schema consistency | Merged internal reproduction; actual pull/push actor epochs and Arrow writer failure. Upstream lifecycle correction not implemented. [CI](https://github.com/shai-ar/open-research/actions/runs/50523829858) |
 
