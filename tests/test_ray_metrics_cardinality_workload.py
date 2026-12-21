@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from experiments.ray_metrics_cardinality_workload import (
     CARDINALITY_LEVELS,
+    capture_snapshot,
     configure_cardinality_level,
     snapshot,
     sample_count,
@@ -62,6 +63,23 @@ class MetricsWorkloadTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "must be positive"):
             snapshot("http://127.0.0.1:8080/metrics", None, 1, 0)
+
+    def test_every_capture_path_passes_the_configured_byte_limit(self):
+        with patch(
+            "experiments.ray_metrics_cardinality_workload.snapshot",
+            return_value=b"metric 1\\n",
+        ) as fetch, patch(
+            "experiments.ray_metrics_cardinality_workload.write_snapshot",
+            return_value={"label": "after-idle"},
+        ):
+            result = capture_snapshot(
+                Path("."), "after-idle", "http://127.0.0.1:8080/metrics",
+                "token", 3, 17,
+            )
+        self.assertEqual(result, {"label": "after-idle"})
+        fetch.assert_called_once_with(
+            "http://127.0.0.1:8080/metrics", "token", 3, 17
+        )
 
     def test_snapshot_is_immutable_and_machine_readable(self):
         payload = b"# TYPE ray_jobs gauge\nray_jobs 1\n"
