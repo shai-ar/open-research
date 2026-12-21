@@ -69,18 +69,34 @@ def main() -> int:
         return original_register_failed(self, lineage_task_id, reconstruction_plan_id)
 
     def gated_on_data_ready(self, max_bytes_to_read, metadata_fetcher):
-        if not state["used"] and self.is_lineage_tracked:
+        # The source ReadRange operator also uses DataOpTask. Gate only the
+        # payload-bearing MapBatches output, not the small inline source block.
+        if (
+            not state["used"]
+            and self.is_lineage_tracked
+            and "MapBatches" in self.operator_name
+        ):
             original_callback = self._block_ready_callback
 
             def block_ready(ref):
                 original_callback(ref)
                 if state["used"]:
                     return
+                locations = get_object_locations([ref])
+                location = locations.get(ref)
+                if (
+                    location is None
+                    or location.get("object_size", 0) < 100 * 1024
+                    or location.get("node_ids") != [victim.node_id]
+                ):
+                    return
                 state["used"] = True
                 state["task"] = self
                 state["block_ref"] = ref
                 state["lineage_task_id"] = self.lineage_task_id
+                state["operator_name"] = self.operator_name
                 state["task_was_active"] = not self.is_drained()
+                state["locations"] = location
                 gate.set()
                 if not release.wait(GATE_TIMEOUT_S):
                     raise TimeoutError("active DataOpTask loss gate was not released")
@@ -132,18 +148,9 @@ def main() -> int:
                     raise AssertionError("loss gate did not capture a live tracked DataOpTask")
                 if task.pending_block_ref != state["block_ref"]:
                     raise AssertionError("captured block ref is not the task's pending output")
-                locations = get_object_locations([state["block_ref"]])
-                location = locations.get(state["block_ref"])
-                if (
-                    location is None
-                    or location.get("object_size", 0) < 100 * 1024
-                    or location.get("node_ids") != [victim.node_id]
-                ):
-                    raise AssertionError(
-                        "output was not proven Plasma-resident only on the victim: "
-                        f"{locations!r}"
-                    )
-                state["locations"] = location
+                location = state.get("locations")
+                if location is None:
+                    raise AssertionError("active map output placement was not captured")
                 cluster.remove_node(victim, allow_graceful=False)
                 replacement = cluster.add_node(
                     num_cpus=2,
@@ -216,6 +223,7 @@ def main() -> int:
                     "replacement_joined": state["replacement_joined"],
                     "victim_only_object_size": state["locations"]["object_size"],
                     "lineage_task_id": state["lineage_task_id"],
+                    "operator_name": state["operator_name"],
                     "lineage_failure_notifications": len(lineage_events),
                     "producer_executions": len(producer_attempts),
                     "rows": len(actual),
