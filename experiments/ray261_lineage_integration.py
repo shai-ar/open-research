@@ -139,7 +139,16 @@ def physical_data_worker_loss() -> None:
 
         LineageTracker.register_task_failed = record_failed
 
+        # Ray 2.61.0 keeps objects smaller than 100 KB in the in-memory
+        # store; get_object_locations documents node_ids=[] for those values.
+        # Make each output block comfortably exceed that threshold so the
+        # victim-only assertion tests Plasma placement, not small-object behavior.
+        payload_bytes_per_row = 64 * 1024
+
         def identity(batch):
+            batch["placement_probe_payload"] = [
+                "x" * payload_bytes_per_row for _ in range(len(batch))
+            ]
             return batch
 
         materialized = (
@@ -169,8 +178,17 @@ def physical_data_worker_loss() -> None:
             raise AssertionError(f"expected one producer worker, got {worker_nodes!r}")
         victim_id = worker_nodes[0]["NodeID"]
         locations = get_object_locations(refs)
-        if not all(locations[ref]["node_ids"] == [victim_id] for ref in refs):
-            raise AssertionError(f"output blocks were not isolated to victim node: {locations!r}")
+        expected_minimum_bytes = 100 * 1024
+        if not all(
+            ref in locations
+            and locations[ref]["object_size"] >= expected_minimum_bytes
+            and locations[ref]["node_ids"] == [victim_id]
+            for ref in refs
+        ):
+            raise AssertionError(
+                "output blocks were not proven Plasma-resident only on the victim "
+                f"(minimum_bytes={expected_minimum_bytes}, locations={locations!r})"
+            )
 
         cluster.remove_node(victim_worker, allow_graceful=False)
         replacement_worker = cluster.add_node(
@@ -204,6 +222,8 @@ def physical_data_worker_loss() -> None:
                     "victim_node": victim_id,
                     "replacement_node": replacement_id,
                     "output_blocks": len(refs),
+                    "output_object_sizes": [locations[ref]["object_size"] for ref in refs],
+                    "payload_bytes_per_row": payload_bytes_per_row,
                     "rows": len(actual),
                     "lineage_failure_notifications": len(failed_tasks),
                     "all_rows_exactly_once": actual == expected,
