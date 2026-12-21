@@ -39,6 +39,7 @@ Prioritize maintainer needs, reproducible evidence and sustained collaboration o
 ## Organization
 
 - `radar/YYYY-MM-DD.md`: dated research briefs and source links.
+- `research/`: dated cross-lab research landscapes, reproducibility plans and technical reports; see [the 2026-12-21 global AI frontier landscape](research/2026-12-21-global-ai-frontier-landscape.md).
 - `investigations/`: hypotheses, reproduction steps and technical findings.
 - `experiments/`: reproducible experiments and benchmarks.
 - `contributions/`: upstream issue and PR links, status and lessons learned.
