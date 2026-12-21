@@ -50,6 +50,30 @@ class ActionProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ProtocolError, "reused"):
             self.protocol.commit("payment-2", "idem-1")
 
+    def test_old_key_cannot_replay_after_payload_reverts_at_new_revision(self):
+        self.protocol.confirm("payment-1", self.proposal["digest"], 1)
+        first = self.protocol.commit("payment-1", "idem-1")
+        self.assertEqual(first["revision"], 1)
+
+        # A new action represents a later intent revision; this also models a
+        # durable implementation where a completed action can be amended.
+        later = ActionProtocol()
+        original = later.prepare(
+            "payment-2", {"recipient": "Asha", "amount": "1500", "currency": "INR"})
+        changed = later.correct(
+            "payment-2", {"recipient": "Asha", "amount": "15000", "currency": "INR"})
+        reverted = later.correct(
+            "payment-2", {"recipient": "Asha", "amount": "1500", "currency": "INR"})
+        self.assertEqual(reverted["digest"], original["digest"])
+        self.assertEqual(reverted["revision"], 3)
+        later.confirm("payment-2", reverted["digest"], 3)
+        # Reusing a prior revision's key must not replay its receipt.
+        later.idempotency["idem-old"] = (
+            "payment-2", original["digest"], 1,
+            {"action_id": "payment-2", "revision": 1, "digest": original["digest"]})
+        with self.assertRaisesRegex(ProtocolError, "revision"):
+            later.commit("payment-2", "idem-old")
+
     def test_second_key_cannot_commit_same_action_twice(self):
         self.protocol.confirm("payment-1", self.proposal["digest"], 1)
         self.protocol.commit("payment-1", "idem-1")
