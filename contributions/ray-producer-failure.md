@@ -27,4 +27,17 @@ Primary references:
 - [Ray 2.61.0 release](https://github.com/ray-project/ray/releases/tag/ray-2.61.0), published 2026-12-05; signed release commit `57eb4449db0fd947ffd304817e4e063bcf7adeb3`.
 - [Ray Data fault-tolerance documentation](https://docs.ray.io/en/latest/data/fault-tolerance.html), current 2.61.0 documentation, including activation, supported pipeline and failure semantics.
 
-Next acceptance increment: run this exact release lane, then add a controlled worker/node loss after a supported read/map output has been materialized but before downstream consumption. Compare default Core reconstruction with job-configured Ray Data reconstruction using identical input and concurrency. Capture reconstruction task counts, output rows/bytes, elapsed time, task/resource timeline and peak object-store use. Retain unsupported aggregation and unavailable read-input negative controls. If deterministic block-loss injection cannot be achieved on CPU, record the exact blocker and keep this lane at configuration-smoke status; do not infer full recovery from successful configuration propagation.
+## Exact-head verification — 2026-12-21
+
+At exact branch head `f5943ad930d833d872d50c66a33b733a2cbfd26a`, [Ray boundary workflow run 50705386375](https://github.com/shai-ar/open-research/actions/runs/50705386375) completed successfully:
+
+- Regression job: passed.
+- Ray 2.61.0 contract job: passed; the installed release reported commit `57eb4449db0fd947ffd304817e4e063bcf7adeb3`, default reconstruction disabled, job-configured driver and worker flags both true, and exact 64-row/four-block outputs for both baseline and configured pipelines.
+- Base pinned Ray runtime: passed.
+- Candidate pinned Ray runtime: passed, including all 18 upstream lineage unit cases and the isolated Core worker-loss probe. Two 2 MiB objects were confirmed resident only on the removed worker; the retryable output was reconstructed byte-for-byte on a distinct replacement node, while the non-retryable output surfaced `ObjectReconstructionFailedError` (an `ObjectLostError` subtype).
+
+[Research suite 50705386283](https://github.com/shai-ar/open-research/actions/runs/50705386283) passed unittest discovery and execution-hook tests; production discovery was correctly skipped on the PR. [Workspace integration 50705386273](https://github.com/shai-ar/open-research/actions/runs/50705386273) passed its regression test and both initial and idempotent second synchronization.
+
+These results validate the new configuration smoke and existing Ray Core loss control. They do **not** demonstrate Ray Data's own lost-block reconstruction: the node-loss test runs Ray Core object reconstruction separately from the Ray Data lineage feature. The 2.61.0 supported-pipeline test has no injected fault. Do not compare the two pipeline elapsed times; the small sequential runs are affected by warmup and are not a benchmark.
+
+Next acceptance increment: inject a lost Ray Data block after a supported read/map output has been materialized but before downstream consumption. Compare default Core reconstruction with job-configured Ray Data reconstruction using identical input and concurrency. Capture reconstruction task counts, output rows/bytes, elapsed time, task/resource timeline and peak object-store use. Retain unsupported aggregation and unavailable read-input negative controls. If deterministic block-loss injection cannot be achieved on CPU, record the exact blocker and keep this lane at configuration-smoke status; do not infer full recovery from successful configuration propagation.
