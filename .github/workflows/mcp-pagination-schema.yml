@@ -1,0 +1,41 @@
+name: MCP paginated output-schema runtime
+on:
+  pull_request:
+    paths:
+      - experiments/mcp_paginated_schema_runtime.py
+      - contributions/mcp-paginated-schema.md
+      - .github/workflows/mcp-pagination-schema.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: modelcontextprotocol/python-sdk
+          ref: cd8cbdc11b0e4cde4e893850a42bc91c776c012b
+          path: upstream-mcp
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.9.5'
+          enable-cache: false
+      - name: Verify immutable checkout and session source blob
+        run: |
+          test "$(git -C upstream-mcp rev-parse HEAD)" = "cd8cbdc11b0e4cde4e893850a42bc91c776c012b"
+          test "$(git -C upstream-mcp hash-object src/mcp/client/session.py)" = "dc3abf1ea28cf7adb5282edb5d9ab4f76d3c218e"
+      - name: Install exact upstream locked runtime
+        working-directory: upstream-mcp
+        run: uv sync --frozen --no-default-groups --python 3.12
+      - name: Run real in-memory client/server round trips
+        run: upstream-mcp/.venv/bin/python experiments/mcp_paginated_schema_runtime.py -v
