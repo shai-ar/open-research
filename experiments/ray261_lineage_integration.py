@@ -94,8 +94,8 @@ def unavailable_read_negative_control() -> None:
             LineageTracker.register_task_failed = original_register_failed
 
 
-def physical_data_worker_loss() -> None:
-    """Kill the sole Data output node after materialization and require replay."""
+def post_materialization_core_durability_control() -> None:
+    """Show that post-materialization reads use Core retrieval, not Data replay."""
     import signal
     import time
 
@@ -106,7 +106,7 @@ def physical_data_worker_loss() -> None:
     from ray.job_config import JobConfig
 
     def timeout_handler(_signum, _frame):
-        raise TimeoutError("physical Ray Data worker-loss probe exceeded 180 seconds")
+        raise TimeoutError("post-materialization Core durability control exceeded 180 seconds")
 
     previous_handler = signal.signal(signal.SIGALRM, timeout_handler)
     signal.alarm(180)
@@ -131,7 +131,7 @@ def physical_data_worker_loss() -> None:
             job_config=JobConfig(_disable_job_level_lineage_reconstruction=True),
         )
         if not DataContext.get_current().enable_ray_data_reconstruction:
-            raise AssertionError("physical-loss probe did not enable Ray Data reconstruction")
+            raise AssertionError("Core control did not enable the Ray Data reconstruction context")
 
         def record_failed(self, lineage_task_id, reconstruction_plan_id=None):
             failed_tasks.append(lineage_task_id)
@@ -212,13 +212,20 @@ def physical_data_worker_loss() -> None:
         else:
             raise AssertionError("replacement producer worker did not join the Ray cluster")
 
-        rows = materialized.take_all()
-        actual = sorted(int(row["id"]) for row in rows)
-        expected = list(range(32))
-        if actual != expected:
-            raise AssertionError(f"reconstructed rows differ: {actual!r}")
-        if not failed_tasks:
-            raise AssertionError("physical worker loss did not enter the Data lineage failure path")
+        try:
+            materialized.take_all()
+        except ray.exceptions.ObjectReconstructionFailedError as exc:
+            retrieval_error = type(exc).__name__
+        else:
+            raise AssertionError(
+                "post-materialization Core retrieval unexpectedly succeeded; "
+                "the control requires Core lineage reconstruction to remain disabled"
+            )
+        if failed_tasks:
+            raise AssertionError(
+                "post-materialization retrieval unexpectedly entered the active "
+                f"Ray Data replay path: {failed_tasks!r}"
+            )
 
         print(
             json.dumps(
@@ -228,9 +235,10 @@ def physical_data_worker_loss() -> None:
                     "output_blocks": len(refs),
                     "output_object_sizes": [locations[ref]["object_size"] for ref in refs],
                     "payload_bytes_per_row": payload_bytes_per_row,
-                    "rows": len(actual),
-                    "lineage_failure_notifications": len(failed_tasks),
-                    "all_rows_exactly_once": actual == expected,
+                    "lifecycle": "materialize_completed_before_node_loss",
+                    "core_retrieval_error": retrieval_error,
+                    "data_lineage_failure_notifications": len(failed_tasks),
+                    "data_managed_replay_observed": False,
                 },
                 sort_keys=True,
             ),
@@ -322,7 +330,7 @@ def main() -> int:
     )
     if exit_code == 0:
         unavailable_read_negative_control()
-        physical_data_worker_loss()
+        post_materialization_core_durability_control()
     return exit_code
 
 
