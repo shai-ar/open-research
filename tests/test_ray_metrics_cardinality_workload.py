@@ -12,6 +12,8 @@ from experiments.ray_metrics_cardinality_workload import (
     snapshot,
     sample_count,
     validate_cleanup_opt_in,
+    assert_unauthenticated_rejected,
+    fresh_control_command,
     version_tuple,
     write_snapshot,
 )
@@ -80,6 +82,62 @@ class MetricsWorkloadTests(unittest.TestCase):
         fetch.assert_called_once_with(
             "http://127.0.0.1:8080/metrics", "token", 3, 17
         )
+
+    def test_unauthenticated_metrics_probe_requires_401_or_403(self):
+        from urllib.error import HTTPError
+
+        for status in (401, 403):
+            with self.subTest(status=status), patch(
+                "experiments.ray_metrics_cardinality_workload.urlopen",
+                side_effect=HTTPError(
+                    "http://127.0.0.1:8080/metrics", status, "denied", {}, None
+                ),
+            ):
+                self.assertEqual(
+                    assert_unauthenticated_rejected(
+                        "http://127.0.0.1:8080/metrics", 1
+                    ),
+                    status,
+                )
+
+        class Response:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+
+        with patch(
+            "experiments.ray_metrics_cardinality_workload.urlopen",
+            return_value=Response(),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "accepted an unauthenticated"):
+                assert_unauthenticated_rejected(
+                    "http://127.0.0.1:8080/metrics", 1
+                )
+
+    def test_fresh_control_reuses_release_and_cardinality_but_is_one_job(self):
+        import argparse
+
+        args = argparse.Namespace(
+            expected_version="2.61.0",
+            cardinality_level="recommended",
+            idle_seconds=10,
+            metrics_port=8080,
+            gcs_port=6379,
+            timeout=90,
+            max_snapshot_bytes=4096,
+        )
+        command = fresh_control_command(args, Path("artifacts/fresh"))
+        self.assertEqual(
+            command[command.index("--expected-version") + 1], "2.61.0"
+        )
+        self.assertEqual(
+            command[command.index("--cardinality-level") + 1], "recommended"
+        )
+        self.assertEqual(command[command.index("--jobs") + 1], "1")
+        self.assertNotIn("--fresh-cluster-control", command)
+        self.assertIn("--allow-global-ray-stop", command)
 
     def test_snapshot_is_immutable_and_machine_readable(self):
         payload = b"# TYPE ray_jobs gauge\nray_jobs 1\n"
