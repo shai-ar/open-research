@@ -39,6 +39,31 @@ The review spans frontier model laboratories, open-weight developers, infrastruc
 | Microsoft Research | [Microsoft Research](https://www.microsoft.com/en-us/research/) | Track agent frameworks, software engineering, distributed systems, model evaluation and responsible AI. This sweep did not verify a specific December 2026 primary artifact suitable for a new contribution claim. |
 | Amazon AGI / AWS AI | [Amazon Science](https://www.amazon.science/) | Track foundation models, inference economics, distributed training and production agent systems. Do not treat service announcements as evidence of reproducible research without source artifacts. |
 
+## Individual researchers and technical leaders to follow
+
+This is a watchlist, not a ranking or a claim that executives personally authored every team result. Follow technical papers, code, talks and maintainer activity rather than treating a public profile as evidence of a discovery. The [TIME100 AI 2026 roster](https://time.com/collection/time100-ai/2026/) is a secondary influence index, not a research-quality benchmark; role and research-area references below should be rechecked at each review.
+
+| Person / research group | Current research or ecosystem signal to monitor |
+|---|---|
+| Sam Altman, Mark Chen and OpenAI research teams | Frontier reasoning, coding agents, model evaluation and deployment; [OpenAI Forum leadership/research discussion](https://forum.openai.com/public/videos/event-replay-sam-altman-on-building-the-future-of-ai-2026-04-06). |
+| Dario and Daniela Amodei and Anthropic research teams | Frontier model capability, interpretability, safety evaluation and secure agent deployment; [Anthropic model/system-card releases](https://www.anthropic.com/claude-fable-and-mythos-5-2). |
+| Demis Hassabis, Koray Kavukcuoglu, Jeff Dean and Google DeepMind / Google Research teams | Scientific discovery, multimodal reasoning, agent orchestration, model foundations and AI for science; [Google Research 2026 review](https://research.google/blog/asking-bold-questions-accelerating-breakthroughs/). |
+| Jensen Huang, Bryan Catanzaro and NVIDIA research/platform teams | Accelerated computing, inference kernels, open model development, robotics and systems co-design; [NVIDIA NeurIPS 2026 research overview](https://blogs.nvidia.com/blog/neurips-open-models-research/). |
+| Alexandr Wang and Meta AI teams; Meta FAIR researchers | Open/local model research, multimodal systems, agentic models and safety; [Meta AI research index](https://ai.meta.com/research/). |
+| Liang Wenfeng and DeepSeek research teams | Efficient reasoning, long-context architectures, sparse attention and open model training; [DeepSeek research/news index](https://www.deepseek.com/en/news/). |
+| Qwen research teams and Alibaba model contributors | Multimodal generation, tool use, coding and model efficiency; [Qwen research index](https://qwen.ai/research/qwen3). |
+| Arthur Mensch and Mistral research teams | Efficient open-weight models, MoE systems, inference and enterprise deployment; [Mistral 5 announcement](https://mistral.ai/news/mistral-5/). |
+| Aidan Gomez and Cohere research teams | Enterprise retrieval, grounded generation and multilingual model systems; [Cohere research](https://cohere.com/research). |
+| Fei-Fei Li and World Labs / Stanford HAI collaborators | Spatial intelligence, world models, embodied and human-centered AI; [Stanford profile](https://cap.stanford.edu/profiles/frdActionServlet?choiceId=printerprofile&profileId=15052&profileversion=full). |
+| Yann LeCun and AMI Labs collaborators | World models, self-supervised learning and alternatives to language-only approaches; track published artifacts and affiliations rather than relying on older Meta titles. |
+| Ilya Sutskever and Safe Superintelligence researchers | Foundational model research and scaling; require public technical artifacts before inferring specific current methods. |
+| David Silver and reinforcement-learning research groups | Self-play, reinforcement learning and long-horizon decision making; distinguish published academic results from company announcements. |
+| Mustafa Suleyman and Microsoft AI teams | Frontier model development, AI products and governance; follow Microsoft Research publications separately from product claims. |
+| Percy Liang and Stanford CRFM collaborators | Foundation-model evaluation, transparency, data/model documentation and reproducibility. |
+| Andrew Ng and the broader applied ML education/research ecosystem | Practical ML engineering, evaluation and deployment patterns; treat educational material as guidance, not a substitute for primary research. |
+
+The roster is intentionally cross-institutional. Important discoveries also come from less-publicized authors, maintainers and students; the primary-source paper author list and repository history take precedence over executive visibility.
+
 ## Independent research themes
 
 These themes cut across organizations and are more useful than following one vendor's model naming cycle:
