@@ -10,10 +10,10 @@ This is a controlled comparison of exported exposition snapshots, not a memory-r
 
 The pull-request workflow runs one isolated job per version. Each version executes inside a separate disposable Docker container with a private PID namespace, two CPU cores, 7 GiB memory and 1 GiB shared memory. The workload is 10 short Ray Data jobs over 256 rows, four blocks, followed by a 10-second idle interval. Both runs set `RAY_metric_cardinality_level=recommended` before importing Ray and use the same snapshot byte cap.
 
-The runner requires Docker and Python 3.11 inside the container. The workflow installs the exact Ray release with:
+The runner requires Docker and Python 3.11 inside the container. The default extra is required because Ray's dashboard agent provides the Prometheus metrics endpoint; the data extra provides the Ray Data dependencies. The workflow installs the exact Ray release with:
 
 ```sh
-python -m pip install "ray[data]==$RAY_VERSION"
+python -m pip install "ray[default,data]==$RAY_VERSION"
 ```
 
 The workload command is:
