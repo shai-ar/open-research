@@ -46,7 +46,7 @@ This is a candidate gap, not a novelty guarantee. A full related-work review mus
 Hypotheses:
 
 1. Action-ID-only confirmation can permit a stale payload after correction. Digest-and-revision-bound confirmation rejects it.
-2. Idempotency keys must be bound to both action identity and payload digest; conflicting reuse must fail closed.
+2. Idempotency keys must be bound to action identity, payload digest and revision; conflicting reuse must fail closed.
 3. Repeated commit attempts for the same confirmed proposal can return a byte-identical receipt without recording a second commit.
 4. Aggregate task completion is insufficient to characterize authorization integrity; stale-commit, conflicting-key and duplicate-commit rates are more direct measures.
 
@@ -57,8 +57,8 @@ The prototype implements these transitions:
 1. **Prepare:** canonicalize the payload and calculate SHA-256 digest; start at revision 1.
 2. **Confirm:** accept confirmation only for the current digest and revision.
 3. **Correct:** replace the payload, increment revision, and invalidate prior confirmation.
-4. **Commit:** require a matching confirmation; bind the idempotency key to action and digest; emit a deterministic receipt.
-5. **Replay:** a duplicate request with the same key, action and digest returns the same receipt. Reuse for a different action or digest is rejected.
+4. **Commit:** require a matching confirmation; bind the idempotency key to action, digest and revision; emit a deterministic receipt.
+5. **Replay:** a duplicate request with the same key, action, digest and revision returns the same receipt. Reuse for a different action, digest or revision is rejected.
 6. **Cancel:** clear confirmation and prevent a later commit.
 
 The prototype is deliberately in-memory. It models protocol semantics, not durable crash recovery or a real downstream transaction.
@@ -81,6 +81,7 @@ The test set covers:
 - new confirmation for the corrected payload;
 - duplicate commit returning an identical receipt;
 - idempotency-key conflict rejection;
+- rejection of a prior-revision idempotency receipt after a payload reversion;
 - prevention of a second commit under a new key;
 - cancellation and missing-confirmation rejection;
 - canonical payload validation;
@@ -92,13 +93,13 @@ The test set covers:
 On the isolated CPython environment used to develop this artifact:
 
 ```text
-Ran 12 tests
+Ran 13 tests
 OK
 ```
 
-All 12 tests passed. This is a local unit-test result for the in-memory simulator only. It is not evidence about a speech model, real tool server, persistent database, distributed concurrency, production deployment, or exactly-once external side effects. Exact-head repository CI remains the required next gate.
+All 13 tests passed locally after the revision-bound idempotency correction. This is a local unit-test result for the in-memory simulator only. It is not evidence about a speech model, real tool server, persistent database, distributed concurrency, production deployment, or exactly-once external side effects. Exact-head repository CI is required for the current revision.
 
-The negative control demonstrates the design flaw structurally: an action-ID-only approval remains present after the payload changes. The protocol tests separately assert that the corrected proposal cannot commit until it receives a new confirmation. This is a test of the simulator's stated invariant, not an empirical estimate of failure frequency in deployed systems.
+The negative control demonstrates the design flaw structurally: an action-ID-only approval remains present after the payload changes. The protocol tests separately assert that the corrected proposal cannot commit until it receives a new confirmation. The revision-replay test seeds a prior durable idempotency receipt to model recovery state and checks that a later revision cannot reuse it. These are tests of the simulator's stated invariants, not empirical estimates of failure frequency in deployed systems.
 
 ## 7. Acceptance criteria for the next experiment
 
@@ -109,6 +110,7 @@ The negative control demonstrates the design flaw structurally: an action-ID-onl
 | Changed payload | Previous confirmation invalidated |
 | Duplicate same-key request | Same receipt; one commit transition |
 | Conflicting key reuse | Rejected before commit |
+| Prior revision receipt | Cannot replay for a later revision |
 | Cancellation | No subsequent commit |
 | Determinism | Identical receipts and traces for identical fixed inputs |
 | Evidence | Raw trace set, exact source revision and CI run linked |
@@ -140,4 +142,4 @@ The failure mode is relevant to contact-centre workflows, financial-service requ
 
 ---
 
-**Status:** prototype and local unit tests complete. Exact-head CI, durable storage, concurrency tests, and empirical evaluation with actual voice systems remain open.
+**Status:** prototype and 13 local unit tests complete. Exact-head CI for the latest revision, durable storage, concurrency tests, and empirical evaluation with actual voice systems remain open.
