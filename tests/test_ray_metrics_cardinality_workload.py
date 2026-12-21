@@ -9,12 +9,18 @@ from experiments.ray_metrics_cardinality_workload import (
     CARDINALITY_LEVELS,
     configure_cardinality_level,
     sample_count,
+    validate_cleanup_opt_in,
     version_tuple,
     write_snapshot,
 )
 
 
 class MetricsWorkloadTests(unittest.TestCase):
+    def test_global_ray_stop_requires_explicit_opt_in(self):
+        with self.assertRaisesRegex(ValueError, "every Ray process"):
+            validate_cleanup_opt_in(False)
+        validate_cleanup_opt_in(True)
+
     def test_sample_count_excludes_comments_and_blank_lines(self):
         payload = (
             b"# HELP ray_jobs Jobs\n# TYPE ray_jobs gauge\n\n"
