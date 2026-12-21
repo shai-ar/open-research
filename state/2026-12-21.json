@@ -366,7 +366,129 @@
         "updated_at": "2026-12-18T19:02:46Z",
         "assigned": false
       }
+    ],
+    "pytorch/pytorch": [
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/204414",
+        "title": "cross_entropy and nll_loss return NaN instead of 0 or inf when a zero weight or label_smoothing=1.0 meets an impossible target class",
+        "updated_at": "2026-12-21T19:25:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/203967",
+        "title": "F.kl_div returns NaN for masked classes (0-probability target with -inf log-input) instead of 0",
+        "updated_at": "2026-12-21T19:25:06Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208063",
+        "title": "`GradScaler` with `scale == 0.0` produces `NaN` gradients while leaving `found_inf == 0`, corrupting weights in `step()`",
+        "updated_at": "2026-12-21T19:25:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208115",
+        "title": "clang-built ppc64le binary drops NaN in contiguous tensors",
+        "updated_at": "2026-12-21T19:24:56Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208236",
+        "title": "`F.multilabel_margin_loss` silently swallows `NaN` inputs and returns finite values on CPU",
+        "updated_at": "2026-12-21T19:24:52Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210605",
+        "title": "[distributed][_transport] Auto-select NUMA-local NIC in NIXL backend (matching Mooncake #204113)",
+        "updated_at": "2026-12-21T19:24:51Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208253",
+        "title": "`prod_backward` no-zero fast path `result / input` produces spurious `NaN` gradient on `inf`/`NaN` inputs (diverges from `aot_eager`)",
+        "updated_at": "2026-12-21T19:24:48Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208235",
+        "title": "`F.multi_margin_loss` silently swallows `NaN` inputs and returns `0.0` on CPU",
+        "updated_at": "2026-12-21T19:24:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209663",
+        "title": "AVX2/AVX512 Vectorized<float>::fexp_u20 converts NaN to -0.0f instead of propagating NaN",
+        "updated_at": "2026-12-21T19:24:39Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209475",
+        "title": "torch.var_mean and torch.std_mean return NaN for mean when input contains +inf and finite values",
+        "updated_at": "2026-12-21T19:24:34Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/207054",
+        "title": "CPU flash attention returns NaN for is_causal=True when scale <= 0",
+        "updated_at": "2026-12-21T19:24:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210515",
+        "title": "[Autograd] torch.logit with positive eps returns NaN second derivatives on constant branches",
+        "updated_at": "2026-12-21T19:24:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/204413",
+        "title": "Python-level bool flags accept any truthy object: antialias=\"false\" enables antialiasing, inplace=\"false\" mutates the input and batch_first=\"false\" swaps the axes",
+        "updated_at": "2026-12-21T19:22:39Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/204597",
+        "title": "torch.nn.init.sparse_ silently inverts a negative sparsity (num_zeros becomes a negative slice)",
+        "updated_at": "2026-12-21T19:22:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/204598",
+        "title": "F.embedding accepts a negative max_norm, which flips the sign of the embedding rows",
+        "updated_at": "2026-12-21T19:22:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/204599",
+        "title": "A Python list of floats used as an advanced index is silently cast to Long (truncating toward zero), while a float tensor index raises",
+        "updated_at": "2026-12-21T19:22:26Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/204772",
+        "title": "[Bug][nn] MultiheadAttention fastpath skips the attn_mask check for is_causal=True",
+        "updated_at": "2026-12-21T19:22:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/203852",
+        "title": "index_add on an integer tensor truncates a float alpha instead of raising (alpha=2.5 adds 2 * source)",
+        "updated_at": "2026-12-21T19:22:17Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/204173",
+        "title": "[data] random_split silently produces overlapping and empty splits when lengths contain negative integers",
+        "updated_at": "2026-12-21T19:22:12Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209995",
+        "title": "[ROCm] Support HIP graph capture when multiple side streams first use hipBLASLt during capture",
+        "updated_at": "2026-12-21T19:22:08Z",
+        "assigned": false
+      }
     ]
   },
-  "complete": false
+  "complete": true
 }
