@@ -33,3 +33,8 @@ The artifact directory contains each raw `.prom` response and `run.json` with ex
 - The harness is a single-node CPU workload, not a 270-node autoscaling reproduction. No cluster result is claimed until both pinned runs complete and raw artifacts are inspected.
 
 Ray 2.61.0 was released on 2026-12-05. Its release notes make token authentication the default and require the token on Prometheus endpoints. See the [release notes](https://github.com/ray-project/ray/releases/tag/ray-2.61.0), [system metrics documentation](https://docs.ray.io/en/latest/ray-observability/reference/system-metrics.html), [upstream cardinality issue #59997](https://github.com/ray-project/ray/issues/59997), and [source-side filtering discussion #65029](https://github.com/ray-project/ray/issues/65029).
+
+
+## Bounded scrape input
+
+Each scrape read is capped at 16 MiB by default (`--max-snapshot-bytes` can lower or raise the limit). The reader requests at most limit + 1 bytes and rejects oversized responses before writing a snapshot, preventing an unexpectedly large local endpoint response from consuming unbounded memory or disk. The configured cap is recorded in `run.json`; this is an input-safety bound, not a claim about Ray's own metric cardinality.
