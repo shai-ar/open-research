@@ -171,6 +171,11 @@ def main() -> int:
                 resources={"lineage_probe": 1},
                 max_retries=0,
             )
+            # A global shuffle is an explicit non-map execution barrier. Without
+            # it Ray 2.61.0 fuses adjacent map_batches stages into one physical
+            # DataOpTask, so the producer's output is never independently visible
+            # to the consumer and the intended loss point cannot be exercised.
+            .random_shuffle(seed=17)
             .map_batches(
                 consume,
                 batch_size=ROWS,
