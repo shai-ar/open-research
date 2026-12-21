@@ -23,6 +23,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 CARDINALITY_LEVELS = ("legacy", "recommended", "low")
+DEFAULT_MAX_SNAPSHOT_BYTES = 16 * 1024 * 1024
 
 JOB = """
 import ray
@@ -69,15 +70,23 @@ def sample_count(payload: bytes) -> int:
     )
 
 
-def snapshot(url: str, token: str | None, timeout: float) -> bytes:
+def snapshot(
+    url: str, token: str | None, timeout: float,
+    max_bytes: int = DEFAULT_MAX_SNAPSHOT_BYTES,
+) -> bytes:
     headers = {"Accept": "text/plain; version=0.0.4"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    if max_bytes < 1:
+        raise ValueError("max_bytes must be positive")
     request = Request(url, headers=headers)
     with urlopen(request, timeout=timeout) as response:
         if response.status != 200:
             raise RuntimeError(f"metrics endpoint returned HTTP {response.status}")
-        return response.read()
+        payload = response.read(max_bytes + 1)
+        if len(payload) > max_bytes:
+            raise ValueError(f"metrics snapshot exceeds configured {max_bytes}-byte limit")
+        return payload
 
 
 def write_snapshot(directory: Path, label: str, payload: bytes) -> dict:
@@ -109,6 +118,8 @@ def main() -> int:
     parser.add_argument("--metrics-port", type=int, default=8080)
     parser.add_argument("--gcs-port", type=int, default=6379)
     parser.add_argument("--timeout", type=float, default=60)
+    parser.add_argument("--max-snapshot-bytes", type=int, default=DEFAULT_MAX_SNAPSHOT_BYTES,
+                        help="Maximum bytes read from one metrics scrape (default: 16 MiB)")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument(
         "--allow-global-ray-stop", action="store_true",
@@ -121,6 +132,8 @@ def main() -> int:
         validate_cleanup_opt_in(args.allow_global_ray_stop)
     except ValueError as exc:
         parser.error(str(exc))
+    if args.max_snapshot_bytes < 1:
+        parser.error("--max-snapshot-bytes must be positive")
     if args.jobs < 1 or args.jobs > 100 or args.idle_seconds < 0:
         parser.error("--jobs must be 1..100 and --idle-seconds non-negative")
     if not 1 <= args.metrics_port <= 65535 or not 1 <= args.gcs_port <= 65535:
@@ -150,6 +163,7 @@ def main() -> int:
         "started_at": datetime.now(timezone.utc).isoformat(),
         "jobs": args.jobs,
         "idle_seconds": args.idle_seconds,
+        "max_snapshot_bytes": args.max_snapshot_bytes,
         "bind_address": "127.0.0.1",
         "cleanup": "ray stop --force (global to this PID namespace; explicit opt-in required)",
         "ray_temp_dir": "isolated temporary directory under temporary HOME",
@@ -194,7 +208,7 @@ def main() -> int:
             deadline = time.monotonic() + args.timeout
             while True:
                 try:
-                    initial = snapshot(metrics_url, token, min(5, args.timeout))
+                    initial = snapshot(metrics_url, token, min(5, args.timeout), args.max_snapshot_bytes)
                     break
                 except (HTTPError, URLError, TimeoutError, OSError):
                     if time.monotonic() >= deadline:
@@ -204,7 +218,7 @@ def main() -> int:
             metadata["snapshots"].append(write_snapshot(args.output_dir, "baseline", initial))
             for index in range(1, args.jobs + 1):
                 run([sys.executable, "-c", JOB], env, args.timeout)
-                payload = snapshot(metrics_url, token, args.timeout)
+                payload = snapshot(metrics_url, token, args.timeout, args.max_snapshot_bytes)
                 metadata["snapshots"].append(
                     write_snapshot(args.output_dir, f"after-job-{index:03d}", payload)
                 )
