@@ -43,21 +43,28 @@ The comparison reports sample lines, unique series, metric families, label cardi
 - Both runs have identical workload/cardinality parameters and identical snapshot labels.
 - The comparator emits version-by-version metrics and baseline-to-idle deltas.
 
-## Observed result — 2026-12-21
+## Observed runs — 2026-12-21
 
-Exact-head workflow [50924916550](https://github.com/shai-ar/open-research/actions/runs/50924916550) completed both pinned runtime jobs, verified every raw snapshot SHA-256, and passed the matched-parameter comparison. Ray commits were `0de211850589aea71f842873bc32574c702ab492` (2.53.0) and `57eb4449db0fd947ffd304817e4e063bcf7adeb3` (2.61.0).
+Two exact-code runs completed successfully with matched parameters, raw snapshot SHA-256 verification and comparison:
 
-| Snapshot | Ray 2.53.0 unique series | Ray 2.61.0 unique series | 2.61.0 minus 2.53.0 |
-|---|---:|---:|---:|
-| Baseline | 53 | 677 | +624 |
-| After job 10 | 2,569 | 5,934 | +3,365 |
-| After 10-second idle | 3,094 | 5,062 | +1,968 |
+- First run [50924916550](https://github.com/shai-ar/open-research/actions/runs/50924916550), Ray 2.53.0/2.61.0 commits `0de211850589aea71f842873bc32574c702ab492` / `57eb4449db0fd947ffd304817e4e063bcf7adeb3`; [raw artifacts and report](https://github.com/shai-ar/open-research/actions/runs/50924916550/artifacts/17489674172).
+- Second run [50925399783](https://github.com/shai-ar/open-research/actions/runs/50925399783), same commits and parameters; [2.53.0 raw artifact](https://github.com/shai-ar/open-research/actions/runs/50925399783/artifacts/17491593205), [2.61.0 raw artifact](https://github.com/shai-ar/open-research/actions/runs/50925399783/artifacts/17491558443), [comparison report](https://github.com/shai-ar/open-research/actions/runs/50925399783/artifacts/17491546278).
 
-At the after-idle scrape, 2.61.0 exposed 249 metric families and 2,056,212 bytes; 2.53.0 exposed 195 families and 1,211,339 bytes. The single observed run therefore had 1,968 more unique series (+63.6%), 54 more families, and 844,873 more exposition bytes (+69.8%) on 2.61.0.
+### Unique Prometheus series
 
-The baseline was already different (677 versus 53 series), so the observed cross-version difference cannot be attributed solely to workload-generated series. The run is one sample per release, and scrape timing/state is not a controlled statistical benchmark. No claim is made that one release is inherently more memory-intensive or less reliable.
+| Run | Snapshot | Ray 2.53.0 | Ray 2.61.0 | Difference |
+|---|---|---:|---:|---:|
+| First | Baseline | 53 | 677 | +624 |
+| First | After job 10 | 2,569 | 5,934 | +3,365 |
+| First | After idle | 3,094 | 5,062 | +1,968 |
+| Second | Baseline | 53 | 677 | +624 |
+| Second | After job 10 | 3,722 | 4,957 | +1,235 |
+| Second | After idle | 3,098 | 4,391 | +1,293 |
 
-**Raw evidence:** [workflow run and downloadable artifacts](https://github.com/shai-ar/open-research/actions/runs/50924916550/artifacts/17489674172). The comparison artifact contains the integrity-checked per-snapshot report; the two runtime artifacts preserve the raw Prometheus exposition and `run.json` SHA-256 manifests (14-day retention).
+After idle, both runs exposed 195 metric families on Ray 2.53.0 and 249 on Ray 2.61.0. Exposition bytes were 1,211,339 vs 2,056,212 in the first run and 1,212,287 vs 1,779,705 in the second.
+
+The after-idle series difference was consistently positive in these two observations (1,293–1,968 more series on 2.61.0), while its magnitude varied. The 2.53.0 after-idle series count was stable (3,094–3,098); 2.61.0 varied (4,391–5,062). Baseline counts were also consistently different (53 vs 677), so the observed cross-version difference cannot be attributed solely to workload-generated series. The variation reinforces that this is a small observational comparison, not a statistically controlled benchmark or proof of a release-wide regression.
+
 
 ## Limitations
 
