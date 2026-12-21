@@ -44,6 +44,16 @@ def version_tuple(value: str) -> tuple[int, int, int]:
     return tuple(int(part) for part in match.groups())
 
 
+def validate_cleanup_opt_in(allow_global_stop: bool) -> None:
+    """Require explicit acknowledgement of Ray's process-global stop command."""
+    if not allow_global_stop:
+        raise ValueError(
+            "ray stop --force terminates every Ray process in the current PID namespace, "
+            "not only this cluster. Run inside a disposable container/VM with a private "
+            "PID namespace and pass --allow-global-ray-stop."
+        )
+
+
 def configure_cardinality_level(level: str) -> None:
     """Set Ray's documented cardinality control before importing Ray."""
     if level not in CARDINALITY_LEVELS:
@@ -100,7 +110,17 @@ def main() -> int:
     parser.add_argument("--gcs-port", type=int, default=6379)
     parser.add_argument("--timeout", type=float, default=60)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--allow-global-ray-stop", action="store_true",
+        help=("Acknowledge that cleanup uses ray stop --force, which terminates all Ray "
+              "processes in this PID namespace. Use only in a disposable container/VM "
+              "with a private PID namespace."),
+    )
     args = parser.parse_args()
+    try:
+        validate_cleanup_opt_in(args.allow_global_ray_stop)
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.jobs < 1 or args.jobs > 100 or args.idle_seconds < 0:
         parser.error("--jobs must be 1..100 and --idle-seconds non-negative")
     if not 1 <= args.metrics_port <= 65535 or not 1 <= args.gcs_port <= 65535:
@@ -131,6 +151,8 @@ def main() -> int:
         "jobs": args.jobs,
         "idle_seconds": args.idle_seconds,
         "bind_address": "127.0.0.1",
+        "cleanup": "ray stop --force (global to this PID namespace; explicit opt-in required)",
+        "ray_temp_dir": "isolated temporary directory under temporary HOME",
         "metrics_url": f"http://127.0.0.1:{args.metrics_port}/metrics",
         "snapshots": [],
         "interpretation": (
@@ -142,6 +164,9 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="ray-metrics-cardinality-") as home:
         env = os.environ.copy()
         env["HOME"] = home
+        ray_temp_dir = Path(home) / "ray-tmp"
+        ray_temp_dir.mkdir(parents=True, exist_ok=True)
+        env["RAY_TMPDIR"] = str(ray_temp_dir)
         env["RAY_USAGE_STATS_ENABLED"] = "0"
         env["RAY_USAGE_STATS_PROMPT_ENABLED"] = "0"
         env["RAY_metric_cardinality_level"] = args.cardinality_level
@@ -158,6 +183,7 @@ def main() -> int:
         start = [
             ray_cli, "start", "--head", "--node-ip-address=127.0.0.1",
             f"--port={args.gcs_port}", f"--metrics-export-port={args.metrics_port}",
+            f"--temp-dir={ray_temp_dir}",
             "--include-dashboard=false", "--disable-usage-stats",
         ]
         started = False
