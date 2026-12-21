@@ -165,6 +165,36 @@ def main() -> int:
             raise AssertionError("Ray Data job-level reconstruction is not enabled")
         DataContext.get_current().max_errored_blocks = 0
 
+        # Keep the experiment within Ray Data's supported reconstruction subset:
+        # only source + map operators are supported. A shuffle barrier prevents
+        # fusion but also disables Data lineage reconstruction, so remove the
+        # physical FuseOperators rule in this one-shot, isolated probe process.
+        # This is an experiment control, not a production recommendation.
+        from ray.data._internal.logical.optimizers import get_physical_ruleset
+
+        physical_ruleset = get_physical_ruleset()
+        fusion_rules = [
+            rule for rule in list(physical_ruleset)
+            if rule.__name__ == "FuseOperators"
+        ]
+        if len(fusion_rules) != 1:
+            raise AssertionError(
+                f"expected exactly one physical FuseOperators rule, got "
+                f"{[rule.__module__ + '.' + rule.__name__ for rule in fusion_rules]!r}"
+            )
+        physical_ruleset.remove(fusion_rules[0])
+        print(
+            json.dumps(
+                {
+                    "physical_fusion_disabled": True,
+                    "removed_rule": fusion_rules[0].__module__ + "." + fusion_rules[0].__name__,
+                    "reason": "preserve map-only plan for Ray Data lineage reconstruction",
+                },
+                sort_keys=True,
+            ),
+            flush=True,
+        )
+
         DataOpTask.on_data_ready = gated_on_data_ready
         LineageTracker.register_task_failed = record_failed
 
@@ -176,11 +206,6 @@ def main() -> int:
                 resources={"lineage_probe": 1},
                 max_retries=0,
             )
-            # A global shuffle is an explicit non-map execution barrier. Without
-            # it Ray 2.61.0 fuses adjacent map_batches stages into one physical
-            # DataOpTask, so the producer's output is never independently visible
-            # to the consumer and the intended loss point cannot be exercised.
-            .random_shuffle(seed=17)
             .map_batches(
                 consume,
                 batch_size=ROWS,
