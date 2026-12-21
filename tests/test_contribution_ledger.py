@@ -32,6 +32,32 @@ class ContributionLedgerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "multiple scopes"):
                 summarize([a, other], self.now)
 
+    def test_latest_verified_revision_updates_status_without_refreshing_delivery(self):
+        original = entry()
+        revised = entry(
+            sha="b"*40,
+            verified_at="2026-12-19T18:00:00Z",
+            status="merged",
+            outcome="same scope merged after exact-head checks",
+        )
+        report = summarize([original, revised], self.now)
+        self.assertEqual(report["verified_scopes"], 1)
+        self.assertEqual(report["merged"], 1)
+        self.assertEqual(report["draft_or_review_ready"], 0)
+
+    def test_later_retry_does_not_refresh_first_delivery(self):
+        first = entry(
+            when="2026-12-18T21:59:00Z",
+            verified_at="2026-12-18T22:00:00Z",
+        )
+        retry = entry(
+            sha="b"*40,
+            when="2026-12-18T23:00:00Z",
+            verified_at="2026-12-19T22:01:00Z",
+            status="merged",
+        )
+        self.assertEqual(summarize([first, retry], self.now)["verified_scopes"], 0)
+
     def test_wait_for_verification(self):
         late = entry(verified_at="2026-12-19T22:30:01Z")
         self.assertEqual(summarize([late], self.now)["verified_scopes"], 0)
@@ -50,5 +76,5 @@ class ContributionLedgerTests(unittest.TestCase):
             timestamp("2026-12-19T12:00:00")
 
     def test_conflicting_revision_same_timestamp_rejected(self):
-        with self.assertRaisesRegex(ValueError, "conflicting evidence timestamp"):
+        with self.assertRaisesRegex(ValueError, "conflicting evidence verification timestamp"):
             summarize([entry(), entry(sha="b"*40)], self.now)
