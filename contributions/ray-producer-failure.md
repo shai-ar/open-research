@@ -47,3 +47,11 @@ Primary references:
 - [Ray Data fault-tolerance documentation](https://docs.ray.io/en/latest/data/fault-tolerance.html), current 2.61.0 documentation.
 - [Upstream Ray Data lineage reconstruction tests](https://github.com/ray-project/ray/blob/ray-2.61.0/python/ray/data/tests/test_lineage_reconstruction.py), immutable test blob `a3651eac4ca306bad28b72e8a240da67b83db46a`.
 
+
+## Lifecycle correction — post-materialization Core retrieval control (2026-12-21)
+
+The earlier physical-loss experiment removed the producer node only after `.materialize()` had returned. That call completes the streaming Data execution before returning; the subsequent `take_all()` resolves already-materialized object references and does not exercise the active `DataOpTask.on_data_ready` replay boundary. Exact-head run [50763635806](https://github.com/shai-ar/open-research/actions/runs/50763635806) confirmed the distinction: after victim-node removal and replacement-node registration, `take_all()` raised `ObjectReconstructionFailedError` with `object_reconstruction_enabled=False`. This is a Core retrieval/durability result, not evidence that the Data replay handler was entered or failed.
+
+The runner now treats that result as an explicit negative control: it requires the expected Core retrieval exception and zero `LineageTracker.register_task_failed` notifications. It reports `data_managed_replay_observed=false`; it does not claim successful Data-managed physical worker-loss recovery. The independent Core node-loss probe remains a Core result. Active Data-managed replay is established only for the pinned upstream injected-`ObjectLostError` boundary tests.
+
+The next valid physical Data experiment must induce object loss while the streaming executor is still active and before it completes task-output processing. It must observe the live `DataOpTask`/lineage state at the loss boundary, then verify the failure notification, resubmission, exact-once output, and resource/backpressure accounting. Until that is demonstrated, physical Data worker-loss reconstruction remains an open gate and this PR remains draft.
