@@ -12,6 +12,7 @@ Latest verified work includes merged Mooncake reconciliation (#30), rolling deli
 
 [PR #13](https://github.com/shai-ar/open-research/pull/13) is synchronized with current main at `e100afcfde493971062f8ee40f1eb5749ee4ff96`. Exact-head [Ray boundary run 50764639034](https://github.com/shai-ar/open-research/actions/runs/50764639034), [Workspace run 50764639047](https://github.com/shai-ar/open-research/actions/runs/50764639047), and [Research run 50764639063](https://github.com/shai-ar/open-research/actions/runs/50764639063) passed. The pinned Ray 2.61.0 lane passed 13 selected upstream tests (21 deselected), the unavailable-input negative control (`RayTaskError(FileNotFoundError)`, zero replay attempts), and a post-materialization Core control. That control removed the node holding two 1,049,595-byte Plasma blocks only after `.materialize()` completed; `take_all()` then raised `ObjectReconstructionFailedError` with zero Data lineage-failure notifications. It explicitly does **not** demonstrate Data-managed physical worker-loss recovery. The separate Core two-node worker-loss test passed. PR #13 remains draft until loss is induced while the Data executor is active and resource/backpressure accounting is measured.
 
+
 [PR #48](https://github.com/shai-ar/open-research/pull/48) adds a CPU-only reference protocol for post-proposal action authorization: confirmation is bound to a canonical payload digest and revision, corrections invalidate prior confirmation, and idempotency receipts reject conflicting or prior-revision replay. Its 13 unit tests, full repository tests, execution-hook tests, and workspace synchronization passed on exact head `2192bf15aa865fbc6b56f8bcbcf15cfdbe74459b` ([Research CI 50777693921](https://github.com/shai-ar/open-research/actions/runs/50777693921), [Workspace CI 50777694027](https://github.com/shai-ar/open-research/actions/runs/50777694027)). The simulator is in-memory: durable crash recovery, concurrency, model evaluation and external side effects remain unverified. It is open for human review and is not merged.
 
 ## Workflow
@@ -52,4 +53,82 @@ Use Python 3.11+ with standard library dependencies. Run tests: `python3 -m unit
 
 ## Proposed scheduling correction (PR #7)
 
-The review branch schedules discovery at 17:12, 20:12 and 21:12 Europe/Amsterdam using timezone-aware cron. Delayed scheduled runs are not rejected by a wall-clock guard. Manual dispatch and job permissions are unchanged. This is a draft change. Baseline CI [run #13](https://github.com/shai-ar/open-research/actions/runs/48909338868) passed before the scheduling regression tests were added. `tests/test_scheduling_contract.py` checks the workflow contract, seasonal UTC offsets, absence of runtime hour rejection, manual dispatch, test dependency and permission/concurrency boundaries. Run `python3 -m unittest discover -s tests -v`. [CI run #22](https://github.com/shai-ar/open-research/actions/runs/48909338868) is the original baseline; consult the PR for subsequent validation.
+The review branch schedules discovery at 17:12, 20:12 and 21:12 Europe/Amsterdam using timezone-aware cron. Delayed scheduled runs are not rejected by a wall-clock guard. Manual dispatch and job permissions are unchanged. This is a draft change. Baseline CI [run #13](https://github.com/shai-ar/open-research/actions/runs/48909338868) passed before the scheduling regression tests were added. `tests/test_scheduling_contract.py` checks the workflow contract, seasonal UTC offsets, absence of runtime hour rejection, manual dispatch, test dependency and permission/concurrency boundaries. Run `python3 -m unittest discover -s tests -v`. [CI run #22](https://github.com/shai-ar/open-research/actions/runs/48960989753) passed the unittest discovery step at `3169e07`; the production discovery job was correctly skipped on the PR. Maintainer review, CI on this documentation update, and live scheduler verification remain pending. The scheduler owns timing; the engine owns durable recovery. The contract tests do not simulate GitHub's scheduler or prove live delivery.
+
+## Remaining acceptance gates
+
+- [ ] Demonstrate live fresh-runner recovery (checkpoint implementation already merged).
+- [ ] Durable idempotent report outbox and conflict reconciliation.
+- [ ] Verify assignments, overlapping PRs and upstream contribution policies.
+- [ ] Scheduling delay tolerance and least-privilege review.
+- [ ] Isolated pinned CPU reproduction and recorded evidence.
+- [ ] Maintain issue tracking, recovery ledger and research reports; reconcile project boards when access permits.
+
+Recovery tracking: [issue #5](https://github.com/shai-ar/open-research/issues/5). Scheduling review and report outbox recovery are tracked separately.
+
+
+### Evidence-gated execution (proposed)
+
+`execution_hooks.py` provides initial receipt classification and overdue-slot detection. `python -m unittest discover` exercises missing receipts, unverified commits, CI verification and deferred outcomes. These are library primitives, not yet wired to the hosted scheduler or an independent watchdog. Remote verifiers, durable receipts, recovery dispatch and live fault injection remain required under [issue #5](https://github.com/shai-ar/open-research/issues/5). The primary mission remains upstream open-source research and contribution preparation.
+
+#### Reliability architecture and CI gate
+
+CI run [14](https://github.com/shai-ar/open-research/actions/runs/48938627794) passed before the root-level hook tests were explicitly included; it is not evidence that those tests passed. CI now runs `python3 -m unittest -v test_execution_hooks` in addition to the existing suite. Malformed receipts no longer suppress missing-slot detection. Fresh CI is required. Repository-owned execution, independent verification, durable receipts and an outbox remain integration gates; hosted scheduler internals are not controlled by this repository.
+
+Production discovery now exits nonzero when its durable checkpoint is incomplete, so an interrupted or deferred discovery cannot masquerade as a successful workflow. A later invocation must resume from the checkpoint. CI [18](https://github.com/shai-ar/open-research/actions/runs/48960743124) passed on the preceding revision; fresh CI is required for this change.
+## Engineering portfolio and project alignment (2026-12-13)
+
+[Engineering portfolio](https://github.com/shai-ar/engineering-portfolio) is the broader engineering knowledge base. Open Research is the upstream contribution and reproducibility workstream, not a replacement for the portfolio. Related projects: [engineering intelligence lab](https://github.com/shai-ar/engineering-intelligence-lab), [engineering research lab](https://github.com/shai-ar/ai-engineering-research-lab), [application security](https://github.com/shai-ar/appsec-engineering-lab), [DevSecOps](https://github.com/shai-ar/devsecops-platform), [API security](https://github.com/shai-ar/api-security-engineering), [LLM security](https://github.com/shai-ar/llm-security-platform), [vulnerability management](https://github.com/shai-ar/vulnerability-management), [secure travel architecture](https://github.com/shai-ar/secure-travel-architecture). Links identify related work, not verified integration or production deployment.
+
+### Contribution register (December 19, 2026)
+
+All ten historical contribution topics have executable pinned-source evidence. This register distinguishes merged internal research artifacts from unmerged upstream changes and from genuine end-to-end deployment.
+
+| PR | Topic | Current evidence |
+|---|---|---|
+| [10](https://github.com/shai-ar/open-research/pull/10) | Retry cap | Merged; pinned CPU regression and comparative benchmark. |
+| [11](https://github.com/shai-ar/open-research/pull/11) / [30](https://github.com/shai-ar/open-research/pull/30) | Mooncake fixture binding | Notes merged; follow-up draft. Real pytest 5 baseline expected failures / 5 candidate passes; full transfer suite pending. [CI](https://github.com/shai-ar/open-research/actions/runs/50522719808) |
+| [12](https://github.com/shai-ar/open-research/pull/12) | Shard integrity | Draft. 19 strict index/binary boundary cases and pinned vLLM 0.35.0 CPU loader/inference passed; upstream candidate still omits an assigned tensor when absent, and accelerated backends/upstream coordination remain. [CI](https://github.com/shai-ar/open-research/actions/runs/50680842112) |
+| [13](https://github.com/shai-ar/open-research/pull/13) | Producer failure and lineage | Draft. 13 upstream Ray 2.61.0 Data replay tests, unavailable-read negative control (FileNotFoundError, zero reconstruction attempts), 18 lineage unit tests and separate Core 2 MiB node-loss probe passed. Physical Data worker loss and resource accounting remain open. [CI](https://github.com/shai-ar/open-research/actions/runs/50707271729) |
+| [14](https://github.com/shai-ar/open-research/pull/14) | Checkpoint provenance | Merged comparative filesystem/source artifact for already-merged upstream fix; six tests. Distributed shard/same-step limitations retained. [CI](https://github.com/shai-ar/open-research/actions/runs/50333024580) |
+| [15](https://github.com/shai-ar/open-research/pull/15) | KL restore | Merged internal artifact; actual PPO/APPO local Torch learner checkpoint-to-disk restore. [CI](https://github.com/shai-ar/open-research/actions/runs/50523829134) |
+| [16](https://github.com/shai-ar/open-research/pull/16) | RPC recovery | Merged internal artifact; real spawned rank processes, bounded pipe IPC, late replies. Native vLLM queue/GPU runtime pending. [CI](https://github.com/shai-ar/open-research/actions/runs/50523828199) |
+| [17](https://github.com/shai-ar/open-research/pull/17) | Streaming JSON | Draft; structural argument parser, pinned Salesforce tokenizer, localhost HTTP/SSE and installed vLLM 0.35.0 CPU native serving/generation checks passed. Exact upstream wheel artifact, full grammar/model coverage and maintainer coordination remain. [CI](https://github.com/shai-ar/open-research/actions/runs/50631547703) |
+| [18](https://github.com/shai-ar/open-research/pull/18) / [33](https://github.com/shai-ar/open-research/pull/33) | Ingestion validation | Merged internal artifact; six actual CPU V1/V2 CSV and JSON configurations, exact wheel/source/locked dependencies. [CI](https://github.com/shai-ar/open-research/actions/runs/50523502881) |
+| [19](https://github.com/shai-ar/open-research/pull/19) | Schema consistency | Merged internal reproduction; actual pull/push actor epochs and Arrow writer failure. Upstream lifecycle correction not implemented. [CI](https://github.com/shai-ar/open-research/actions/runs/50523829858) |
+
+See [December 19 runtime and recovery evidence](docs/runtime-recovery-2026-12-19.md) and the [December 18 historical dossier](docs/contribution-validation-2026-12-18.md). Remaining full-runtime and maintainer gates: [issue #31](https://github.com/shai-ar/open-research/issues/31). No competing upstream submissions; each project retains its own source, tests, license and release gates.
+
+[Workspace synchronization PR #20](https://github.com/shai-ar/open-research/pull/20) is merged. The current lockfile synchronizes nine immutable project revisions; fresh hosted clones and an idempotent second pass were independently verified through [workspace integration](https://github.com/shai-ar/open-research/actions/runs/50334870290). This is checkout compatibility, not a cross-project application build or deployment.
+
+## Durable recovery integration (December 14, 2026)
+
+[PR #24](https://github.com/shai-ar/open-research/pull/24) proposes transactional SQLite receipts and report outbox records, immutable GitHub-backed publication with readback reconciliation, and evidence-gated recovery requests. The production workflow configuration and scheduled slot mapping are included in the review branch. Recovery requests are persisted before dispatch; replay requires a consumer that deduplicates across process restarts. A dispatch request is not evidence of completed research.
+
+Reproduce the unit suite with `python3 -m unittest discover -s tests -v` and `python3 -m unittest -v test_execution_hooks`. See [delivery acceptance gates](docs/recovery-delivery.md). Independent consumer integration, remote checkpoint verification and live fresh-runner fault injection remain open. No production recovery guarantee is asserted.
+
+
+## Verified recovery delivery (December 18, 2026)
+
+The earlier proposed-state descriptions above are historical. [PR #24](https://github.com/shai-ar/open-research/pull/24) is merged. An observed GH013 protected-main checkpoint write rejection was corrected without weakening rules: reviewed code remains on main, durable discovery state and immutable recovery records live on [research-state](https://github.com/shai-ar/open-research/tree/research-state/state). The independent watchdog dispatched overdue production slots, matched the committed checkpoint/report/CI reference, and skipped a verified slot on a second invocation. A fresh hosted replay left the data-branch head unchanged.
+
+[PR #26](https://github.com/shai-ar/open-research/pull/26) is merged. The [live remote fault canary](https://github.com/shai-ar/open-research/actions/runs/50285779292) passed all three hard-exit phases and a separate fresh-runner recovery job with zero replay writes. It uses isolated synthetic records on research-recovery-smoke, not production faults. The [evidence dossier](docs/milestone-evidence-2026-12-18.md) includes actual run IDs, verified revisions, comparative CPU microbenchmark results and contribution overlap review.
+
+- [x] Durable receipts, independently verified checkpoint and report publication.
+- [x] Independent production watchdog dispatch and fresh hosted replay.
+- [x] Isolated hosted remote fault-injection and recovery tests.
+- [x] Pinned-source comparative retry-helper CPU microbenchmark and raw evidence.
+- [x] Reconcile the complete bounded December 11–17 window: 21 independently verified receipts and seven daily reports. Reconstructed reports reflect actual retrieval time, not historical snapshots.
+- [x] Execute pinned-source boundary experiments for all ten contribution topics; see the current register and dossier.
+- [ ] Complete upstream full-runtime testing and human review/coordination where applicable. No duplicate upstream submissions.
+
+The detailed [runbook](docs/recovery-delivery.md) documents the remaining limitations and manual recovery inputs.
+
+The watchdog also performs a bounded serial catch-up (up to six slots or eight minutes per invocation), observing each newly dispatched worker and independently verifying its durable evidence before continuing. It stops on active, failed, unconfirmed, or timed-out recovery. This is a fallback when a completion-triggered invocation is delayed or unavailable. The hourly schedule remains unchanged.
+
+
+## Production confirmation fix (December 19, 2026)
+
+[PR #34](https://github.com/shai-ar/open-research/pull/34) fixed immediate-absent readback after immutable publication. CI confirmed the bounded read-only retry, and post-merge [live canary](https://github.com/shai-ar/open-research/actions/runs/50522317686) verified one actual isolated write and zero duplicate writes despite two injected absent reads. The [watchdog](https://github.com/shai-ar/open-research/actions/runs/50522317706) independently recovered the December 19 17:12 Amsterdam slot; exact checkpoint and canonical report were verified on `research-state`. No schedules or token permissions changed. See the [runtime and recovery evidence](docs/runtime-recovery-2026-12-19.md) for precise limitations.
+
+[Rights and disclaimer](NOTICE.md) · [Security policy](SECURITY.md)
