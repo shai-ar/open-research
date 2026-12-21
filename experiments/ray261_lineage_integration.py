@@ -34,6 +34,66 @@ def under(path: Path, parent: Path) -> bool:
         return False
 
 
+def unavailable_read_negative_control() -> None:
+    """A read input that disappears after planning must not open a lineage replay."""
+    import tempfile
+
+    from ray.data import DataContext
+    from ray.data._internal.execution.lineage_tracker import LineageTracker
+    from ray.job_config import JobConfig
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+        input_path = Path(temp_dir) / "planned-then-missing.bin"
+        input_path.write_bytes(b"reproducible missing-input fixture")
+        failed_tasks = []
+        original_register_failed = LineageTracker.register_task_failed
+
+        def record_failed(self, lineage_task_id, reconstruction_plan_id=None):
+            failed_tasks.append(lineage_task_id)
+            return original_register_failed(self, lineage_task_id, reconstruction_plan_id)
+
+        LineageTracker.register_task_failed = record_failed
+        try:
+            ray.init(
+                num_cpus=2,
+                include_dashboard=False,
+                log_to_driver=False,
+                job_config=JobConfig(_disable_job_level_lineage_reconstruction=True),
+            )
+            if not DataContext.get_current().enable_ray_data_reconstruction:
+                raise AssertionError("negative control did not enable Ray Data reconstruction")
+            dataset = ray.data.read_binary_files(str(input_path))
+            input_path.unlink()
+            try:
+                dataset.take_all()
+            except Exception as exc:
+                if "FileNotFoundError" not in repr(exc):
+                    raise AssertionError(
+                        f"missing input did not preserve FileNotFoundError: {exc!r}"
+                    ) from exc
+                error_type = type(exc).__name__
+            else:
+                raise AssertionError("missing input unexpectedly succeeded")
+            if failed_tasks:
+                raise AssertionError(
+                    f"unavailable input opened lineage reconstruction: {failed_tasks!r}"
+                )
+            print(
+                json.dumps(
+                    {
+                        "unavailable_read_error": error_type,
+                        "lineage_reconstruction_attempts": len(failed_tasks),
+                        "input_deleted_after_plan": True,
+                    },
+                    sort_keys=True,
+                ),
+                flush=True,
+            )
+        finally:
+            ray.shutdown()
+            LineageTracker.register_task_failed = original_register_failed
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-dir", required=True, type=Path)
@@ -93,7 +153,7 @@ def main() -> int:
 
     import pytest
 
-    return int(
+    exit_code = int(
         pytest.main(
             [
                 str(test_file),
@@ -110,6 +170,9 @@ def main() -> int:
             ]
         )
     )
+    if exit_code == 0:
+        unavailable_read_negative_control()
+    return exit_code
 
 
 if __name__ == "__main__":
