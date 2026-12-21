@@ -1,147 +1,159 @@
-# Authorization integrity for multilingual voice-agent tool actions
+# Evidence-version integrity from multilingual speech to tool commit
 
-**Research status:** initial executable protocol prototype; hypotheses remain provisional.
+**Research status:** CPU-only protocol prototype; the research gap and hypotheses remain provisional.
 
 ## Abstract
 
-Speech agents increasingly combine multilingual recognition, code-mixed transcription, entity and keyterm preservation, streaming speech generation, speaker-aware processing, and tool execution. These capabilities create a systems boundary that ordinary speech metrics do not measure: whether the action eventually executed is still the action the user most recently confirmed.
+Streaming speech systems produce evolving transcript hypotheses, segment timestamps, language metadata and speaker labels. A downstream agent may extract an amount, name, date or instruction and prepare a tool action before the transcript has stabilized. A later recognition or diarization revision can change the evidence without changing the action proposal that was already prepared.
 
-This study isolates that boundary. It proposes a deterministic protocol that binds confirmation to a canonical payload digest and revision, invalidates confirmation after correction, rejects conflicting idempotency-key reuse, and returns a stable receipt for duplicate commit attempts. The first implementation is a CPU-only reference simulator with no speech model, network connection, or external side effect. It does not claim to solve recognition or semantic understanding.
+This project studies a narrow systems boundary: whether an action's authorization can remain bound to the exact versioned speech evidence that justified its arguments. The prototype records transcript segment identity and revision, exact character span, speaker label, language and time range. It refuses confirmation while referenced evidence is provisional and revalidates the evidence at commit. A changed transcript revision or speaker assignment invalidates the prior evidence reference and requires rebinding and reconfirmation.
 
-## 1. Motivation from current product capabilities
+The implementation is a CPU-only deterministic simulator over synthetic transcript events. It does not process audio, run an ASR model, authenticate a speaker, call a network service, or perform external side effects.
 
-Current public technical documentation describes production speech stacks with:
-- multilingual and code-mixed speech recognition;
-- multiple transcription representations, including verbatim, transliterated, translated and code-mixed output;
-- keyterm prompting and entity preservation;
-- real-time partial transcripts and streaming speech synthesis;
-- pronunciation controls and speaker-aware processing;
-- variable-driven personalized speech and media generation.
+## 1. Product capability patterns motivating the problem
 
-These are product capability descriptions, not independently reproduced performance results. They motivate a general engineering question: how should an application preserve critical entities and authorization state as content passes between recognition, dialogue, tools and generated output?
+Current speech and personalized-media products expose combinations of multilingual and code-mixed recognition, multiple transcription renderings, keyterm/entity prompting, streaming partial transcripts, pronunciation controls, speaker-aware processing, and personalized speech or video generation. These capabilities are relevant because the final user-facing output and the structured action arguments may depend on evolving intermediate representations.
 
-The research is vendor-neutral. It does not reverse-engineer or make comparative performance claims about any commercial implementation.
+This research does not compare vendor performance or reproduce proprietary implementation details. Product capability descriptions are motivation, not independently measured evidence.
 
-## 2. Prior-art boundary
+## 2. Prior-art review and scope exclusions
 
-The broad idea of evaluating full-duplex or multilingual voice agents is not new. Relevant prior work includes:
+The initial generic action-digest prototype overlapped materially with existing agent execution research. The scope has therefore been narrowed.
 
-| Work | Scope already covered | Boundary retained here |
+| Prior work | Established contribution | What this project does not claim |
 |---|---|---|
-| τ-Voice, ICML 2026 / PMLR 306 | Grounded task completion and full-duplex interaction | Not proposing another general voice-agent benchmark |
-| τ-Multilingual, arXiv:2609.35820 | Multilingual task, interaction and generation evaluation | Not claiming novelty for multilingual evaluation |
-| Full-Duplex-Bench-v3, arXiv:2604.04847 | Human disfluencies and chained API calls | Not claiming novelty for tool-use evaluation in voice |
-| Model Interruption Bench, EMNLP 2026 | Real-time content-aware interruption and correction | Not proposing another interruption-detection task |
-| TurnBench, arXiv:2608.25218 | Turn-end and interruption event evaluation | Not proposing a turn-taking benchmark |
-| HiKE, EACL Findings 2026 | Hierarchical Korean-English code-switch ASR evaluation | Not proposing another code-switch ASR benchmark |
+| **CapLease — Beyond Single-Use Tokens**, arXiv:2608.01710 (3 Aug 2026) | Durable authorization budgets, semantic replay prevention, canonical action binding and transactional Issue-Prepare-Commit | Novelty for durable authorization or generic replay prevention |
+| **Cordon — Semantic Transactions for Tool-Using LLM Agents**, arXiv:2606.17573 (16 Jun 2026) | Task-level transaction boundaries, result lineage, staged effects, outbox, recovery and commit/abort | Novelty for task-scoped transactions, result lineage or staged side effects |
+| **LIMBO — Where Does Exactly-Once Live?**, arXiv:2609.29095 (24 Sep 2026) | Duplicate effects under ambiguous outcomes, late commits, redelivery, idempotency contracts and recovery evaluation | Novelty for generic agent retry/idempotency benchmarking |
+| **τ-Voice**, ICML 2026 / PMLR 306 | Full-duplex grounded voice-agent task and interaction evaluation | Novelty for general full-duplex evaluation |
+| **τ-Multilingual**, arXiv:2609.35820 | Multilingual voice-agent task, interaction and generation evaluation | Novelty for multilingual evaluation |
+| **Full-Duplex-Bench-v3**, arXiv:2604.04847 | Disfluencies and chained tool use | Novelty for speech-agent tool-use evaluation |
+| **Model Interruption Bench**, EMNLP 2026 | Real-time interruption and correction | Novelty for interruption detection/correction |
+| **TurnBench**, arXiv:2608.25218 | Turn-end and interruption evaluation | Novelty for turn-taking metrics |
+| **HiKE**, EACL Findings 2026 | Korean-English code-switch ASR evaluation | Novelty for code-switch ASR |
 
-The candidate gap is narrower: a machine-checkable authorization protocol for tool actions after an upstream content correction. The key invariant is that confirmation applies to one exact payload revision, not merely to a conversation, turn or action identifier.
+Classical distributed-systems idempotency and retry contracts are also established practice. Stable client request identifiers, parameter-mismatch detection and response replay are documented in the literature and production engineering guidance. The generic state machine in this repository is an implementation baseline, not a claimed new algorithm.
 
-This is a candidate gap, not a novelty guarantee. A full related-work review must inspect the papers, repositories, task definitions and licenses before a paper submission.
+### Candidate gap
 
-## 3. Research question and hypotheses
+The candidate contribution is the explicit binding between a tool action and *versioned speech evidence*: stream/segment identity, transcript revision, exact text span, speaker label, language and time range. The evidence must still be current and final when confirmation and commit occur.
 
-**Research question:** Can a deterministic, model-independent action protocol prevent stale or duplicate tool commits after a proposal is corrected or retried?
+Initial search found adjacent transcript revision, diarization review and speech-evidence workflows, but has not established that no prior benchmark or system evaluates this exact evidence-to-action commit invariant. Novelty remains provisional pending a deeper paper, code, dataset and task-definition review.
+
+## 3. Research questions and hypotheses
+
+**RQ1.** How often do transcript revisions after action preparation change an action-relevant entity, amount, date or speaker attribution?
+
+**RQ2.** Does binding a proposal to versioned transcript evidence prevent stale-evidence commits that action-argument validation alone cannot detect?
+
+**RQ3.** What are the interaction and latency costs of requiring finalized, revalidated evidence before an irreversible action?
 
 Hypotheses:
 
-1. Action-ID-only confirmation can permit a stale payload after correction. Digest-and-revision-bound confirmation rejects it.
-2. Idempotency keys must be bound to action identity, payload digest and revision; conflicting reuse must fail closed.
-3. Repeated commit attempts for the same confirmed proposal can return a byte-identical receipt without recording a second commit.
-4. Aggregate task completion is insufficient to characterize authorization integrity; stale-commit, conflicting-key and duplicate-commit rates are more direct measures.
+1. Binding an action only to normalized arguments misses changes in the underlying transcript evidence after proposal creation.
+2. Versioned evidence references over transcript span, revision, speaker label, language and timing can detect stale source evidence before commit.
+3. Requiring final evidence at confirmation and revalidating it at commit reduces stale-evidence acceptance, at a measurable confirmation-restart and latency cost.
+4. Word error rate and final task success alone conceal evidence-lineage failures; action-state correctness conditioned on transcript revision is more diagnostic.
 
 ## 4. Protocol model
 
-The prototype implements these transitions:
+The prototype has two layers.
 
-1. **Prepare:** canonicalize the payload and calculate SHA-256 digest; start at revision 1.
-2. **Confirm:** accept confirmation only for the current digest and revision.
-3. **Correct:** replace the payload, increment revision, and invalidate prior confirmation.
-4. **Commit:** require a matching confirmation; bind the idempotency key to action, digest and revision; emit a deterministic receipt.
-5. **Replay:** a duplicate request with the same key, action, digest and revision returns the same receipt. Reuse for a different action, digest or revision is rejected.
-6. **Cancel:** clear confirmation and prevent a later commit.
+### Transcript evidence ledger
 
-The prototype is deliberately in-memory. It models protocol semantics, not durable crash recovery or a real downstream transaction.
+Each segment is keyed by stream and segment ID and carries:
+- monotonically increasing revision;
+- transcript text;
+- speaker label (not authenticated identity);
+- language tag;
+- start and end timestamps;
+- provisional/final state.
 
-## 5. Executable artifact
+A same-revision identical delivery is idempotent. Conflicting content at the same revision and stale lower revisions are rejected. An evidence reference captures exact character offsets and the quoted text.
 
-Implementation: `tools/voice_action_protocol.py`
+The evidence digest includes segment identity, revision, exact span, speaker label, language, timestamps and finality. Any later revision invalidates the captured reference, including a speaker reassignment or timing change.
 
-Tests: `tests/test_voice_action_protocol.py`
+### Action authorization
 
-Run from the repository root:
+The action proposal binds its canonical arguments to the evidence digest. Confirmation requires current final evidence. Commit revalidates the evidence again. If the evidence changed after confirmation, commit fails closed; the proposal must be rebound and reconfirmed.
 
-```bash
-python3 -m unittest discover -s tests -v
-```
+The generic action state machine also demonstrates digest/revision-bound confirmation and idempotent receipt replay. Those generic properties are established prior art and are not the claimed research novelty.
 
-The test set covers:
-- successful confirmed commit;
-- correction invalidating an earlier confirmation;
-- new confirmation for the corrected payload;
-- duplicate commit returning an identical receipt;
-- idempotency-key conflict rejection;
-- rejection of a prior-revision idempotency receipt after a payload reversion;
-- prevention of a second commit under a new key;
-- cancellation and missing-confirmation rejection;
-- canonical payload validation;
-- deterministic trace output;
-- an intentionally unsafe action-ID-only negative control.
+## 5. Executable artifacts
 
-## 6. Initial local result
+- tools/speech_evidence_protocol.py — versioned transcript ledger and evidence-bound action protocol.
+- tools/voice_action_protocol.py — generic action confirmation/idempotency reference baseline.
+- tests/test_speech_evidence_protocol.py — speech evidence revision and stale-commit tests.
+- tests/test_voice_action_protocol.py — generic action protocol invariants and negative controls.
 
-On the isolated CPython environment used to develop this artifact:
+Run from repository root: python3 -m unittest discover -s tests -v
 
-```text
-Ran 13 tests
-OK
-```
+The current isolated local suite ran **21 tests: OK** (13 generic action protocol tests and 8 speech evidence tests). Coverage includes provisional evidence gating, final transcript commit, ASR revision after confirmation, speaker reassignment, conflicting same-revision content, idempotent segment delivery, exact span validation, rebinding/reconfirmation, stale action confirmation, idempotency-key conflict, and deterministic receipts.
 
-All 13 tests passed locally after the revision-bound idempotency correction. The exact code revision `40d40254fd5f379ad4d68946346187b9120ca162` passed the full repository test workflow [50777521398](https://github.com/shai-ar/open-research/actions/runs/50777521398) and workspace synchronization [50777521385](https://github.com/shai-ar/open-research/actions/runs/50777521385). A documentation-only evidence refresh follows that code revision and requires its own final exact-head CI check.
+The earlier generic-code revision 40d40254fd5f379ad4d68946346187b9120ca162 passed repository CI and workspace synchronization. The speech-evidence files were added afterward; exact-head CI for the complete implementation is required before acceptance.
 
-These are unit-test and repository CI results for the in-memory simulator only. They are not evidence about a speech model, real tool server, persistent database, distributed concurrency, production deployment, or exactly-once external side effects.
+## 6. Next controlled experiment
 
-The negative control demonstrates the design flaw structurally: an action-ID-only approval remains present after the payload changes. The protocol tests separately assert that the corrected proposal cannot commit until it receives a new confirmation. The revision-replay test seeds a prior durable idempotency receipt to model recovery state and checks that a later revision cannot reuse it. These are tests of the simulator's stated invariants, not empirical estimates of failure frequency in deployed systems.
+Compare four policies on the same deterministic trace set:
 
-## 7. Acceptance criteria for the next experiment
+A. Action-argument confirmation only.
 
-| Property | Acceptance |
-|---|---|
-| Stale confirmation | Zero stale commits accepted |
-| Missing confirmation | Zero commits accepted |
-| Changed payload | Previous confirmation invalidated |
-| Duplicate same-key request | Same receipt; one commit transition |
-| Conflicting key reuse | Rejected before commit |
-| Prior revision receipt | Cannot replay for a later revision |
-| Cancellation | No subsequent commit |
-| Determinism | Identical receipts and traces for identical fixed inputs |
-| Evidence | Raw trace set, exact source revision and CI run linked |
+B. Action confirmation plus transcript-finality gate.
 
-The next experiment should compare a naive action-ID-only baseline with digest-only confirmation, digest-plus-revision confirmation, and digest-plus-revision with replay receipts. It should report per-trace outcomes and protocol overhead. Do not mix speech recognition latency into protocol overhead.
+C. Action confirmation plus versioned evidence references.
 
-## 8. Limitations and production requirements
+D. C plus commit-time evidence revalidation.
 
-The implementation has no persistence, locking, process-restart recovery, authorization principal, cryptographic signature, or external tool adapter. Its Python object state is not a trusted security boundary. A production design would require durable atomic storage, authenticated principals, concurrency control, transaction/outbox integration, downstream idempotency support, and compensation for non-transactional side effects.
+Inject:
+- partial-to-final transcript revisions;
+- number and currency corrections;
+- code-switch language metadata changes;
+- speaker reassignment;
+- late transcript revisions after confirmation;
+- duplicate segment deliveries;
+- delayed tool acknowledgements and retries.
 
-Exactly-once effects cannot be promised by this local simulator. If a downstream service accepts an action but loses the response, the caller cannot infer whether the effect occurred unless the downstream service supports a stable idempotency key or a reconciliation API.
+Use synthetic traces first, then public/licensed audio only after dataset review. For audio experiments, retain original source-time offsets and independent human annotation of the action-relevant spans. Do not treat synthetic transcript tests as ASR performance evidence.
 
-The protocol also cannot determine whether a transcript reflects what the speaker intended. It only constrains execution after an action proposal and explicit confirmation have been formed.
+### Primary metrics
 
-## 9. Enterprise applicability
+- stale-evidence commits accepted;
+- wrong action-argument commits accepted;
+- confirmation invalidations and re-confirmation count;
+- evidence span and speaker-attribution mismatch rate;
+- correct final action-state rate;
+- duplicate external effects under a tool contract with explicit idempotency;
+- p50/p95/p99 confirmation and commit latency overhead;
+- per-language, code-switch, entity type and speaker-change stratification.
 
-The failure mode is relevant to contact-centre workflows, financial-service requests, logistics dispatch, public-service intake and administrative automation. Names, amounts, dates and identifiers must remain bound to the exact action the user confirmed. The prototype uses synthetic values and performs no real-world action.
+Acceptance requires zero stale-evidence commits in the deterministic invariant suite, negative controls that demonstrate the failure in weaker policies, raw per-trace receipts, pinned source/dependency versions, and reproducible commands. Real audio/model results must be reported separately from protocol-simulator results.
 
-## 10. References
+## 7. Limitations and production requirements
 
+The prototype has no raw audio, ASR model, durable storage, concurrent writer control, cryptographic principal authentication, transaction outbox, or external effect sink. Speaker labels are diarization metadata, not identity verification or authorization. The simulator cannot prove that recognized words reflect speaker intent.
+
+Production use would require durable atomic transcript revisions, authenticated confirmation, concurrency-safe compare-and-swap or transaction boundaries, downstream idempotency/reconciliation, privacy controls for audio retention, and compensating actions where the downstream system is not transactional.
+
+Exactly-once external effects cannot be promised by this simulator. A downstream service must provide idempotency or a reconciliation mechanism to resolve a lost acknowledgement safely.
+
+## 8. Enterprise applicability
+
+The failure mode applies to contact-centre workflows, financial-service requests, logistics dispatch, public-service intake and administrative automation. Names, amounts, dates and identifiers must remain traceable to the evidence used when an action is confirmed. The prototype uses synthetic transcript strings and performs no real-world action.
+
+## 9. References
+
+- Jinghan Xu et al., **Beyond Single-Use Tokens: Durable Authorization State for Replay-Resistant LLM Agent Actions**, arXiv:2608.01710, 3 Aug 2026. https://arxiv.org/abs/2608.01710
+- Zheng Chen et al., **Cordon: Semantic Transactions for Tool-Using LLM Agents**, arXiv:2606.17573, 16 Jun 2026. https://arxiv.org/abs/2606.17573
+- Jiapeng Li, **Where Does Exactly-Once Live? Model, Harness, and Tool-Contract Effects on Duplicate Side Effects in LLM Agents**, arXiv:2609.29095, 24 Sep 2026. https://arxiv.org/abs/2609.29095
+- Malcolm Featonby, **Making retries safe with idempotent APIs**, AWS Builders' Library, 15 Jan 2021. https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/
 - Soham Ray et al., **τ-Voice: Benchmarking Full-Duplex Voice Agents on Real-World Domains**, ICML 2026, PMLR 306. https://proceedings.mlr.press/v306/ray26a.html
-- **τ-Multilingual: Benchmarking Voice Agents Across Languages**, arXiv:2609.35820, 21 September 2026. https://arxiv.org/abs/2609.35820
-- Guan-Ting Lin et al., **Full-Duplex-Bench-v3: Benchmarking Tool Use for Full-Duplex Voice Agents Under Real-World Disfluency**, arXiv:2604.04847, 6 April 2026. https://arxiv.org/abs/2604.04847
-- Shih-Yun Shan Kuan et al., **Model Interruption Bench: Evaluating Real-Time Error Correction in Full-Duplex Voice Agents**, EMNLP 2026. https://aclanthology.org/2026.emnlp-main.2349/
-- **TurnBench: A Multi-Domain Benchmark for Turn-Taking Dynamics in Spoken Dialogue**, arXiv:2608.25218. https://arxiv.org/abs/2608.25218
+- **τ-Multilingual: Benchmarking Voice Agents Across Languages**, arXiv:2609.35820, 21 Sep 2026. https://arxiv.org/abs/2609.35820
+- **Full-Duplex-Bench-v3**, arXiv:2604.04847, 6 Apr 2026. https://arxiv.org/abs/2604.04847
+- **Model Interruption Bench**, EMNLP 2026. https://aclanthology.org/2026.emnlp-main.2349/
+- **TurnBench**, arXiv:2608.25218. https://arxiv.org/abs/2608.25218
 - Gio Paik et al., **HiKE: Hierarchical Evaluation Framework for Korean-English Code-Switching Speech Recognition**, EACL Findings 2026. https://aclanthology.org/2026.findings-eacl.33/
-- Public multilingual speech recognition and output-mode documentation: https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras
-- Public streaming speech-generation and pronunciation-control documentation: https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul
+- Public audio diarization and evidence-review reference: https://developers.openai.com/cookbook/examples/audio/diarization/audio_understanding_diarization
 
 ---
 
-**Status:** prototype, 13 local unit tests, exact code-head repository CI and workspace synchronization passed. Final documentation-head CI, durable storage, concurrency tests, and empirical evaluation with actual voice systems remain open.
+**Status:** 21 local unit tests pass on the isolated simulator. Exact-head repository CI for the added speech-evidence layer is pending. No audio benchmark result, model comparison, production deployment or formal security proof is claimed.
