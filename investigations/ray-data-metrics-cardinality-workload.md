@@ -11,7 +11,7 @@ python3 -m pip install "ray[data]==2.53.0"
 python3 -m unittest -v tests.test_ray_metrics_cardinality_workload
 python3 experiments/ray_metrics_cardinality_workload.py \
   --expected-version 2.53.0 --cardinality-level recommended \
-  --jobs 10 --idle-seconds 10 --allow-global-ray-stop \
+  --jobs 10 --idle-seconds 10 --fresh-cluster-control --allow-global-ray-stop \
   --output-dir artifacts/ray-metrics-2.53.0
 ```
 
@@ -22,6 +22,10 @@ Repeat in a fresh environment with `ray[data]==2.61.0` and a different output di
 The driver sets `RAY_metric_cardinality_level` before importing Ray, passes it to the cluster CLI and child driver processes, and records the explicit setting in `run.json`. Ray 2.59+ token authentication is generated in an isolated temporary HOME; the token is never printed or written to the artifact directory. The cluster and metrics listener are bound to 127.0.0.1. The script attempts `ray stop --force` during cleanup.
 
 The artifact directory contains each raw `.prom` response and `run.json` with exact Ray version/commit, cardinality setting, UTC timestamps, byte count, sample-line count and SHA-256. Feed snapshots to the independent analyzer in PR #52 for label-set cardinality and histogram-family comparisons.
+
+With `--fresh-cluster-control`, the harness stops the repeated-job cluster and starts a second independent cluster with the same Ray release, cardinality setting, ports and idle duration, but only one job. Its baseline/after-job/after-idle snapshots are recorded under `fresh-cluster-control/`; the parent `run.json` links the control metadata. This provides a fresh-cluster reference for distinguishing cluster-lifetime growth from per-job and parser effects. It is not a multi-node or production-scale reproduction.
+
+For Ray releases that generate a metrics auth token (2.59+), the workload also probes the metrics endpoint once without an Authorization header and requires HTTP 401 or 403 before taking the authorized baseline. The status is recorded without persisting or printing the token. Older releases record the auth probe as not applicable.
 
 ## Acceptance and interpretation
 
