@@ -1,0 +1,9 @@
+test_foreign_producer_is_not_reclassified (__main__.MetadataContract.test_foreign_producer_is_not_reclassified) ... ok
+test_non_producer_exception_remains_block_failure (__main__.MetadataContract.test_non_producer_exception_remains_block_failure) ... ok
+test_own_producer_failure_and_callback (__main__.MetadataContract.test_own_producer_failure_and_callback) ... ok
+test_recoverable_lineage_failure_is_not_reclassified (__main__.MetadataContract.test_recoverable_lineage_failure_is_not_reclassified) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.037s
+
+OK
