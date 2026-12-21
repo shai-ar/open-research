@@ -34,6 +34,8 @@ class EvidenceRef:
     start_char: int
     end_char: int
     quoted_text: str
+    argument_name: str
+    normalized_value: Any
 
 
 class TranscriptLedger:
@@ -71,16 +73,26 @@ class TranscriptLedger:
         return segment
 
     def capture(self, stream_id: str, segment_id: str,
-                start_char: int, end_char: int) -> EvidenceRef:
+                start_char: int, end_char: int, argument_name: str,
+                normalized_value: Any) -> EvidenceRef:
         segment = self._get(stream_id, segment_id)
         if (type(start_char) is not int or type(end_char) is not int
                 or start_char < 0 or end_char <= start_char
                 or end_char > len(segment.text)):
             raise ProtocolError("evidence span is outside transcript segment")
+        if not isinstance(argument_name, str) or not argument_name:
+            raise ProtocolError("argument_name must be a non-empty string")
+        try:
+            json.dumps(normalized_value, sort_keys=True, separators=(",", ":"),
+                       ensure_ascii=False, allow_nan=False)
+        except (TypeError, ValueError) as exc:
+            raise ProtocolError("normalized evidence value must be finite JSON") from exc
         return EvidenceRef(stream_id, segment_id, segment.revision,
-                           start_char, end_char, segment.text[start_char:end_char])
+                           start_char, end_char, segment.text[start_char:end_char],
+                           argument_name, normalized_value)
 
-    def validate(self, refs: Iterable[EvidenceRef], *, require_final: bool) -> str:
+    def validate(self, refs: Iterable[EvidenceRef], *, require_final: bool,
+                 payload: dict[str, Any] | None = None) -> str:
         refs = tuple(refs)
         if not refs:
             raise ProtocolError("at least one speech evidence reference is required")
@@ -93,7 +105,8 @@ class TranscriptLedger:
                     or not isinstance(ref.segment_id, str) or not ref.segment_id
                     or type(ref.revision) is not int or ref.revision < 1
                     or type(ref.start_char) is not int or type(ref.end_char) is not int
-                    or not isinstance(ref.quoted_text, str)):
+                    or not isinstance(ref.quoted_text, str)
+                    or not isinstance(ref.argument_name, str) or not ref.argument_name):
                 raise ProtocolError("evidence reference fields are invalid")
             key = (ref.stream_id, ref.segment_id, ref.start_char, ref.end_char)
             if key in identities:
@@ -108,6 +121,19 @@ class TranscriptLedger:
                 raise ProtocolError("speech evidence span no longer matches transcript")
             if require_final and not segment.final:
                 raise ProtocolError("speech evidence is provisional, not final")
+            if payload is not None:
+                if not isinstance(payload, dict):
+                    raise ProtocolError("action payload must be an object")
+                if ref.argument_name not in payload:
+                    raise ProtocolError("action payload is missing an evidence-bound argument")
+                if payload[ref.argument_name] != ref.normalized_value:
+                    raise ProtocolError("action argument does not match extracted evidence value")
+            try:
+                normalized_value = json.dumps(
+                    ref.normalized_value, sort_keys=True, separators=(",", ":"),
+                    ensure_ascii=False, allow_nan=False)
+            except (TypeError, ValueError) as exc:
+                raise ProtocolError("normalized evidence value must be finite JSON") from exc
             rows.append({
                 "stream_id": segment.stream_id,
                 "segment_id": segment.segment_id,
@@ -115,6 +141,8 @@ class TranscriptLedger:
                 "start_char": ref.start_char,
                 "end_char": ref.end_char,
                 "quoted_text": ref.quoted_text,
+                "argument_name": ref.argument_name,
+                "normalized_value": json.loads(normalized_value),
                 "speaker_id": segment.speaker_id,
                 "language": segment.language,
                 "start_ms": segment.start_ms,
@@ -141,39 +169,49 @@ class SpeechEvidenceActionProtocol:
         self.ledger = ledger or TranscriptLedger()
         self.actions = ActionProtocol()
         self._evidence: dict[str, tuple[EvidenceRef, ...]] = {}
+        self._payloads: dict[str, dict[str, Any]] = {}
 
     def prepare(self, action_id: str, payload: dict[str, Any],
                 refs: Iterable[EvidenceRef]) -> dict[str, Any]:
         refs = tuple(refs)
-        evidence_digest = self.ledger.validate(refs, require_final=False)
+        evidence_digest = self.ledger.validate(refs, require_final=False, payload=payload)
         combined = {"action": payload, "speech_evidence_digest": evidence_digest}
         result = self.actions.prepare(action_id, combined)
         self._evidence[action_id] = refs
+        self._payloads[action_id] = dict(payload)
         return {**result, "evidence_digest": evidence_digest}
 
     def correct(self, action_id: str, payload: dict[str, Any],
                 refs: Iterable[EvidenceRef]) -> dict[str, Any]:
         refs = tuple(refs)
-        evidence_digest = self.ledger.validate(refs, require_final=False)
+        evidence_digest = self.ledger.validate(refs, require_final=False, payload=payload)
         combined = {"action": payload, "speech_evidence_digest": evidence_digest}
         result = self.actions.correct(action_id, combined)
         self._evidence[action_id] = refs
+        self._payloads[action_id] = dict(payload)
         return {**result, "evidence_digest": evidence_digest}
 
     def confirm(self, action_id: str, proposal_digest: str,
                 proposal_revision: int) -> dict[str, Any]:
         refs = self._get_refs(action_id)
-        self.ledger.validate(refs, require_final=True)
+        self.ledger.validate(refs, require_final=True, payload=self._get_payload(action_id))
         return self.actions.confirm(action_id, proposal_digest, proposal_revision)
 
     def commit(self, action_id: str, idempotency_key: str) -> dict[str, Any]:
         refs = self._get_refs(action_id)
-        evidence_digest = self.ledger.validate(refs, require_final=True)
+        evidence_digest = self.ledger.validate(
+            refs, require_final=True, payload=self._get_payload(action_id))
         receipt = self.actions.commit(action_id, idempotency_key)
         return {**receipt, "evidence_digest": evidence_digest}
 
     def _get_refs(self, action_id: str) -> tuple[EvidenceRef, ...]:
         try:
             return self._evidence[action_id]
+        except KeyError as exc:
+            raise ProtocolError("unknown speech-backed action") from exc
+
+    def _get_payload(self, action_id: str) -> dict[str, Any]:
+        try:
+            return self._payloads[action_id]
         except KeyError as exc:
             raise ProtocolError("unknown speech-backed action") from exc
