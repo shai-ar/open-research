@@ -154,9 +154,9 @@ def physical_data_worker_loss() -> None:
         if materialized.num_blocks() != 2:
             raise AssertionError(f"expected two materialized blocks, got {materialized.num_blocks()}")
         refs = [
-            ref
+            entry.ref
             for bundle in materialized.iter_internal_ref_bundles()
-            for ref, _metadata in bundle.blocks
+            for entry in bundle.blocks
         ]
         if len(refs) != 2:
             raise AssertionError(f"expected two output refs, got {len(refs)}")
