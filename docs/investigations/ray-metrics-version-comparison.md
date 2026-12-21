@@ -43,6 +43,22 @@ The comparison reports sample lines, unique series, metric families, label cardi
 - Both runs have identical workload/cardinality parameters and identical snapshot labels.
 - The comparator emits version-by-version metrics and baseline-to-idle deltas.
 
+## Observed result — 2026-12-21
+
+Exact-head workflow [50924916550](https://github.com/shai-ar/open-research/actions/runs/50924916550) completed both pinned runtime jobs, verified every raw snapshot SHA-256, and passed the matched-parameter comparison. Ray commits were `0de211850589aea71f842873bc32574c702ab492` (2.53.0) and `57eb4449db0fd947ffd304817e4e063bcf7adeb3` (2.61.0).
+
+| Snapshot | Ray 2.53.0 unique series | Ray 2.61.0 unique series | 2.61.0 minus 2.53.0 |
+|---|---:|---:|---:|
+| Baseline | 53 | 677 | +624 |
+| After job 10 | 2,569 | 5,934 | +3,365 |
+| After 10-second idle | 3,094 | 5,062 | +1,968 |
+
+At the after-idle scrape, 2.61.0 exposed 249 metric families and 2,056,212 bytes; 2.53.0 exposed 195 families and 1,211,339 bytes. The single observed run therefore had 1,968 more unique series (+63.6%), 54 more families, and 844,873 more exposition bytes (+69.8%) on 2.61.0.
+
+The baseline was already different (677 versus 53 series), so the observed cross-version difference cannot be attributed solely to workload-generated series. The run is one sample per release, and scrape timing/state is not a controlled statistical benchmark. No claim is made that one release is inherently more memory-intensive or less reliable.
+
+**Raw evidence:** [workflow run and downloadable artifacts](https://github.com/shai-ar/open-research/actions/runs/50924916550/artifacts/17489674172). The comparison artifact contains the integrity-checked per-snapshot report; the two runtime artifacts preserve the raw Prometheus exposition and `run.json` SHA-256 manifests (14-day retention).
+
 ## Limitations
 
 A Prometheus series count is not process-memory retention or Prometheus TSDB retention. The single-node CPU workload does not establish multi-node scaling, production behavior, or causal attribution to a specific Ray component. The result is a reproducible comparative observation, not a vendor-neutral performance ranking.
