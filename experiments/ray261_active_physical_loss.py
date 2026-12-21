@@ -54,7 +54,9 @@ def main() -> int:
     release = threading.Event()
     state = {"used": False, "error": None, "task": None, "block_ref": None}
     lineage_events = []
-    attempts_path = Path(tempfile.mkstemp(prefix="ray-active-loss-", suffix=".txt")[1])
+    attempts_fd, attempts_name = tempfile.mkstemp(prefix="ray-active-loss-", suffix=".txt")
+    os.close(attempts_fd)
+    attempts_path = Path(attempts_name)
     os.environ["RAY_ACTIVE_LOSS_ATTEMPTS"] = str(attempts_path)
 
     original_on_data_ready = DataOpTask.on_data_ready
