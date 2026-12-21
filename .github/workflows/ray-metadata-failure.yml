@@ -7,6 +7,7 @@ on:
       - experiments/ray_lineage_runtime.py
       - experiments/ray261_lineage_contract.py
       - experiments/ray261_lineage_integration.py
+      - experiments/ray261_active_physical_loss.py
       - .github/workflows/ray-metadata-failure.yml
   workflow_dispatch:
 permissions:
@@ -75,3 +76,8 @@ jobs:
           test "$(git -C "$RUNNER_TEMP/ray-2.61.0" rev-parse HEAD:python/ray/data/tests/test_lineage_reconstruction.py)" = "a3651eac4ca306bad28b72e8a240da67b83db46a"
       - name: Run upstream Ray Data loss-injection and replay integration tests against installed release
         run: python experiments/ray261_lineage_integration.py --source-dir "$RUNNER_TEMP/ray-2.61.0"
+      - name: Verify active DataOpTask physical worker loss and exact-once replay
+        env:
+          RAY_DATA_METADATA_PREFETCH_ON_THREAD: "0"
+          RAY_USAGE_STATS_ENABLED: "0"
+        run: python experiments/ray261_active_physical_loss.py
