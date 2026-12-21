@@ -1,0 +1,84 @@
+name: Ray metrics version comparison
+on:
+  pull_request:
+    paths:
+      - experiments/ray_metrics_cardinality_workload.py
+      - experiments/ray_metrics_cardinality.py
+      - experiments/compare_ray_metrics_runs.py
+      - tests/test_compare_ray_metrics_runs.py
+      - docs/investigations/ray-metrics-version-comparison.md
+      - .github/workflows/ray-metrics-version-comparison.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        ray-version: ["2.53.0", "2.61.0"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare evidence directory
+        run: mkdir -p "artifacts/ray-${{ matrix.ray-version }}"
+      - name: Run pinned Ray release in a disposable private-PID container
+        env:
+          RAY_VERSION: ${{ matrix.ray-version }}
+        run: |
+          docker run --rm --shm-size=1g --cpus=2 --memory=7g \
+            -e RAY_VERSION="$RAY_VERSION" \
+            -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
+            python:3.11-slim bash -euo pipefail -c '
+              apt-get update
+              apt-get install -y --no-install-recommends libgomp1
+              rm -rf /var/lib/apt/lists/*
+              python -m pip install --no-cache-dir "ray[data]==$RAY_VERSION"
+              python experiments/ray_metrics_cardinality_workload.py \
+                --expected-version "$RAY_VERSION" \
+                --cardinality-level recommended \
+                --jobs 10 --idle-seconds 10 --timeout 90 \
+                --output-dir "artifacts/ray-$RAY_VERSION" \
+                --allow-global-ray-stop
+            '
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ray-metrics-${{ matrix.ray-version }}
+          path: artifacts/ray-${{ matrix.ray-version }}
+          if-no-files-found: warn
+          retention-days: 14
+  compare:
+    runs-on: ubuntu-latest
+    needs: runtime
+    if: always()
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ray-metrics-*
+          path: artifacts
+          merge-multiple: false
+          if-no-artifact-found: ignore
+      - name: Compare raw snapshots with integrity checks
+        run: python experiments/compare_ray_metrics_runs.py --artifact-root artifacts
+      - name: Publish comparison summary
+        run: cat comparison.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ray-metrics-comparison
+          path: |
+            comparison.json
+            comparison.md
+          if-no-files-found: warn
+          retention-days: 14
