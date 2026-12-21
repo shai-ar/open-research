@@ -11,6 +11,7 @@ Latest verified work includes merged Mooncake reconciliation (#30), rolling deli
 [PR #44](https://github.com/shai-ar/open-research/pull/44) adds the December 20 agent reliability and MCP research radar. [PR #43](https://github.com/shai-ar/open-research/pull/43) proposes exact-head backlog reconciliation; its privileged completion hook remains inactive pending scoped human review.
 
 [PR #13](https://github.com/shai-ar/open-research/pull/13) now includes a pinned Ray 2.61.0 release contract, 13 upstream Data-managed lineage replay tests and an unavailable-read negative control. Exact-head CI verified default-off behavior, driver/worker job-config propagation, supported 64-row/four-block read/map output, early/late `iter_batches` loss, shared-seed reconstruction, unsupported limit/union/count/strict-repartition and preserve-order controls. A planned-then-deleted input surfaced `RayTaskError(FileNotFoundError)` with zero lineage reconstruction attempts. The injected `ObjectLostError` tests Data replay at `DataOpTask.on_data_ready`; physical Data worker/node loss and resource-accounting behavior remain open. The PR remains draft, and the branch must be synchronized with current main before review.
+
 ## Workflow
 
 Discover → verify → reproduce → investigate → test → propose upstream → document outcomes.
