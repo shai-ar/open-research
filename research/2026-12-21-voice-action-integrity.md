@@ -97,7 +97,9 @@ Ran 13 tests
 OK
 ```
 
-All 13 tests passed locally after the revision-bound idempotency correction. This is a local unit-test result for the in-memory simulator only. It is not evidence about a speech model, real tool server, persistent database, distributed concurrency, production deployment, or exactly-once external side effects. Exact-head repository CI is required for the current revision.
+All 13 tests passed locally after the revision-bound idempotency correction. The exact code revision `40d40254fd5f379ad4d68946346187b9120ca162` passed the full repository test workflow [50777521398](https://github.com/shai-ar/open-research/actions/runs/50777521398) and workspace synchronization [50777521385](https://github.com/shai-ar/open-research/actions/runs/50777521385). A documentation-only evidence refresh follows that code revision and requires its own final exact-head CI check.
+
+These are unit-test and repository CI results for the in-memory simulator only. They are not evidence about a speech model, real tool server, persistent database, distributed concurrency, production deployment, or exactly-once external side effects.
 
 The negative control demonstrates the design flaw structurally: an action-ID-only approval remains present after the payload changes. The protocol tests separately assert that the corrected proposal cannot commit until it receives a new confirmation. The revision-replay test seeds a prior durable idempotency receipt to model recovery state and checks that a later revision cannot reuse it. These are tests of the simulator's stated invariants, not empirical estimates of failure frequency in deployed systems.
 
@@ -142,4 +144,4 @@ The failure mode is relevant to contact-centre workflows, financial-service requ
 
 ---
 
-**Status:** prototype and 13 local unit tests complete. Exact-head CI for the latest revision, durable storage, concurrency tests, and empirical evaluation with actual voice systems remain open.
+**Status:** prototype, 13 local unit tests, exact code-head repository CI and workspace synchronization passed. Final documentation-head CI, durable storage, concurrency tests, and empirical evaluation with actual voice systems remain open.
