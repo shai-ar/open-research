@@ -138,16 +138,34 @@ def main() -> int:
             object_store_memory=memory,
             include_dashboard=False,
         )
+        # Connect the driver to the head before creating the dedicated victim.
+        # This makes the producer's only eligible resource node unambiguously
+        # removable without disconnecting the driver.
+        ray.init(
+            address=cluster.address,
+            log_to_driver=False,
+            job_config=JobConfig(_disable_job_level_lineage_reconstruction=True),
+        )
         victim = cluster.add_node(
             num_cpus=2,
             object_store_memory=memory,
             resources={"lineage_probe": 1},
             include_dashboard=False,
         )
-        ray.init(
-            address=cluster.address,
-            log_to_driver=False,
-            job_config=JobConfig(_disable_job_level_lineage_reconstruction=True),
+        driver_node = ray._private.worker.global_worker.node
+        if victim._raylet_socket_name == driver_node._raylet_socket_name:
+            raise AssertionError("producer victim is the driver-connected Ray node")
+        print(
+            json.dumps(
+                {
+                    "head_node": cluster.head_node.node_id,
+                    "driver_node": driver_node.node_id,
+                    "victim_node": victim.node_id,
+                    "victim_is_driver": False,
+                },
+                sort_keys=True,
+            ),
+            flush=True,
         )
         from ray.data import DataContext
 
