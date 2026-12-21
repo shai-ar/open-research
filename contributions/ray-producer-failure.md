@@ -55,3 +55,15 @@ The earlier physical-loss experiment removed the producer node only after `.mate
 The runner now treats that result as an explicit negative control: it requires the expected Core retrieval exception and zero `LineageTracker.register_task_failed` notifications. It reports `data_managed_replay_observed=false`; it does not claim successful Data-managed physical worker-loss recovery. The independent Core node-loss probe remains a Core result. Active Data-managed replay is established only for the pinned upstream injected-`ObjectLostError` boundary tests.
 
 The next valid physical Data experiment must induce object loss while the streaming executor is still active and before it completes task-output processing. It must observe the live `DataOpTask`/lineage state at the loss boundary, then verify the failure notification, resubmission, exact-once output, and resource/backpressure accounting. Until that is demonstrated, physical Data worker-loss reconstruction remains an open gate and this PR remains draft.
+
+
+## Exact-head lifecycle-control verification (2026-12-21)
+
+Code head `16b10e5c7ddeb1a9bb6c80839178331ebcf7dbe8` passed [Ray boundary workflow 50764257526](https://github.com/shai-ar/open-research/actions/runs/50764257526), [Workspace 50764257500](https://github.com/shai-ar/open-research/actions/runs/50764257500), and [Research suite 50764257572](https://github.com/shai-ar/open-research/actions/runs/50764257572).
+
+- The pinned Ray 2.61.0 upstream selection passed 13 tests (21 deselected) in 9.36s.
+- The unavailable-input negative control raised `RayTaskError(FileNotFoundError)` with zero lineage reconstruction attempts.
+- The post-materialization Core control proved two output blocks (1,049,595 bytes each) were resident only on the victim node, removed that node, observed the replacement join, then required `ObjectReconstructionFailedError` on retrieval with **zero** Data lineage failure notifications. The recorded result explicitly sets `data_managed_replay_observed=false`.
+- The pinned base/candidate producer tests, 18 upstream lineage unit tests, and separate Core two-node worker-loss reconstruction all passed. These remain separate from physical Data-managed worker-loss recovery.
+
+This corrects the earlier acceptance interpretation: the failure after materialization was a Core retrieval result, not a failed Data replay attempt. The physical Data executor loss experiment remains unproven and the PR remains draft.
