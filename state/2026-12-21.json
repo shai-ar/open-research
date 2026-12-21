@@ -244,6 +244,128 @@
         "updated_at": "2026-12-21T18:17:16Z",
         "assigned": false
       }
+    ],
+    "ray-project/ray": [
+      {
+        "url": "https://github.com/ray-project/ray/issues/69286",
+        "title": "[Ray Data] Update the model in both OpenAI API request payloads",
+        "updated_at": "2026-12-21T17:59:39Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69226",
+        "title": "[core] Measure the CPU and memory each task uses: tracking issue",
+        "updated_at": "2026-12-21T17:31:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69274",
+        "title": "[Core] LocalGC waits for the GIL on the driver\u2019s worker.io thread and delays task completion even with background GC enabled",
+        "updated_at": "2026-12-21T13:02:55Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69279",
+        "title": "[Core] Move RedisGetKeySync implementation out of the Cython declaration",
+        "updated_at": "2026-12-21T13:02:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/66928",
+        "title": "[Data][LLM][SGLang] Multimodal support for the SGLang engine",
+        "updated_at": "2026-12-21T12:59:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/51080",
+        "title": "[core] Split raylet  cython file into multiple files",
+        "updated_at": "2026-12-21T08:48:39Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69262",
+        "title": "[Core] Python 3.14: actor creation fails across Python patch releases because actor-method signatures are pickled by value with `annotationlib.ForwardRef`",
+        "updated_at": "2026-12-21T07:03:02Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69263",
+        "title": "[Serve][LLM] SGLangServer ignores max_completion_tokens in chat requests",
+        "updated_at": "2026-12-21T07:02:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69246",
+        "title": "[Autoscaler][v2] ALLOCATION_TIMEOUT terminates late-registering workers due to stale GCS snapshot (and Pending Pod churn on KubeRay)",
+        "updated_at": "2026-12-21T03:34:11Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69097",
+        "title": "[Core] Missing worker log files cause Ray tasks to fail with FileNotFoundError",
+        "updated_at": "2026-12-20T14:36:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69190",
+        "title": "[Serve] /metrics returns 500 when proxy and replica emit serve_event_loop_scheduling_latency_ms with different label schemas",
+        "updated_at": "2026-12-20T14:36:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69208",
+        "title": "[Data] JSON Lines and Iceberg V2 readers can fetch another batch after reaching a pushed-down limit",
+        "updated_at": "2026-12-20T14:36:07Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69255",
+        "title": "[Data] Declare hash partitioning on V2 repartition(keys=...) output so downstream groupby can skip its shuffle",
+        "updated_at": "2026-12-20T14:36:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/63757",
+        "title": "[Data] ParquetDatasource lacks configurable path column name when including file paths",
+        "updated_at": "2026-12-20T01:26:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69249",
+        "title": "[Data] Make the `executemany` batch size in `Dataset.write_sql` configurable",
+        "updated_at": "2026-12-19T13:02:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68908",
+        "title": "[Data] read_csv and read_json silently ignore string include_paths values",
+        "updated_at": "2026-12-19T11:05:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68615",
+        "title": "[Core] An AMD integrated GPU is counted as a GPU resource next to a discrete AMD GPU",
+        "updated_at": "2026-12-19T04:00:12Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/44799",
+        "title": "[Metrics] Incorrect provisioning path when using a custom temp dir",
+        "updated_at": "2026-12-18T20:50:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69212",
+        "title": "[Core][CLI] Prometheus launch and shutdown commands can exit 0 on failure",
+        "updated_at": "2026-12-18T19:02:49Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69214",
+        "title": "[Core][CLI] Prometheus installer can download one version and look for another",
+        "updated_at": "2026-12-18T19:02:46Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
