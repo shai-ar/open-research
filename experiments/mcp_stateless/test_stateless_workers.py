@@ -5,7 +5,6 @@ They do not claim durable business-state or exactly-once guarantees.
 """
 from __future__ import annotations
 
-import asyncio
 import unittest
 
 import httpx2
@@ -51,7 +50,7 @@ def modern_call(request_id: int = 1) -> dict[str, object]:
     }
 
 
-async def post_to_worker(server, app, body, headers=None):
+async def post_to_worker(app, body, headers=None):
     async with (
         app.router.lifespan_context(app),
         httpx2.ASGITransport(app=app) as transport,
@@ -66,7 +65,7 @@ class StatelessWorkerRoutingTests(unittest.IsolatedAsyncioTestCase):
         observed = []
 
         for request_id, (server, app) in enumerate(workers, start=1):
-            response = await post_to_worker(server, app, modern_call(request_id))
+            response = await post_to_worker(app, modern_call(request_id))
             self.assertEqual(response.status_code, 200, response.text)
             self.assertNotIn("mcp-session-id", response.headers)
             payload = response.json()
@@ -79,7 +78,7 @@ class StatelessWorkerRoutingTests(unittest.IsolatedAsyncioTestCase):
     async def test_body_header_method_disagreement_is_rejected(self):
         server, app = make_worker("worker-a")
         conflicting_headers = {**BASE_HEADERS, "mcp-method": "tools/list"}
-        response = await post_to_worker(server, app, modern_call(), conflicting_headers)
+        response = await post_to_worker(app, modern_call(), conflicting_headers)
 
         self.assertEqual(response.status_code, 400, response.text)
         self.assertEqual(response.json()["error"]["code"], HEADER_MISMATCH)
