@@ -15,7 +15,7 @@ A standard-library simulator uses seed 20261222 and 100 synthetic operations. Ev
 Python 3.11+, standard library only:
 
 ```sh
-python3 -m unittest -v tests.test_mcp_oracle_reliability
+python3 -m unittest discover -s tests -p test_mcp_oracle_reliability.py -v
 python3 -m experiments.mcp_stateless.oracle_reliability
 ```
 
