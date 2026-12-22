@@ -91,9 +91,12 @@ class InMemoryHandleAuthority:
         with self._lock:
             if key in self._records:
                 raise RuntimeError("token collision")
-            expires_at = self._now() + ttl
+            now = self._now()
+            expires_at = now + ttl
             if not math.isfinite(expires_at):
                 raise ValueError("expiry timestamp must be finite")
+            if expires_at <= now:
+                raise ValueError("ttl_seconds is below clock resolution")
             self._records[key] = _Record(principal=principal, resource=resource, expires_at=expires_at)
         return token
 
