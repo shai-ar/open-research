@@ -4,6 +4,8 @@ on:
     paths:
       - "experiments/mcp_stateless/handle_authority.py"
       - "experiments/mcp_stateless/test_handle_authority.py"
+      - "experiments/mcp_stateless/sqlite_handle_authority.py"
+      - "experiments/mcp_stateless/test_sqlite_handle_authority.py"
       - ".github/workflows/mcp-handle-authority.yml"
       - "research/2026-12-22-mcp-principal-handle-authority.md"
   workflow_dispatch:
@@ -25,3 +27,5 @@ jobs:
           python-version: "3.12"
       - name: Run principal isolation, expiry and revocation controls
         run: python experiments/mcp_stateless/test_handle_authority.py
+      - name: Run durable SQLite restart, isolation and concurrency controls
+        run: python experiments/mcp_stateless/test_sqlite_handle_authority.py
