@@ -244,6 +244,128 @@
         "updated_at": "2026-12-22T17:36:40Z",
         "assigned": false
       }
+    ],
+    "ray-project/ray": [
+      {
+        "url": "https://github.com/ray-project/ray/issues/69311",
+        "title": "[Serve] Documented, supported hook for async replica shutdown/teardown logic",
+        "updated_at": "2026-12-22T19:02:45Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68307",
+        "title": "[Data] Move all file readers to DataSource V2 and remove the old V1 readers",
+        "updated_at": "2026-12-22T18:06:28Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/62480",
+        "title": "[Serve][LLM] SGLangServer multi-replica support",
+        "updated_at": "2026-12-22T17:25:06Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69179",
+        "title": "Trend-Aware Early Stopping Scheduler for Ray Tune",
+        "updated_at": "2026-12-22T17:18:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69226",
+        "title": "[core] Measure the CPU and memory each task uses: tracking issue",
+        "updated_at": "2026-12-22T17:18:05Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69301",
+        "title": "[Data] Disk shuffle teardown schedules cleanup tasks on non-participating nodes, causing unnecessary worker startup",
+        "updated_at": "2026-12-22T13:02:47Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69302",
+        "title": "[Data] Split Iceberg V2 tests into a dedicated suite",
+        "updated_at": "2026-12-22T13:02:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/67802",
+        "title": "[Core][Autoscaler][KubeRay] Autoscaler can't scale up worker groups with Neuron, Ascend NPU or MIG accelerators",
+        "updated_at": "2026-12-22T08:34:12Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69295",
+        "title": "[Serve][LLM] SGLangServer strips whitespace from non-streaming output",
+        "updated_at": "2026-12-22T07:02:41Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69297",
+        "title": "[Serve] New DeploymentHandle can hang forever if replicas change while it starts",
+        "updated_at": "2026-12-22T07:02:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68787",
+        "title": "[Core][C++] Support streaming generators in the C++ SDK",
+        "updated_at": "2026-12-22T04:05:57Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/51166",
+        "title": "[telemetry] RLlib should not report usage on import",
+        "updated_at": "2026-12-22T01:51:34Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/49716",
+        "title": "[RLlib] 'MeanStdFilter' connector is broken.",
+        "updated_at": "2026-12-22T01:04:08Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69142",
+        "title": "[Core][RuntimeEnv] Support optional SHA-256 verification for remote working_dir archives",
+        "updated_at": "2026-12-21T21:51:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69262",
+        "title": "[Core] Python 3.14: actor creation fails across Python patch releases because actor-method signatures are pickled by value with `annotationlib.ForwardRef`",
+        "updated_at": "2026-12-21T21:36:07Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69286",
+        "title": "[Ray Data] Update the model in both OpenAI API request payloads",
+        "updated_at": "2026-12-21T20:38:58Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69274",
+        "title": "[Core] LocalGC waits for the GIL on the driver\u2019s worker.io thread and delays task completion even with background GC enabled",
+        "updated_at": "2026-12-21T13:02:55Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69279",
+        "title": "[Core] Move RedisGetKeySync implementation out of the Cython declaration",
+        "updated_at": "2026-12-21T13:02:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/66928",
+        "title": "[Data][LLM][SGLang] Multimodal support for the SGLang engine",
+        "updated_at": "2026-12-21T12:59:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/51080",
+        "title": "[core] Split raylet  cython file into multiple files",
+        "updated_at": "2026-12-21T08:48:39Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
