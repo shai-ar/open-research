@@ -12,9 +12,10 @@ def scenarios(seed: int = DEFAULT_SEED, trials: int = DEFAULT_TRIALS):
     if type(seed) is not int or type(trials) is not int or trials < 1:
         raise ValueError("seed must be an integer and trials must be positive")
     rng = random.Random(seed)
+    corrupted = set(rng.sample(range(trials), k=trials // 5))
     return [
         {"operation_id": f"operation-{i}", "expected": f"approved:{i}",
-         "first_result": f"approved:{i}" if rng.random() >= 0.2 else f"approved:{i}:wrong"}
+         "first_result": f"approved:{i}" if i not in corrupted else f"approved:{i}:wrong"}
         for i in range(trials)
     ]
 
