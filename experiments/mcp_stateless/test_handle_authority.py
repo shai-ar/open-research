@@ -92,6 +92,29 @@ class PrincipalHandleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.authority.issue(principal="p", resource="r", ttl_seconds=1)
 
+    def test_invalid_clock_after_issue_fails_closed_for_resolve_and_revoke(self):
+        for invalid_now in (math.nan, math.inf, -math.inf, True, "100"):
+            with self.subTest(invalid_now=repr(invalid_now)):
+                clock = FakeClock()
+                authority = InMemoryHandleAuthority(
+                    secret=b"t" * 32,
+                    clock=clock,
+                    token_factory=lambda: "opaque-runtime-clock",
+                )
+                token = authority.issue(
+                    principal="tenant-a:user-1", resource="workflow-99", ttl_seconds=30
+                )
+                clock.now = invalid_now
+                with self.assertRaises(ValueError):
+                    authority.resolve(token=token, principal="tenant-a:user-1")
+                with self.assertRaises(ValueError):
+                    authority.revoke(token=token, principal="tenant-a:user-1")
+                clock.now = 101.0
+                self.assertEqual(
+                    authority.resolve(token=token, principal="tenant-a:user-1"),
+                    "workflow-99",
+                )
+
     def test_token_factory_must_return_non_empty_string(self):
         authority = InMemoryHandleAuthority(
             secret=b"s" * 32, clock=self.clock, token_factory=lambda: None
