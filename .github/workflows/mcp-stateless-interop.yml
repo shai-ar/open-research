@@ -1,0 +1,26 @@
+name: MCP stateless SDK interoperability
+on:
+  pull_request:
+    paths:
+      - "experiments/mcp_stateless/**"
+      - ".github/workflows/mcp-stateless-interop.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mcp-stateless-interop-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  pinned-python-sdk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned SDK
+        run: |
+          python -m pip install --disable-pip-version-check -r experiments/mcp_stateless/requirements.txt
+      - name: Exercise independent workers and metadata rejection
+        run: python experiments/mcp_stateless/test_stateless_workers.py
