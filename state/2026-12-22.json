@@ -122,6 +122,128 @@
         "updated_at": "2026-12-21T05:38:39Z",
         "assigned": false
       }
+    ],
+    "vllm-project/vllm": [
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76954",
+        "title": "[Tracking] Share one FlashInfer all-reduce workspace again once the pin has flashinfer#11202",
+        "updated_at": "2026-12-22T21:01:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73922",
+        "title": "[Bug]: DCP 2 + ngram spec decode + TRITON_MLA: wrong tokens (repeated draft tokens) even with --enforce-eager; with CUDA graphs it fails at start (max_query_len <= reorder_batch_threshold)",
+        "updated_at": "2026-12-22T20:35:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76947",
+        "title": "[Performance]: Mistral (Tekken) tokenizers always use the slow incremental detokenizer",
+        "updated_at": "2026-12-22T20:15:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76197",
+        "title": "[Bug][Performance]: ~4.7x FlashInfer CUTLASS MoE autotune regression on H20-3e (SM90a) for DeepSeek-V4.1-Flash in vLLM 0.35.0 (28\u201334+ min cold start)",
+        "updated_at": "2026-12-22T20:10:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72363",
+        "title": "[Bug]: EngineCore crashes with \"Fatal Python error: Illegal instruction\" (SIGILL) during warmup on CPU without AVX-512 (v0.34.0, Model Runner V2)",
+        "updated_at": "2026-12-22T19:59:17Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73614",
+        "title": "[Bug]: Startup profiling skips the multimodal embedding merge and may underestimate peak memory",
+        "updated_at": "2026-12-22T19:52:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76910",
+        "title": "[Bug]: MooncakeConnectorWorker.unregister_kv_caches() during sleep does not drain _sender_executor transfers or gate incoming pulls",
+        "updated_at": "2026-12-22T19:51:36Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/60551",
+        "title": "External speculators (DSpark Qwen3 draft, DFlash2) crash with kv_cache_dtype=nvfp4_ds_mla on GLM-5.3 NVFP4: draft-model code assumes split k/v",
+        "updated_at": "2026-12-22T19:28:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72871",
+        "title": "[RFC]: Tracker for mm_device_do_normalize model support",
+        "updated_at": "2026-12-22T19:20:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/70892",
+        "title": "[RFC]: Decouple expert-load visibility from EPLB",
+        "updated_at": "2026-12-22T18:52:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76920",
+        "title": "[Bug]: NVFP4 MoE layers on the FlashInfer CuTeDSL backend are never garbage-collected (views of scale parameters close an uncollectable cycle)",
+        "updated_at": "2026-12-22T18:31:51Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76519",
+        "title": "[Bug]: sparse_nccl weight updates silently corrupt MoE expert weights with the default Hopper MoE backend (FlashInfer CuTe-DSL); the repacked-backend refusal only runs with use_load_plan",
+        "updated_at": "2026-12-22T18:29:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/67019",
+        "title": "[RFC]: Async EPLB: one owner for all state, worker runs self-contained jobs",
+        "updated_at": "2026-12-22T18:27:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76868",
+        "title": "[Bug][KV Offload]: `async_init` background pinning fails on CUDA with a large shared region (TP8), so CPU offloading never turns on",
+        "updated_at": "2026-12-22T18:20:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76926",
+        "title": "[Feature]: Separate structured output grammar queue and compile latency in Prometheus",
+        "updated_at": "2026-12-22T17:49:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76925",
+        "title": "[Bug][Rust Frontend]: `\"schema\": true` in `response_format` shuts down the whole server",
+        "updated_at": "2026-12-22T17:46:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76922",
+        "title": "[Bug]: `reload_weights(is_checkpoint_format=False)` leaves NVFP4 MoE activation global scales stale (quant methods are not rerun)",
+        "updated_at": "2026-12-22T17:43:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76843",
+        "title": "[Bug]: KV consumer role flips enable_mm_embeds and a zero-limit (embedding-only) video modality inflates the encoder budget 4096\u219276800 tokens, OOM in profile_run",
+        "updated_at": "2026-12-22T17:42:39Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73929",
+        "title": "[Bug]: `--decode-context-parallel-size 2` with online `--quantization fp8` crashes at start-up: `SymmetricMemory does not support device type meta` (MLA DCP query-gather workspace on the meta device)",
+        "updated_at": "2026-12-22T17:37:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72141",
+        "title": "[Bug]: FlashAttention crashes at startup with decode context parallel + FP8 KV cache (q.dtype float8_e4m3fn != k.dtype bfloat16)",
+        "updated_at": "2026-12-22T17:36:40Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
