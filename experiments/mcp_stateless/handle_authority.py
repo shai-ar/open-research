@@ -58,12 +58,13 @@ class InMemoryHandleAuthority:
             raise ValueError("principal is required")
         if not isinstance(resource, str) or not resource.strip():
             raise ValueError("resource is required")
-        if (
-            isinstance(ttl_seconds, bool)
-            or not isinstance(ttl_seconds, (int, float))
-            or not math.isfinite(ttl_seconds)
-            or ttl_seconds <= 0
-        ):
+        if isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, (int, float)):
+            raise ValueError("ttl_seconds must be finite and positive")
+        try:
+            finite_ttl = math.isfinite(float(ttl_seconds))
+        except (OverflowError, ValueError):
+            finite_ttl = False
+        if not finite_ttl or ttl_seconds <= 0:
             raise ValueError("ttl_seconds must be finite and positive")
         token = self._token_factory()
         if not isinstance(token, str) or not token:
