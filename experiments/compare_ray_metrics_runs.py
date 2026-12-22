@@ -62,6 +62,26 @@ def load_run(run_json: Path) -> dict:
             )
         }
 
+    fresh_control = metadata.get("fresh_cluster_control")
+    if fresh_control is not None:
+        if not isinstance(fresh_control, dict) or fresh_control.get("status") != "success":
+            raise ValueError(f"{run_json}: fresh-cluster control is not successful")
+        control_ref = fresh_control.get("run_file")
+        if not isinstance(control_ref, str):
+            raise ValueError(f"{run_json}: invalid fresh-cluster run_file")
+        control_relative = Path(control_ref)
+        if control_relative.is_absolute() or ".." in control_relative.parts:
+            raise ValueError(f"{run_json}: fresh-cluster run_file must stay within the artifact")
+        control_run = load_run(run_json.parent / control_relative)
+        if control_run["ray_version"] != version:
+            raise ValueError(f"{run_json}: fresh-cluster Ray version does not match")
+        if control_run["cardinality_level"] != metadata.get("cardinality_level"):
+            raise ValueError(f"{run_json}: fresh-cluster cardinality level does not match")
+        if control_run["jobs"] != 1:
+            raise ValueError(f"{run_json}: fresh-cluster control must contain exactly one job")
+    else:
+        control_run = None
+
     return {
         "ray_version": version,
         "ray_commit": metadata.get("ray_commit"),
@@ -70,6 +90,7 @@ def load_run(run_json: Path) -> dict:
         "idle_seconds": metadata.get("idle_seconds"),
         "max_snapshot_bytes": metadata.get("max_snapshot_bytes"),
         "snapshots": parsed,
+        "fresh_cluster_control": control_run,
     }
 
 
@@ -77,14 +98,39 @@ def _delta(left: dict, right: dict) -> dict:
     return {field: right[field] - left[field] for field in DELTA_FIELDS}
 
 
+def _compare_snapshot_sets(base: dict, candidate: dict) -> list[dict]:
+    base_labels = list(base["snapshots"])
+    candidate_labels = list(candidate["snapshots"])
+    if base_labels != candidate_labels:
+        raise ValueError(
+            f"snapshot sequences differ: {base_labels!r} vs {candidate_labels!r}"
+        )
+    if not base_labels or base_labels[0] != "baseline":
+        raise ValueError("first snapshot must be baseline")
+    return [
+        {
+            "label": label,
+            "ray_2_53_0": base["snapshots"][label],
+            "ray_2_61_0": candidate["snapshots"][label],
+            "delta_2_61_minus_2_53": _delta(
+                base["snapshots"][label], candidate["snapshots"][label]
+            ),
+        }
+        for label in base_labels
+    ]
+
+
 def compare_runs(root: Path) -> dict:
-    run_files = sorted(root.rglob("run.json"))
+    # Only the version artifact roots are primary runs. A fresh-cluster
+    # control is nested beneath each root and must not be mistaken for a
+    # third/fourth version run.
+    run_files = sorted(root.glob("*/run.json"))
     runs = [load_run(path) for path in run_files]
     by_version = {run["ray_version"]: run for run in runs}
     if set(by_version) != set(VERSIONS) or len(runs) != 2:
         raise ValueError(
             f"expected exactly one run for {VERSIONS}, found "
-            f"{sorted(by_version)} across {len(runs)} run.json files"
+            f"{sorted(by_version)} across {len(runs)} primary run.json files"
         )
 
     base, candidate = (by_version[version] for version in VERSIONS)
@@ -94,35 +140,29 @@ def compare_runs(root: Path) -> dict:
                 f"comparison is not matched: {field} differs "
                 f"({base[field]!r} vs {candidate[field]!r})"
             )
-    base_labels = list(base["snapshots"])
-    candidate_labels = list(candidate["snapshots"])
-    if base_labels != candidate_labels:
-        raise ValueError(
-            f"snapshot sequences differ: {base_labels!r} vs {candidate_labels!r}"
-        )
-    if base_labels[0] != "baseline":
-        raise ValueError("first snapshot must be baseline")
 
-    comparisons = []
-    for label in base_labels:
-        left = base["snapshots"][label]
-        right = candidate["snapshots"][label]
-        comparisons.append(
-            {
-                "label": label,
-                "ray_2_53_0": left,
-                "ray_2_61_0": right,
-                "delta_2_61_minus_2_53": _delta(left, right),
-            }
-        )
+    comparisons = _compare_snapshot_sets(base, candidate)
+    base_control = base["fresh_cluster_control"]
+    candidate_control = candidate["fresh_cluster_control"]
+    if (base_control is None) != (candidate_control is None):
+        raise ValueError("fresh-cluster controls must be present for both versions or neither")
+    fresh_comparisons = []
+    if base_control is not None:
+        for field in ("cardinality_level", "jobs", "idle_seconds", "max_snapshot_bytes"):
+            if base_control[field] != candidate_control[field]:
+                raise ValueError(
+                    f"fresh-cluster controls are not matched: {field} differs "
+                    f"({base_control[field]!r} vs {candidate_control[field]!r})"
+                )
+        fresh_comparisons = _compare_snapshot_sets(base_control, candidate_control)
 
     def endpoint_delta(run: dict) -> dict:
         first = run["snapshots"]["baseline"]
-        last = run["snapshots"].get("after-idle", run["snapshots"][base_labels[-1]])
+        last = run["snapshots"].get("after-idle", run["snapshots"][list(run["snapshots"])[-1]])
         return _delta(first, last)
 
-    return {
-        "schema_version": 1,
+    report = {
+        "schema_version": 2 if fresh_comparisons else 1,
         "method": {
             "versions": list(VERSIONS),
             "cardinality_level": base["cardinality_level"],
@@ -131,15 +171,21 @@ def compare_runs(root: Path) -> dict:
             "max_snapshot_bytes": base["max_snapshot_bytes"],
             "same_cpu_container_limits": "2 CPUs, 7 GiB memory, 1 GiB /dev/shm",
             "process_isolation": "separate disposable Docker container per Ray version; private PID namespace",
+            "fresh_cluster_control": "one job in a separate cluster per version" if fresh_comparisons else None,
         },
         "runs": {
             version: {
                 "ray_commit": by_version[version]["ray_commit"],
                 "baseline_to_final_delta": endpoint_delta(by_version[version]),
+                "fresh_cluster_control_baseline_to_final_delta": (
+                    endpoint_delta(by_version[version]["fresh_cluster_control"])
+                    if by_version[version]["fresh_cluster_control"] is not None else None
+                ),
             }
             for version in VERSIONS
         },
         "snapshot_comparisons": comparisons,
+        "fresh_cluster_control_comparisons": fresh_comparisons,
         "limitations": [
             "Prometheus exposition series and scrape bytes are not process-memory retention.",
             "A single-node CPU workload does not establish multi-node scaling or production behavior.",
@@ -147,7 +193,7 @@ def compare_runs(root: Path) -> dict:
             "No statistical significance or performance claim is made from one run per version.",
         ],
     }
-
+    return report
 
 def render_markdown(report: dict) -> str:
     lines = [
@@ -166,6 +212,21 @@ def render_markdown(report: dict) -> str:
             f"{item['ray_2_61_0']['unique_series']} | "
             f"{item['delta_2_61_minus_2_53']['unique_series']:+d} |"
         )
+    fresh = report.get("fresh_cluster_control_comparisons", [])
+    if fresh:
+        lines.extend([
+            "",
+            "## Fresh-cluster control",
+            "",
+            "| Snapshot | 2.53.0 unique series | 2.61.0 unique series | Delta |",
+            "|---|---:|---:|---:|",
+        ])
+        for item in fresh:
+            lines.append(
+                f"| {item['label']} | {item['ray_2_53_0']['unique_series']} | "
+                f"{item['ray_2_61_0']['unique_series']} | "
+                f"{item['delta_2_61_minus_2_53']['unique_series']:+d} |"
+            )
     lines.extend(["", "## Limitations", ""])
     lines.extend(f"- {item}" for item in report["limitations"])
     return "\n".join(lines) + "\n"

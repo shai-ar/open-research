@@ -109,6 +109,39 @@ def write_snapshot(directory: Path, label: str, payload: bytes) -> dict:
     }
 
 
+def assert_unauthenticated_rejected(url: str, timeout: float) -> int:
+    """Require token-protected metrics endpoints to reject an anonymous scrape."""
+    request = Request(url, headers={"Accept": "text/plain; version=0.0.4"})
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            raise RuntimeError(
+                f"metrics endpoint accepted an unauthenticated scrape (HTTP {response.status})"
+            )
+    except HTTPError as exc:
+        if exc.code not in (401, 403):
+            raise RuntimeError(
+                f"expected HTTP 401/403 without a token, got HTTP {exc.code}"
+            ) from exc
+        return exc.code
+
+
+def fresh_control_command(args: argparse.Namespace, output_dir: Path) -> list[str]:
+    """Build a one-job fresh-cluster control with the same version and settings."""
+    return [
+        sys.executable, str(Path(__file__).resolve()),
+        "--expected-version", args.expected_version,
+        "--cardinality-level", args.cardinality_level,
+        "--jobs", "1",
+        "--idle-seconds", str(args.idle_seconds),
+        "--metrics-port", str(args.metrics_port),
+        "--gcs-port", str(args.gcs_port),
+        "--timeout", str(args.timeout),
+        "--max-snapshot-bytes", str(args.max_snapshot_bytes),
+        "--output-dir", str(output_dir),
+        "--allow-global-ray-stop",
+    ]
+
+
 def run(command: list[str], env: dict[str, str], timeout: float) -> subprocess.CompletedProcess:
     return subprocess.run(
         command, env=env, text=True, stdout=subprocess.PIPE,
@@ -129,6 +162,10 @@ def main() -> int:
     parser.add_argument("--max-snapshot-bytes", type=int, default=DEFAULT_MAX_SNAPSHOT_BYTES,
                         help="Maximum bytes read from one metrics scrape (default: 16 MiB)")
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--fresh-cluster-control", action="store_true",
+        help="After the repeated-job run, start a separate fresh cluster and capture a one-job control.",
+    )
     parser.add_argument(
         "--allow-global-ray-stop", action="store_true",
         help=("Acknowledge that cleanup uses ray stop --force, which terminates all Ray "
@@ -177,6 +214,8 @@ def main() -> int:
         "ray_temp_dir": "isolated temporary directory under temporary HOME",
         "metrics_url": f"http://127.0.0.1:{args.metrics_port}/metrics",
         "snapshots": [],
+        "authentication": {"token_generated": False, "unauthenticated_status": None},
+        "fresh_cluster_control": None,
         "interpretation": (
             "Endpoint series and scrape cost only; this does not measure process memory "
             "or external Prometheus retention."
@@ -213,6 +252,11 @@ def main() -> int:
             run(start, env, args.timeout)
             started = True
             metrics_url = metadata["metrics_url"]
+            if token:
+                metadata["authentication"]["token_generated"] = True
+                metadata["authentication"]["unauthenticated_status"] = (
+                    assert_unauthenticated_rejected(metrics_url, min(5, args.timeout))
+                )
             deadline = time.monotonic() + args.timeout
             while True:
                 try:
@@ -247,6 +291,27 @@ def main() -> int:
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                     timeout=args.timeout, check=False,
                 )
+
+    if args.fresh_cluster_control:
+        control_dir = args.output_dir.resolve() / "fresh-cluster-control"
+        command = fresh_control_command(args, control_dir)
+        control_timeout = max(args.timeout * 3, args.timeout + args.idle_seconds + 30)
+        subprocess.run(
+            command, env=os.environ.copy(), text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            timeout=control_timeout, check=True,
+        )
+        control_run = json.loads(
+            (control_dir / "run.json").read_text(encoding="utf-8")
+        )
+        metadata["fresh_cluster_control"] = {
+            "status": "success",
+            "run_file": "fresh-cluster-control/run.json",
+            "ray_version": control_run["ray_version"],
+            "cardinality_level": control_run["cardinality_level"],
+            "snapshots": control_run["snapshots"],
+            "authentication": control_run["authentication"],
+        }
 
     metadata["finished_at"] = datetime.now(timezone.utc).isoformat()
     (args.output_dir / "run.json").write_text(
