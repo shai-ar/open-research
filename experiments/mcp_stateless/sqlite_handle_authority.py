@@ -137,7 +137,7 @@ class SQLiteHandleAuthority:
                 db.execute("DELETE FROM handles WHERE digest = ?", (self._digest(token),))
                 db.commit()
                 raise HandleDenied("handle is not available")
-            if not hmac.compare_digest(owner, principal):
+            if not hmac.compare_digest(owner.encode("utf-8"), principal.encode("utf-8")):
                 db.commit()
                 raise HandleDenied("handle is not available")
             db.commit()
@@ -162,7 +162,7 @@ class SQLiteHandleAuthority:
             if row is None:
                 raise HandleDenied("handle is not available")
             owner, expires_at = row
-            if expires_at <= self._now() or not hmac.compare_digest(owner, principal):
+            if expires_at <= self._now() or not hmac.compare_digest(owner.encode("utf-8"), principal.encode("utf-8")):
                 raise HandleDenied("handle is not available")
             db.execute("DELETE FROM handles WHERE digest = ?", (digest,))
             db.commit()
