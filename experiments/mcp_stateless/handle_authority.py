@@ -68,9 +68,15 @@ class InMemoryHandleAuthority:
     def _now(self) -> float:
         """Return a validated clock reading for every state transition."""
         value = self._clock()
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError("clock must return a finite timestamp")
-        return float(value)
+        try:
+            now = float(value)
+        except (OverflowError, TypeError, ValueError) as exc:
+            raise ValueError("clock must return a finite timestamp") from exc
+        if not math.isfinite(now):
+            raise ValueError("clock must return a finite timestamp")
+        return now
 
     def issue(self, *, principal: str, resource: str, ttl_seconds: float) -> str:
         if not isinstance(principal, str) or not principal.strip():
