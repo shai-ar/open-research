@@ -115,6 +115,12 @@ class PrincipalHandleTests(unittest.TestCase):
                     "workflow-99",
                 )
 
+    def test_ttl_below_clock_resolution_is_rejected_without_storing_handle(self):
+        self.clock.now = 1e16
+        with self.assertRaisesRegex(ValueError, "below clock resolution"):
+            self.authority.issue(principal="p", resource="r", ttl_seconds=1.0)
+        self.assertEqual(self.authority._records, {})
+
     def test_token_factory_must_return_non_empty_string(self):
         authority = InMemoryHandleAuthority(
             secret=b"s" * 32, clock=self.clock, token_factory=lambda: None
