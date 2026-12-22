@@ -38,6 +38,21 @@ See [issue #31](https://github.com/shai-ar/open-research/issues/31) for the Ray 
 
 [PR #48](https://github.com/shai-ar/open-research/pull/48) now proposes **evidence-version integrity for speech-driven tool arguments**. Its generic digest-bound authorization baseline is established prior art; the candidate research scope is narrower: bind every simulated action field to a versioned transcript source span, speaker label, language, timing and extractor-supplied normalized value, then revalidate that evidence at confirmation and commit. The prior-art review explicitly covers durable authorization, semantic replay, agent transactions, exactly-once tool effects, recorded voice-agent evaluation and transcript-finality gates. The 24-test local suite and exact code/test head `5098b5070c725a4fa49ff5944d8d858d2fa5adc2` passed full repository unittest discovery, execution-hook tests and workspace synchronization ([Research CI 50778746885](https://github.com/shai-ar/open-research/actions/runs/50778746885), [Workspace CI 50778746787](https://github.com/shai-ar/open-research/actions/runs/50778746787)). The simulator uses synthetic transcript events only: it does not evaluate ASR accuracy or prove extraction semantics, durable crash recovery, concurrency, production deployment or external side effects. Final exact-head repository CI and workspace synchronization results are linked from PR #48; the PR is open for human review and is not merged.
 
+## MCP stateless application handles — PR #68
+
+[PR #68](https://github.com/shai-ar/open-research/pull/68) extends the in-memory principal-bound handle contract with a SQLite-backed single-host reference adapter. It stores HMAC-SHA-256 token digests, checks the authenticated principal and expiry on each lookup, and serializes issue/revoke operations with SQLite write transactions. The adapter uses a caller-managed secret; principal identity must come from a trusted authentication layer.
+
+Reproduce with Python 3.12+ and the standard library:
+
+```sh
+python experiments/mcp_stateless/test_handle_authority.py
+python experiments/mcp_stateless/test_sqlite_handle_authority.py
+```
+
+The exact tested head `e7378835621080ad30d7513385bfd2fe7a7058e3` passed the dedicated handle workflow [51042792988](https://github.com/shai-ar/open-research/actions/runs/51042792988), including both in-memory and SQLite test steps, and Workspace synchronization [51042792980](https://github.com/shai-ar/open-research/actions/runs/51042792980). Research CI [51042793026](https://github.com/shai-ar/open-research/actions/runs/51042793026) was still queued at the last read.
+
+The SQLite adapter demonstrates persistence across independent store instances and concurrent connections on one host. It is not a distributed database, cross-host consensus protocol, production key-management system, authenticated identity provider, transactional side-effect coordinator, or exactly-once execution guarantee. Human review remains pending; no upstream repository was modified.
+
 ## Workflow
 
 Discover → verify → reproduce → investigate → test → propose upstream → document outcomes.
