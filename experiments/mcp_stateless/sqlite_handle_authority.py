@@ -92,9 +92,12 @@ class SQLiteHandleAuthority:
             raise ValueError("principal is required")
         if not isinstance(resource, str) or not resource.strip():
             raise ValueError("resource is required")
-        expires_at = self._now() + _ttl(ttl_seconds)
+        now = self._now()
+        expires_at = now + _ttl(ttl_seconds)
         if not math.isfinite(expires_at):
             raise ValueError("expiry timestamp must be finite")
+        if expires_at <= now:
+            raise ValueError("ttl_seconds is below clock resolution")
         token = self._token_factory()
         if not isinstance(token, str) or not token:
             raise ValueError("token factory must return a non-empty string")
