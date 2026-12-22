@@ -54,7 +54,7 @@ async def post_to_worker(app, body, headers=None):
     async with (
         app.router.lifespan_context(app),
         httpx2.ASGITransport(app=app) as transport,
-        httpx2.AsyncClient(transport=transport, base_url="http://localhost") as client,
+        httpx2.AsyncClient(transport=transport, base_url="http://127.0.0.1:8000") as client,
     ):
         return await client.post("/mcp", json=body, headers=headers or BASE_HEADERS)
 
