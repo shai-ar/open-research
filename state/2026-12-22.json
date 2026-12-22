@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-22",
+  "repos": {
+    "modelcontextprotocol/python-sdk": [
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4148",
+        "title": "`mcp install ~/server.py` writes a path with a literal `~` into claude_desktop_config.json",
+        "updated_at": "2026-12-22T20:34:01Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4182",
+        "title": "Tool.inputSchema silently absent in 2.x \u2014 camelCase\u2192snake_case rename gives no error, only empty dict",
+        "updated_at": "2026-12-22T13:15:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4181",
+        "title": "Feature request: Support dynamic skill catalog refresh without server re-start and external skill sources",
+        "updated_at": "2026-12-22T12:43:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4208",
+        "title": "Server Cards (SEP-2127) is merged and SDK support should follow",
+        "updated_at": "2026-12-22T09:12:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4151",
+        "title": "Prompt.render() wraps non-list/tuple Sequence returns (e.g. deque) as JSON text",
+        "updated_at": "2026-12-22T06:24:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4204",
+        "title": "MCPServer: preserve nested rows with opt-in JSON aggregation for list and tuple results",
+        "updated_at": "2026-12-22T06:19:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4190",
+        "title": "Dead spec links in four example story READMEs",
+        "updated_at": "2026-12-22T05:50:56Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4131",
+        "title": "Apps.add_resource() rejects FunctionResource.from_function() when mime_type is omitted",
+        "updated_at": "2026-12-22T02:52:56Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4203",
+        "title": "Public hook to customise the client capability ad (per negotiated version)",
+        "updated_at": "2026-12-22T01:28:54Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3590",
+        "title": "Deploy docs: reused-process runtimes (Lambda) hit the single-use session manager error, but aren't covered",
+        "updated_at": "2026-12-22T01:25:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4179",
+        "title": "ToolManager(tools=...) overwrites the first tool on duplicate names",
+        "updated_at": "2026-12-21T18:26:15Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3281",
+        "title": "streamable_http (legacy mode): early response.aclose() discards a TCP connection per JSON-RPC exchange \u2014 deterministic reproduction for #2707",
+        "updated_at": "2026-12-21T15:10:18Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4200",
+        "title": "StreamableHTTPTransport reconnection leaks responses, resets Last-Event-ID, recurses",
+        "updated_at": "2026-12-21T14:23:58Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4198",
+        "title": "OAuth discovery address-type check bypassed by IPv4-mapped IPv6 and unspecified addresses",
+        "updated_at": "2026-12-21T14:23:27Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4195",
+        "title": "sse_client deadlocks when server sends message or cross-origin endpoint before endpoint event",
+        "updated_at": "2026-12-21T14:22:58Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4193",
+        "title": "2026-07-28 InputRequiredResult catch-all silently strips invalid result payloads",
+        "updated_at": "2026-12-21T14:22:26Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4192",
+        "title": "Shared EventStore replay leaks across sessions reusing request IDs",
+        "updated_at": "2026-12-21T14:21:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4175",
+        "title": "ClientSessionGroup raises RuntimeError on exit with a caller-owned AsyncExitStack",
+        "updated_at": "2026-12-21T08:48:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4134",
+        "title": "Notifications are sent without trace context, so each session leaves a one-span trace",
+        "updated_at": "2026-12-21T06:55:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3720",
+        "title": "Token handler drops RFC 8707 resource on refresh_token (and authorization_code) grants; provider can't see it",
+        "updated_at": "2026-12-21T05:38:39Z",
+        "assigned": false
+      }
+    ]
+  },
+  "complete": false
+}
