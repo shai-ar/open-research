@@ -25,13 +25,19 @@ def execute(arm: str, case: dict[str, str], oracle_available: bool = True):
     if arm not in ARMS:
         raise ValueError(f"unknown arm: {arm}")
     effects: dict[str, str] = {}
+    effect_count = 0
     retries = 0
     candidate = case["first_result"]
     assert schema_valid({"result": candidate})
     def verify(value: str) -> bool:
         return oracle_available and value == case["expected"]
     def commit(value: str):
-        return effects.setdefault(case["operation_id"], value)
+        nonlocal effect_count
+        if case["operation_id"] in effects:
+            return effects[case["operation_id"]]
+        effects[case["operation_id"]] = value
+        effect_count += 1
+        return value
     committed = replayed = False
     if arm == "no_oracle":
         commit(candidate)
@@ -64,8 +70,8 @@ def execute(arm: str, case: dict[str, str], oracle_available: bool = True):
         "first_result_semantically_correct": case["first_result"] == case["expected"],
         "committed": committed, "correct_completion": correct,
         "false_commit": committed and not correct, "retries": retries,
-        "lost_ack_replayed": replayed, "side_effect_count": len(effects),
-        "duplicate_side_effects": max(0, len(effects) - 1),
+        "lost_ack_replayed": replayed, "side_effect_count": effect_count,
+        "duplicate_side_effects": max(0, effect_count - len(effects)),
         "oracle_available": oracle_available,
     }
 
