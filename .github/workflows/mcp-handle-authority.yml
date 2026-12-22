@@ -29,3 +29,5 @@ jobs:
         run: python experiments/mcp_stateless/test_handle_authority.py
       - name: Run durable SQLite restart, isolation and concurrency controls
         run: python experiments/mcp_stateless/test_sqlite_handle_authority.py
+      - name: Run repository-discovered handle authority wrappers
+        run: python -m unittest discover -s tests -p 'test_mcp_*handle_authority.py' -v
