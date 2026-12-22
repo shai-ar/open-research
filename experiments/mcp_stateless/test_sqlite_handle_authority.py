@@ -80,12 +80,13 @@ class SQLiteHandleAuthorityTests(unittest.TestCase):
 
     def test_invalid_runtime_clock_fails_closed_without_consuming_handle(self):
         invalid_values = (math.nan, math.inf, -math.inf, True, "100", 10**10000)
+        tokens = iter(f"runtime-clock-{index}" for index in range(len(invalid_values)))
         for invalid_now in invalid_values:
             with self.subTest(invalid_now_type=type(invalid_now).__name__):
                 clock = Clock()
                 store = SQLiteHandleAuthority(
                     self.path, secret=self.secret, clock=clock,
-                    token_factory=lambda: "runtime-clock-token",
+                    token_factory=lambda: next(tokens),
                 )
                 token = store.issue(
                     principal="tenant-a:user-1", resource="workflow-99", ttl_seconds=30
