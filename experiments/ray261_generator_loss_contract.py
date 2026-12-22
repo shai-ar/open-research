@@ -128,7 +128,7 @@ def run_object_lost_control_case():
 
     def fake_get(ref, *args, **kwargs):
         if ref == block_ref:
-            raise ObjectLostError("simulated lost block ref")
+            raise ObjectLostError(block_ref.hex(), None, "")
         raise AssertionError(f"unexpected ray.get for {ref!r}")
 
     try:
