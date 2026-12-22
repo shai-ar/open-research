@@ -24,3 +24,5 @@ jobs:
           python -m pip install --disable-pip-version-check -r experiments/mcp_stateless/requirements.txt
       - name: Exercise independent workers and metadata rejection
         run: python experiments/mcp_stateless/test_stateless_workers.py
+      - name: Exercise two-process localhost proxy routing
+        run: python experiments/mcp_stateless/test_two_process_proxy.py
