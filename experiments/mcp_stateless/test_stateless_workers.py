@@ -1,6 +1,6 @@
 """Pinned MCP Python SDK wire tests for worker-independent 2026-07-28 requests.
 
-These tests use two separately constructed ASGI applications as independent workers.
+These tests use separately constructed ASGI applications as independent workers.
 They do not claim durable business-state or exactly-once guarantees.
 """
 from __future__ import annotations
@@ -82,6 +82,30 @@ class StatelessWorkerRoutingTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(response.status_code, 400, response.text)
         self.assertEqual(response.json()["error"]["code"], HEADER_MISMATCH)
+
+    async def test_protocol_version_header_must_match_body_metadata(self):
+        server, app = make_worker("worker-a")
+        body = modern_call()
+        body["params"]["_meta"]["io.modelcontextprotocol/protocolVersion"] = "2025-11-25"
+
+        response = await post_to_worker(app, body)
+
+        self.assertEqual(response.status_code, 400, response.text)
+        self.assertEqual(response.json()["error"]["code"], HEADER_MISMATCH)
+
+    async def test_invalid_origin_is_rejected_and_allowlisted_origin_is_accepted(self):
+        server, app = make_worker("worker-a")
+
+        invalid = await post_to_worker(
+            app, modern_call(), {**BASE_HEADERS, "origin": "https://attacker.example"}
+        )
+        self.assertEqual(invalid.status_code, 403, invalid.text)
+
+        valid = await post_to_worker(
+            app, modern_call(2), {**BASE_HEADERS, "origin": "http://127.0.0.1:8000"}
+        )
+        self.assertEqual(valid.status_code, 200, valid.text)
+        self.assertEqual(valid.json()["id"], 2)
 
 
 if __name__ == "__main__":
