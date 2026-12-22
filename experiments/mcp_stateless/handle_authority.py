@@ -111,7 +111,7 @@ class InMemoryHandleAuthority:
             if record.expires_at <= self._now():
                 self._records.pop(key, None)
                 raise HandleDenied("handle is not available")
-            if not hmac.compare_digest(record.principal, principal):
+            if not hmac.compare_digest(record.principal.encode("utf-8"), principal.encode("utf-8")):
                 raise HandleDenied("handle is not available")
             return record.resource
 
@@ -123,6 +123,6 @@ class InMemoryHandleAuthority:
             record = self._records.get(key)
             if record is None:
                 raise HandleDenied("handle is not available")
-            if record.expires_at <= self._now() or not hmac.compare_digest(record.principal, principal):
+            if record.expires_at <= self._now() or not hmac.compare_digest(record.principal.encode("utf-8"), principal.encode("utf-8")):
                 raise HandleDenied("handle is not available")
             del self._records[key]
