@@ -1,6 +1,7 @@
 """CPU-only negative controls for stateless MCP application handles."""
 from __future__ import annotations
 
+import math
 import unittest
 
 from handle_authority import HandleDenied, InMemoryHandleAuthority
@@ -77,6 +78,26 @@ class PrincipalHandleTests(unittest.TestCase):
             InMemoryHandleAuthority(secret=b"short")
         with self.assertRaises(HandleDenied):
             self.authority.resolve(token="", principal="p")
+
+    def test_non_finite_and_non_positive_lifetimes_are_rejected(self):
+        for ttl in (0, -1, math.nan, math.inf, -math.inf, True):
+            with self.subTest(ttl=ttl), self.assertRaises(ValueError):
+                self.authority.issue(principal="p", resource="r", ttl_seconds=ttl)
+
+    def test_overflowed_expiry_and_non_finite_clock_are_rejected(self):
+        self.clock.now = 1e308
+        with self.assertRaises(ValueError):
+            self.authority.issue(principal="p", resource="r", ttl_seconds=1e308)
+        self.clock.now = math.nan
+        with self.assertRaises(ValueError):
+            self.authority.issue(principal="p", resource="r", ttl_seconds=1)
+
+    def test_token_factory_must_return_non_empty_string(self):
+        authority = InMemoryHandleAuthority(
+            secret=b"s" * 32, clock=self.clock, token_factory=lambda: None
+        )
+        with self.assertRaises(ValueError):
+            authority.issue(principal="p", resource="r", ttl_seconds=1)
 
 
 if __name__ == "__main__":
