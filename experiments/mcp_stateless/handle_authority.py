@@ -26,13 +26,25 @@ class _Record:
     expires_at: float
 
 
+def _finite_positive_ttl(value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError("ttl_seconds must be finite and positive")
+    try:
+        ttl = float(value)
+    except (OverflowError, TypeError, ValueError) as exc:
+        raise ValueError("ttl_seconds must be finite and positive") from exc
+    if not math.isfinite(ttl) or ttl <= 0:
+        raise ValueError("ttl_seconds must be finite and positive")
+    return ttl
+
+
 class InMemoryHandleAuthority:
-    """Issue opaque bearer handles that are bound to one authenticated principal.
+    """Issue opaque bearer handles bound to one authenticated principal.
 
     Tokens are stored only as keyed digests. Every lookup checks ownership and
     expiry; revocation is owner-scoped. The injected clock makes expiry tests
-    deterministic. A production implementation needs durable, transactional
-    storage and must derive principal identity from verified credentials.
+    deterministic. Production use requires durable transactional storage and
+    principal identity derived from verified credentials.
     """
 
     def __init__(
@@ -58,14 +70,7 @@ class InMemoryHandleAuthority:
             raise ValueError("principal is required")
         if not isinstance(resource, str) or not resource.strip():
             raise ValueError("resource is required")
-        if isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, (int, float)):
-            raise ValueError("ttl_seconds must be finite and positive")
-        try:
-            finite_ttl = math.isfinite(float(ttl_seconds))
-        except (OverflowError, ValueError):
-            finite_ttl = False
-        if not finite_ttl or ttl_seconds <= 0:
-            raise ValueError("ttl_seconds must be finite and positive")
+        ttl = _finite_positive_ttl(ttl_seconds)
         token = self._token_factory()
         if not isinstance(token, str) or not token:
             raise ValueError("token factory must return a non-empty string")
@@ -74,20 +79,16 @@ class InMemoryHandleAuthority:
             if key in self._records:
                 raise RuntimeError("token collision")
             now = self._clock()
-            if not math.isfinite(now):
+            if isinstance(now, bool) or not isinstance(now, (int, float)) or not math.isfinite(now):
                 raise ValueError("clock must return a finite timestamp")
-            expires_at = now + ttl_seconds
+            expires_at = float(now) + ttl
             if not math.isfinite(expires_at):
                 raise ValueError("expiry timestamp must be finite")
-            self._records[key] = _Record(
-                principal=principal,
-                resource=resource,
-                expires_at=expires_at,
-            )
+            self._records[key] = _Record(principal=principal, resource=resource, expires_at=expires_at)
         return token
 
     def resolve(self, *, token: str, principal: str) -> str:
-        if not token or not principal:
+        if not isinstance(token, str) or not token or not isinstance(principal, str) or not principal:
             raise HandleDenied("handle is not available")
         key = self._key(token)
         with self._lock:
@@ -100,7 +101,7 @@ class InMemoryHandleAuthority:
             return record.resource
 
     def revoke(self, *, token: str, principal: str) -> None:
-        if not token or not principal:
+        if not isinstance(token, str) or not token or not isinstance(principal, str) or not principal:
             raise HandleDenied("handle is not available")
         key = self._key(token)
         with self._lock:
