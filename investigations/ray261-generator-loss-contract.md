@@ -25,6 +25,15 @@ The script uses the real `ObjectRefGenerator._next_sync`, `DataOpTask.on_data_re
 1. **Terminal generator error:** yield a block ref, then end the stream with a task-level error. The generator returns its completion ref; DataOpTask consumes it as metadata; the inline fetch raises a generic task error while the original block ref remains pending. The Data executor's ObjectLostError-only replay branch is therefore not reached.
 2. **Object-loss control:** yield a block ref, then raise `StopIteration`; make `ray.get(block_ref)` raise `ObjectLostError`. DataOpTask propagates that exception for a lineage-tracked task, which is the executor's replay entry condition.
 
+## Exact-head observation
+
+At head `9b0d4e55196d9a8d8104fb20b742bc8743d62dd3`, the pinned Ray 2.61.0 CI run passed and emitted:
+
+- Terminal-error case: `stream_next_result=terminal_generator_ref`, `metadata_fetch_exception=RuntimeError`, `pending_block_ref_retained=true`, `lineage_task_tracked=true`, `lineage_replay_entry=not reached by DataOpTask`.
+- Control case: `stream_next_result=StopIteration`, `pending_block_read=ObjectLostError`, `lineage_task_tracked=true`, `lineage_replay_entry=executor can receive ObjectLostError`.
+
+Exact validation: [Ray generator contract 50931054005](https://github.com/shai-ar/open-research/actions/runs/50931054005), [Research 50931054179](https://github.com/shai-ar/open-research/actions/runs/50931054179), and [Workspace 50931054138](https://github.com/shai-ar/open-research/actions/runs/50931054138).
+
 ## Interpretation and limitations
 
 This establishes the exception-routing mismatch in the pinned Python implementation. It does **not** prove that every physical worker loss follows this route, does not run the executor's complete reconstruction plan, and does not demonstrate exact-once replay, resource release, or backpressure recovery. The prior physical-loss experiment remains a failed acceptance gate.
