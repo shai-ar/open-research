@@ -28,6 +28,7 @@ class OracleReliabilityTests(unittest.TestCase):
         s = {x["arm"]: x for x in summarize(run())}
         self.assertEqual(s["oracle_lost_ack_replay"]["correct_completions"], 100)
         self.assertEqual(s["oracle_lost_ack_replay"]["lost_ack_replays"], 100)
+        self.assertEqual(s["oracle_lost_ack_replay"]["side_effect_count"], 100)
         self.assertEqual(s["oracle_lost_ack_replay"]["duplicate_side_effects"], 0)
 
     def test_unavailable_oracle_fails_closed(self):
