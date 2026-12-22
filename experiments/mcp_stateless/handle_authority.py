@@ -65,6 +65,13 @@ class InMemoryHandleAuthority:
     def _key(self, token: str) -> bytes:
         return hmac.new(self._secret, token.encode("utf-8"), hashlib.sha256).digest()
 
+    def _now(self) -> float:
+        """Return a validated clock reading for every state transition."""
+        value = self._clock()
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError("clock must return a finite timestamp")
+        return float(value)
+
     def issue(self, *, principal: str, resource: str, ttl_seconds: float) -> str:
         if not isinstance(principal, str) or not principal.strip():
             raise ValueError("principal is required")
@@ -78,10 +85,7 @@ class InMemoryHandleAuthority:
         with self._lock:
             if key in self._records:
                 raise RuntimeError("token collision")
-            now = self._clock()
-            if isinstance(now, bool) or not isinstance(now, (int, float)) or not math.isfinite(now):
-                raise ValueError("clock must return a finite timestamp")
-            expires_at = float(now) + ttl
+            expires_at = self._now() + ttl
             if not math.isfinite(expires_at):
                 raise ValueError("expiry timestamp must be finite")
             self._records[key] = _Record(principal=principal, resource=resource, expires_at=expires_at)
@@ -93,7 +97,9 @@ class InMemoryHandleAuthority:
         key = self._key(token)
         with self._lock:
             record = self._records.get(key)
-            if record is None or record.expires_at <= self._clock():
+            if record is None:
+                raise HandleDenied("handle is not available")
+            if record.expires_at <= self._now():
                 self._records.pop(key, None)
                 raise HandleDenied("handle is not available")
             if not hmac.compare_digest(record.principal, principal):
@@ -106,10 +112,8 @@ class InMemoryHandleAuthority:
         key = self._key(token)
         with self._lock:
             record = self._records.get(key)
-            if (
-                record is None
-                or record.expires_at <= self._clock()
-                or not hmac.compare_digest(record.principal, principal)
-            ):
+            if record is None:
+                raise HandleDenied("handle is not available")
+            if record.expires_at <= self._now() or not hmac.compare_digest(record.principal, principal):
                 raise HandleDenied("handle is not available")
             del self._records[key]
