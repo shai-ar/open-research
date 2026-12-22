@@ -12,7 +12,9 @@ This matters to enterprise tool gateways behind load balancers: removing protoco
 
 ## Verified protocol changes
 
-The authoritative [2026-07-28 specification](https://modelcontextprotocol.io/specification/2026-07-28) defines self-contained requests. Each request carries protocol version and client capability metadata; servers must not infer conversation or task identity from a connection. The revision removes the `initialize` handshake and `Mcp-Session-Id` from the modern wire protocol. HTTP requests include `MCP-Protocol-Version`, `Mcp-Method`, and, for named operations, `Mcp-Name`.
+The authoritative [2026-07-28 specification](https://modelcontextprotocol.io/specification/2026-07-28) defines self-contained requests. Each request carries protocol version and client capability metadata in the JSON-RPC message body's `_meta.io.modelcontextprotocol/*` fields; servers must not infer conversation or task identity from a connection. The revision removes the `initialize` handshake and `Mcp-Session-Id` from the modern wire protocol.
+
+For Streamable HTTP, selected request metadata is mirrored into headers such as `MCP-Protocol-Version`, `Mcp-Method`, and, for named operations, `Mcp-Name`. The transport specification makes the message body the source of truth; implementations and gateways must apply the specified mismatch handling rather than treating header metadata as an independent authority. This distinction matters when proxies route or authorize from headers.
 
 The official release announcement by David Soria Parra and Den Delimarsky, published 2026-07-28, describes the stateless core, multi-round-trip requests (MRTR), header-based routing, cacheable list results, and authorization hardening: [The 2026-07-28 Specification](https://blog.modelcontextprotocol.io/posts/2026-07-28/).
 
@@ -73,7 +75,8 @@ Stateless routing reduces affinity and session-store coupling, but increases the
 ## Primary references
 
 1. Model Context Protocol, [2026-07-28 specification](https://modelcontextprotocol.io/specification/2026-07-28), authoritative protocol text.
-2. David Soria Parra and Den Delimarsky, [The 2026-07-28 Specification](https://blog.modelcontextprotocol.io/posts/2026-07-28/), 2026-07-28, official release explanation.
-3. Model Context Protocol Go SDK, [Lifecycle, resumability and stateless mode](https://go.sdk.modelcontextprotocol.io/protocol/), official SDK documentation; describes legacy and modern lifecycle behavior.
-4. Model Context Protocol TypeScript SDK, [Sessions, state, and scaling](https://ts.sdk.modelcontextprotocol.io/v2/serving/sessions-state-scaling), official v2 serving guide.
-5. Model Context Protocol Python SDK, [Deploy and scale](https://py.sdk.modelcontextprotocol.io/run/deploy/), official deployment guidance.
+2. Model Context Protocol, [transport overview and metadata rules](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/transports/index.mdx), including body-source-of-truth semantics.
+3. David Soria Parra and Den Delimarsky, [The 2026-07-28 Specification](https://blog.modelcontextprotocol.io/posts/2026-07-28/), 2026-07-28, official release explanation.
+4. Model Context Protocol Go SDK, [Lifecycle, resumability and stateless mode](https://go.sdk.modelcontextprotocol.io/protocol/), official SDK documentation; describes legacy and modern lifecycle behavior.
+5. Model Context Protocol TypeScript SDK, [Sessions, state, and scaling](https://ts.sdk.modelcontextprotocol.io/v2/serving/sessions-state-scaling), official v2 serving guide.
+6. Model Context Protocol Python SDK, [Deploy and scale](https://py.sdk.modelcontextprotocol.io/run/deploy/), official deployment guidance.
