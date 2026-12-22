@@ -97,6 +97,7 @@ def summarize(rows: Iterable[dict[str, Any]]):
             "false_commits": sum(x["false_commit"] for x in values),
             "correct_completions": sum(x["correct_completion"] for x in values),
             "retries": sum(x["retries"] for x in values),
+            "side_effect_count": sum(x["side_effect_count"] for x in values),
             "lost_ack_replays": sum(x["lost_ack_replayed"] for x in values),
             "duplicate_side_effects": sum(x["duplicate_side_effects"] for x in values),
         })
