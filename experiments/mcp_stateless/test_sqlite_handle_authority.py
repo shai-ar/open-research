@@ -54,6 +54,21 @@ class SQLiteHandleAuthorityTests(unittest.TestCase):
             stored = db.execute("SELECT digest FROM handles").fetchone()[0]
         self.assertNotEqual(stored, token.encode())
 
+    def test_unicode_principal_can_resolve_and_revoke_handle(self):
+        principal = "tenant-Å:user-雪"
+        token = self.store.issue(
+            principal=principal, resource="workflow-unicode", ttl_seconds=30
+        )
+        self.assertEqual(
+            self.second_worker().resolve(token=token, principal=principal),
+            "workflow-unicode",
+        )
+        with self.assertRaises(HandleDenied):
+            self.second_worker().resolve(token=token, principal=principal + "-other")
+        self.second_worker().revoke(token=token, principal=principal)
+        with self.assertRaises(HandleDenied):
+            self.store.resolve(token=token, principal=principal)
+
     def test_cross_principal_read_and_revoke_are_denied(self):
         token = self.store.issue(principal="tenant-a:user-1", resource="approval-2", ttl_seconds=30)
         other = self.second_worker()
