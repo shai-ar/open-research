@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-22  
 **Protocol revision:** `2026-07-28`  
-**Status:** Source-grounded architecture analysis; no SDK interoperability experiment has been run.
+**Status:** Source-grounded architecture analysis plus a pinned Python SDK interoperability probe. The current probe covers in-process worker independence, request-header/body consistency, protocol-version consistency, and Origin allowlisting; it does not cover a network proxy or authenticated principals.
 
 ## Engineering question
 
@@ -37,24 +37,24 @@ The official TypeScript SDK v2 serving guide distinguishes modern stateless requ
 
 ## Reproducible validation plan
 
-No runtime result is claimed in this document. The following matrix is a proposed acceptance plan for a pinned SDK implementation.
+The pinned `mcp==2.4.0` probe is executable with the commands below. The implemented cases exercise two separately constructed ASGI workers, reject `Mcp-Method`/body disagreement, reject `MCP-Protocol-Version`/`_meta` disagreement, reject a non-allowlisted Origin with HTTP 403, and accept the configured loopback Origin. These are SDK-level in-process contract checks, not a deployment benchmark. The remaining matrix is a proposed acceptance plan:
 
-1. **Version routing:** pin one server and client SDK version; verify a `2026-07-28` request is accepted without `initialize` or `Mcp-Session-Id`, and verify a legacy `2025-11-25` client follows the documented compatibility path.
-2. **Cross-worker routing:** run two server workers behind a round-robin local proxy. Send independent modern requests to alternating workers and verify both requests are accepted without shared protocol-session storage.
+1. **Version routing:** the probe verifies a `2026-07-28` request without `initialize` or `Mcp-Session-Id`, plus rejection when the protocol-version header and body metadata disagree. A full legacy `2025-11-25` client lifecycle remains untested.
+2. **Cross-worker routing:** current test uses two independent in-process ASGI applications as worker stand-ins. A two-process localhost proxy remains untested.
 3. **Application handle isolation:** create two synthetic workflow handles under different principals. Verify each handle is usable only by its authorized principal and that expiry/revocation is enforced regardless of worker.
 4. **Lost-response retry:** inject a disconnect after a side-effecting tool commits but before the response reaches the client. Re-issue with the same application idempotency key and verify one durable effect and a stable operation result.
 5. **MRTR continuation:** make a tool return `input_required`, supply a valid response, and verify continuation is bound to the same operation. Reject stale, cross-principal and replayed continuation material.
 6. **Legacy boundary:** test that legacy session-dependent features are not silently assumed to work for modern stateless requests.
 
-Record SDK package versions and hashes, protocol headers and bodies with synthetic data, worker routing, durable operation IDs, effect counts, latency, and all failure traces. Acceptance requires exact request/response evidence and negative authorization controls, not merely a successful happy-path call.
+Record SDK package versions and hashes, protocol headers and bodies with synthetic data, worker routing, durable operation IDs, effect counts, latency, and all failure traces. Acceptance requires exact request/response evidence and negative authorization controls, not merely a successful happy-path call. The current probe's additional controls verify protocol-version mismatch (HTTP 400 / `HEADER_MISMATCH`) and invalid Origin (HTTP 403), alongside an allowlisted loopback-Origin success case.
 
-Example local test command after an SDK-specific harness is implemented:
+Reproduce the current SDK probe:
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-This command is a future harness convention, not a test executed for this research note.
+The repository's exact-head hosted CI is the authoritative dependency-install and runtime evidence; a local pip attempt in the execution environment was blocked by package-index DNS resolution.
 
 ## Enterprise applicability and tradeoffs
 
