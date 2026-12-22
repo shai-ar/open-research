@@ -101,8 +101,10 @@ class StatelessWorkerRoutingTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(invalid.status_code, 403, invalid.text)
 
+        # The SDK lifespan manager is one-shot; use a fresh application for the positive control.
+        _, valid_app = make_worker("worker-a")
         valid = await post_to_worker(
-            app, modern_call(2), {**BASE_HEADERS, "origin": "http://127.0.0.1:8000"}
+            valid_app, modern_call(2), {**BASE_HEADERS, "origin": "http://127.0.0.1:8000"}
         )
         self.assertEqual(valid.status_code, 200, valid.text)
         self.assertEqual(valid.json()["id"], 2)
