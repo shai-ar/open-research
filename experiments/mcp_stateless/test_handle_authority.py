@@ -80,8 +80,8 @@ class PrincipalHandleTests(unittest.TestCase):
             self.authority.resolve(token="", principal="p")
 
     def test_non_finite_and_non_positive_lifetimes_are_rejected(self):
-        for ttl in (0, -1, math.nan, math.inf, -math.inf, True):
-            with self.subTest(ttl=ttl), self.assertRaises(ValueError):
+        for ttl in (0, -1, math.nan, math.inf, -math.inf, True, 10**1000):
+            with self.subTest(ttl=str(ttl)[:24]), self.assertRaises(ValueError):
                 self.authority.issue(principal="p", resource="r", ttl_seconds=ttl)
 
     def test_overflowed_expiry_and_non_finite_clock_are_rejected(self):
