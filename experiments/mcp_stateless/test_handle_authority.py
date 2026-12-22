@@ -93,7 +93,7 @@ class PrincipalHandleTests(unittest.TestCase):
             self.authority.issue(principal="p", resource="r", ttl_seconds=1)
 
     def test_invalid_clock_after_issue_fails_closed_for_resolve_and_revoke(self):
-        for invalid_now in (math.nan, math.inf, -math.inf, True, "100"):
+        for invalid_now in (math.nan, math.inf, -math.inf, True, "100", 10**1000):
             with self.subTest(invalid_now=repr(invalid_now)):
                 clock = FakeClock()
                 authority = InMemoryHandleAuthority(
