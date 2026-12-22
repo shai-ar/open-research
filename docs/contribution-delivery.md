@@ -2,7 +2,7 @@
 
 The rolling target is 63 meaningful, independently verified delivery scopes over 24 elapsed hours. A scope is one coherent engineering outcome, not a count of individual commits, tests, comments or retries. The snapshot uses GitHub publication/merge timestamps and actual successful CI job evidence; draft artifacts are useful but not merged/native deployment. No upstream writes are implied.
 
-## Current verified snapshot — 2026-12-22 16:12:57 UTC
+## Current verified snapshot — 2026-12-22 17:16:42 UTC
 
 The revision-aware ledger reports **10 verified scopes (8 merged, 2 draft/review-ready; shortfall 53)** in the 24-hour window ending at this timestamp. The counted scopes are `deterministic-ledger-reference-kernel`, `mcp-principal-handle-authority`, `mcp-stateless-operational-contract`, `rattle-enterprise-applications`, `ray-generator-terminal-error-contract`, `ray-metrics-lifecycle-controls`, `ray-metrics-version-comparison`, `ray-metrics-workload-harness`, `readme-delivery-evidence`, `revision-aware-contribution-ledger`.
 
