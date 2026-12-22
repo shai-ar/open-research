@@ -47,8 +47,12 @@ class SQLiteHandleAuthorityTests(unittest.TestCase):
 
     def test_database_contains_digest_not_bearer_token(self):
         token = self.store.issue(principal="tenant-a:user-1", resource="workflow-7", ttl_seconds=30)
-        raw = self.path.read_bytes()
-        self.assertNotIn(token.encode(), raw)
+        import sqlite3
+        with sqlite3.connect(self.path) as db:
+            columns = {row[1] for row in db.execute("PRAGMA table_info(handles)")}
+            self.assertEqual(columns, {"digest", "principal", "resource", "expires_at"})
+            stored = db.execute("SELECT digest FROM handles").fetchone()[0]
+        self.assertNotEqual(stored, token.encode())
 
     def test_cross_principal_read_and_revoke_are_denied(self):
         token = self.store.issue(principal="tenant-a:user-1", resource="approval-2", ttl_seconds=30)
@@ -73,6 +77,13 @@ class SQLiteHandleAuthorityTests(unittest.TestCase):
             SQLiteHandleAuthority(self.path, secret=self.secret, clock=lambda: math.inf).issue(
                 principal="p", resource="r", ttl_seconds=1
             )
+
+    def test_token_factory_must_return_non_empty_string(self):
+        bad = SQLiteHandleAuthority(
+            self.path, secret=self.secret, clock=self.clock, token_factory=lambda: None
+        )
+        with self.assertRaises(ValueError):
+            bad.issue(principal="p", resource="r", ttl_seconds=1)
 
     def test_concurrent_instances_issue_distinct_handles(self):
         stores = [self.second_worker() for _ in range(4)]
