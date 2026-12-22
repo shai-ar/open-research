@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import math
 import secrets
 import threading
 import time
@@ -53,21 +54,34 @@ class InMemoryHandleAuthority:
         return hmac.new(self._secret, token.encode("utf-8"), hashlib.sha256).digest()
 
     def issue(self, *, principal: str, resource: str, ttl_seconds: float) -> str:
-        if not principal or not resource:
-            raise ValueError("principal and resource are required")
-        if ttl_seconds <= 0:
-            raise ValueError("ttl_seconds must be positive")
+        if not isinstance(principal, str) or not principal.strip():
+            raise ValueError("principal is required")
+        if not isinstance(resource, str) or not resource.strip():
+            raise ValueError("resource is required")
+        if (
+            isinstance(ttl_seconds, bool)
+            or not isinstance(ttl_seconds, (int, float))
+            or not math.isfinite(ttl_seconds)
+            or ttl_seconds <= 0
+        ):
+            raise ValueError("ttl_seconds must be finite and positive")
         token = self._token_factory()
-        if not token:
-            raise ValueError("token factory returned an empty token")
+        if not isinstance(token, str) or not token:
+            raise ValueError("token factory must return a non-empty string")
         key = self._key(token)
         with self._lock:
             if key in self._records:
                 raise RuntimeError("token collision")
+            now = self._clock()
+            if not math.isfinite(now):
+                raise ValueError("clock must return a finite timestamp")
+            expires_at = now + ttl_seconds
+            if not math.isfinite(expires_at):
+                raise ValueError("expiry timestamp must be finite")
             self._records[key] = _Record(
                 principal=principal,
                 resource=resource,
-                expires_at=self._clock() + ttl_seconds,
+                expires_at=expires_at,
             )
         return token
 
