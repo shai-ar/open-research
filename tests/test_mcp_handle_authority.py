@@ -30,6 +30,21 @@ class PrincipalHandleTests(unittest.TestCase):
         token = self.authority.issue(principal="tenant-a:user-1", resource="workflow-42", ttl_seconds=30)
         self.assertEqual(self.authority.resolve(token=token, principal="tenant-a:user-1"), "workflow-42")
 
+    def test_unicode_principal_can_resolve_and_revoke_handle(self):
+        principal = "tenant-Å:user-雪"
+        token = self.authority.issue(
+            principal=principal, resource="workflow-unicode", ttl_seconds=30
+        )
+        self.assertEqual(
+            self.authority.resolve(token=token, principal=principal),
+            "workflow-unicode",
+        )
+        with self.assertRaises(HandleDenied):
+            self.authority.resolve(token=token, principal=principal + "-other")
+        self.authority.revoke(token=token, principal=principal)
+        with self.assertRaises(HandleDenied):
+            self.authority.resolve(token=token, principal=principal)
+
     def test_cross_principal_read_is_denied_without_disclosing_existence(self):
         token = self.authority.issue(principal="tenant-a:user-1", resource="workflow-42", ttl_seconds=30)
         with self.assertRaises(HandleDenied) as denied:
