@@ -102,6 +102,15 @@ class SQLiteHandleAuthorityTests(unittest.TestCase):
                     "workflow-99",
                 )
 
+    def test_ttl_below_clock_resolution_is_rejected_before_insert(self):
+        self.clock.now = 1e16
+        with self.assertRaisesRegex(ValueError, "below clock resolution"):
+            self.store.issue(principal="p", resource="r", ttl_seconds=1.0)
+        import sqlite3
+        with sqlite3.connect(self.path) as db:
+            count = db.execute("SELECT COUNT(*) FROM handles").fetchone()[0]
+        self.assertEqual(count, 0)
+
     def test_token_factory_must_return_non_empty_string(self):
         bad = SQLiteHandleAuthority(
             self.path, secret=self.secret, clock=self.clock, token_factory=lambda: None
