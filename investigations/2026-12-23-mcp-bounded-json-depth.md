@@ -31,7 +31,7 @@ compatibility claim.
 From the repository root:
 
 ```bash
-python3 -m unittest -v tests.test_mcp_bounded_json_depth
+python3 -m unittest discover -s tests -p 'test_mcp_bounded_json_depth.py' -v
 python3 experiments/mcp_bounded_json_depth.py --depths 190 199 200 201 250 300
 python3 -m pip install 'pydantic-core==2.41.5'
 python3 experiments/mcp_bounded_json_depth.py --depths 190 199 200 201 250 300
@@ -44,7 +44,7 @@ parser is optional; when absent, the harness reports only the baseline.
 
 On the available CPython 3.13 environment with pydantic-core 2.46.5, the
 standard-library parser accepted nested arrays at depths 250 through 2,000,
-while pydantic-core rejected depth 250 and above with
+while pydantic-core rejected depth 201 and above with
 `ValueError: recursion limit exceeded`. Depth 200 was accepted by both.
 This is a local observation on 2.46.5, not a result for the SDK's locked 2.41.5
 or for the SDK's complete ASGI request path.
