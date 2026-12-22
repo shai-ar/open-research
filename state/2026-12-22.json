@@ -366,7 +366,129 @@
         "updated_at": "2026-12-21T08:48:39Z",
         "assigned": false
       }
+    ],
+    "pytorch/pytorch": [
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/200347",
+        "title": "`AOTAutograd` ignores `guess_tangent_strides_as_outputs` under dynamic shapes",
+        "updated_at": "2026-12-22T21:25:06Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209601",
+        "title": "[MPS] kthvalue fails with empty non-reduced dim",
+        "updated_at": "2026-12-22T20:34:41Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210084",
+        "title": "[ROCm] fp32 matmul on gfx1100 is up to ~20x slower with hipBLASLt as the default BLAS backend",
+        "updated_at": "2026-12-22T20:07:15Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210814",
+        "title": "[inductor] index_put_ with an expanded randperm slice gives wrong results when the values read self",
+        "updated_at": "2026-12-22T20:06:15Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209982",
+        "title": "[ROCm][TunableOp] ScaledGemmTunableOp silently swaps A/B dtypes on mixed FP8 (e5m2 x e4m3fn)",
+        "updated_at": "2026-12-22T19:53:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210570",
+        "title": "torch.vmap with randomness=\"same\" changes GPU dropout masks across chunks",
+        "updated_at": "2026-12-22T19:50:18Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210488",
+        "title": "Adafactor silently produces NaN weights on zero gradients when eps1 is small (e.g. paper default 1e-30)",
+        "updated_at": "2026-12-22T19:33:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210811",
+        "title": "`torch.logsumexp` and `torch.nanmean` return inf for large float16 inputs",
+        "updated_at": "2026-12-22T19:23:08Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/198596",
+        "title": "DISABLED test_rerun_then_pass (test.junit_xml_testdata.pytest_suite.TestJunitOutcomes)",
+        "updated_at": "2026-12-22T18:41:31Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/198595",
+        "title": "DISABLED test_rerun_then_pass (__main__.TestJunitOutcomes)",
+        "updated_at": "2026-12-22T18:41:28Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210801",
+        "title": "torch.profiler(with_stack=True): stopping the profiler from a signal handler self-deadlocks in PythonTracer::stop() (re-entered via py::repr in pyProfileFn); use-after-free before 2.16",
+        "updated_at": "2026-12-22T18:39:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210800",
+        "title": "[inductor] Silent miscompilation in mul_softmax_pattern / div_softmax_pattern for global amax (dim=[]) and promoted dtypes",
+        "updated_at": "2026-12-22T18:37:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210799",
+        "title": "F.ctc_loss: heap buffer over-read (SIGSEGV) and silent w rong loss/gradients on 1D non-contiguous targets (CPU &  CUDA)",
+        "updated_at": "2026-12-22T18:27:58Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210798",
+        "title": "`_segment_reduce(reduce=\"prod\")` backward accumulates `exclusive_prod` in `scalar_t` (`Half`/`BFloat16`) instead of `at::opmath_type<scalar_t>`, producing `NaN` / `inf` gradients on finite FP16 inputs where `torch.prod` succeeds",
+        "updated_at": "2026-12-22T18:26:51Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210797",
+        "title": "torch.cdist returns NaN during double backward for zero distances",
+        "updated_at": "2026-12-22T18:12:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/205534",
+        "title": "TestIndexingDevice.test_index_put_large_indices` bfloat16 check relies on serial index-order rounding drift",
+        "updated_at": "2026-12-22T18:09:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210724",
+        "title": "[inductor][cpu] index_add / index_put into cat([p, sink_row]) reading from p gives wrong results (silent)",
+        "updated_at": "2026-12-22T18:01:45Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210796",
+        "title": "[inductor] Dynamic shapes: index_add_ whose source reads through an in-graph randperm index fails with \"topological sort did not consume all nodes\"",
+        "updated_at": "2026-12-22T17:35:49Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210782",
+        "title": "[inductor] index_put_ with randperm-slice indices gives wrong results when the values read self",
+        "updated_at": "2026-12-22T17:33:47Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210435",
+        "title": "[CPP FakeTensor] Three pre-existing failures on main in cpp-faketensor-weekly",
+        "updated_at": "2026-12-22T17:32:15Z",
+        "assigned": false
+      }
     ]
   },
-  "complete": false
+  "complete": true
 }
