@@ -2,11 +2,11 @@
 
 The rolling target is 63 meaningful, independently verified delivery scopes over 24 elapsed hours. A scope is one coherent engineering outcome, not a count of individual commits, tests, comments or retries. The snapshot uses GitHub publication/merge timestamps and actual successful CI job evidence; draft artifacts are useful but not merged/native deployment. No upstream writes are implied.
 
-## Current verified snapshot — 2026-12-22 00:04:18 UTC
+## Current verified snapshot — 2026-12-22 11:13:16 UTC
 
-The revision-aware ledger reports **15 verified scopes (15 merged, 0 draft/review-ready; shortfall 48)** in the 24-hour window ending at this timestamp. The counted scopes are `agent-reliability-research-radar`, `agent-tool-evidence-integrity`, `december-21-reliability-research-radar`, `deterministic-ledger-reference-kernel`, `engineering-backlog-reconciler`, `global-ai-frontier-landscape`, `rattle-enterprise-applications`, `ray-generator-terminal-error-contract`, `ray-metrics-cardinality-parser`, `ray-metrics-lifecycle-controls`, `ray-metrics-version-comparison`, `ray-metrics-workload-harness`, `readme-delivery-evidence`, `revision-aware-contribution-ledger`, and `speech-action-evidence-provenance`.
+The revision-aware ledger reports **11 verified scopes (9 merged, 2 draft/review-ready; shortfall 52)** in the 24-hour window ending at this timestamp. The counted scopes are `deterministic-ledger-reference-kernel`, `mcp-principal-handle-authority`, `mcp-stateless-operational-contract`, `rattle-enterprise-applications`, `ray-generator-terminal-error-contract`, `ray-metrics-cardinality-parser`, `ray-metrics-lifecycle-controls`, `ray-metrics-version-comparison`, `ray-metrics-workload-harness`, `readme-delivery-evidence`, and `revision-aware-contribution-ledger`.
 
-This count uses the **first delivered_at** for each stable scope and the **latest verified_at** revision for its current status. Re-verification and retries cannot refresh a scope's delivery age. PR #13 remains open and draft, but its original delivery predates this rolling window; its latest exact-head Research/Workspace checks passed while the final physical-loss runtime acceptance failed. PR #58 and #61 are correction revisions of the same README evidence scope as PR #53, counted once. PR #64 and #65 are two new merged scopes in this window. PRs #12, #17 and #38 are merged internal artifacts but their original delivery dates have also expired from this window. These statuses remain in the full historical ledger.
+PR #67 is one draft scope for the pinned SDK protocol and two-process routing contract; PR #68 is one draft scope for principal-bound in-memory and SQLite handle authority. Each is counted once. Their commits, tests, README edits, ledger records and workflow runs are not separate contributions. Neither draft is merged or a production deployment.
 
 ## Reproduce the current count
 
