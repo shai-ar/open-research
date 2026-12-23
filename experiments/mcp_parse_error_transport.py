@@ -75,8 +75,11 @@ async def main() -> None:
     server: Server[Any] = Server("parse-error-recovery")
     shallow_id = "depth-200-control"
     status, response = await post(server, payload(198, shallow_id))
+    assert status == 200, (status, response)
     assert response.get("id") == shallow_id, (status, response)
-    assert response.get("error", {}).get("code") != PARSE_ERROR, (status, response)
+    assert "error" not in response, (status, response)
+    assert isinstance(response.get("result"), dict), (status, response)
+    assert isinstance(response["result"].get("tools"), list), (status, response)
 
     deep_id = "depth-201-recovery"
     status, response = await post(server, payload(199, deep_id))
