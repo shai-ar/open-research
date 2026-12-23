@@ -20,14 +20,15 @@ The workflow installs the exact Ray Data 2.61.0 CPU release and runs:
 python experiments/ray261_generator_loss_contract.py
 ```
 
-The script uses the real `ObjectRefGenerator._next_sync`, `DataOpTask.on_data_ready`, and `InlineMetadataFetcher`, with a fake Core stream and local ObjectRefs. It exercises two cases:
+The script uses the real `ObjectRefGenerator._next_sync`, `DataOpTask.on_data_ready`, and `InlineMetadataFetcher`, with a fake Core stream and local ObjectRefs. It exercises three layers of the contract:
 
 1. **Terminal generator error:** yield a block ref, then end the stream with a task-level error. The generator returns its completion ref; DataOpTask consumes it as metadata; the inline fetch raises a generic task error while the original block ref remains pending. The Data executor's ObjectLostError-only replay branch is therefore not reached.
 2. **Object-loss control:** yield a block ref, then raise `StopIteration`; make `ray.get(block_ref)` raise `ObjectLostError`. DataOpTask propagates that exception for a lineage-tracked task, which is the executor's replay entry condition.
+3. **Executor dispatch:** pass both outcomes through the real `streaming_executor_state.process_completed_tasks()` with minimal fake operator/topology shells. Spy on (but do not execute) `_reconstruct_lost_object`. The terminal generator error is counted as one ordinary task error and produces zero reconstruction calls; the pending-block `ObjectLostError` control produces exactly one reconstruction-handler call, with the originating task, and increments `num_object_reconstruction_attempts` once.
 
 ## Exact-head observation
 
-At head `9b0d4e55196d9a8d8104fb20b742bc8743d62dd3`, the pinned Ray 2.61.0 CI run passed and emitted:
+At head `9b0d4e55196d9a8d8104fb20b742bc8743d62dd3`, the earlier pinned Ray 2.61.0 CI run passed the original two DataOpTask-level cases. The new executor-dispatch case is pending CI on the follow-up branch. The original run emitted:
 
 - Terminal-error case: `stream_next_result=terminal_generator_ref`, `metadata_fetch_exception=RuntimeError`, `pending_block_ref_retained=true`, `lineage_task_tracked=true`, `lineage_replay_entry=not reached by DataOpTask`.
 - Control case: `stream_next_result=StopIteration`, `pending_block_read=ObjectLostError`, `lineage_task_tracked=true`, `lineage_replay_entry=executor can receive ObjectLostError`.
@@ -36,6 +37,6 @@ Exact validation: [Ray generator contract 50931054005](https://github.com/shai-a
 
 ## Interpretation and limitations
 
-This establishes the exception-routing mismatch in the pinned Python implementation. It does **not** prove that every physical worker loss follows this route, does not run the executor's complete reconstruction plan, and does not demonstrate exact-once replay, resource release, or backpressure recovery. The prior physical-loss experiment remains a failed acceptance gate.
+The new executor-dispatch case is designed to establish whether the two exception types are actually separated by `process_completed_tasks()` and whether the reconstruction handler is invoked. It spies on the handler rather than executing the full lineage plan. It does **not** prove that every physical worker loss follows this route, successful plan execution, exact-once replay, resource release, or backpressure recovery. CI results must be checked before treating the added assertion as validated. The prior physical-loss experiment remains a failed acceptance gate.
 
 A candidate upstream design would distinguish the terminal generator completion ref from a block-metadata ref and, when a block ref is already pending, inspect that block's availability before treating the terminal task error as an ordinary producer failure. Any upstream change must preserve the ordinary application-exception path when the already-yielded block is still available, and must be validated against the pinned upstream lineage suite plus real physical loss. No upstream change is included here.
