@@ -1,0 +1,49 @@
+name: MCP parser pinned dependency experiment
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/mcp-parser-pinned.yml"
+      - "experiments/mcp_bounded_json_depth.py"
+      - "tests/test_mcp_bounded_json_depth.py"
+      - "investigations/2026-12-23-mcp-bounded-json-depth.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-parser-pinned-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pinned-parser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install exact SDK parser dependency
+        run: python -m pip install --disable-pip-version-check "pydantic-core==2.41.5"
+      - name: Verify installed version and repeat boundary sweep
+        run: |
+          python - <<'PY'
+          import pydantic_core
+          assert pydantic_core.__version__ == "2.41.5", pydantic_core.__version__
+          print("pydantic-core", pydantic_core.__version__)
+          PY
+          python experiments/mcp_bounded_json_depth.py --depths 190 199 200 201 250 300 > parser-run-1.json
+          python experiments/mcp_bounded_json_depth.py --depths 190 199 200 201 250 300 > parser-run-2.json
+          cmp parser-run-1.json parser-run-2.json
+          python -m json.tool parser-run-1.json
+      - name: Preserve raw parser observations
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-parser-pydantic-core-2.41.5
+          path: |
+            parser-run-1.json
+            parser-run-2.json
+          if-no-files-found: error
+          retention-days: 30
