@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-23  
 **Baseline release:** Ray 2.61.0, signed release commit `57eb4449db0fd947ffd304817e4e063bcf7adeb3` (2026-12-05)  
-**Moving source snapshot:** `ray-project/ray` master at `da8b5fd50923191a916f9addcf70d4ba8171cfdb` (2026-12-23 04:26:12 UTC). The physical-operator source was fetched from that master snapshot; the cited commit is a repository snapshot identifier, not a claim that this commit changed that file.
+**Moving source snapshot:** `ray-project/ray` master at `a7bbc0e0119af044d6acee623cffd6b9804768bf` (2026-12-23 18:55:39 UTC). The `physical_operator.py` blob is `88c3c8e823863df767fbcb80f5e650c4eda53838`, unchanged from the earlier `da8b5fd50923191a916f9addcf70d4ba8171cfdb` snapshot. The cited commit is a repository snapshot identifier, not a claim that this commit changed that file.
 
 ## Engineering question
 
@@ -52,6 +52,21 @@ The current repository evidence does **not** meet the last three physical-replay
 ## Enterprise relevance and trade-offs
 
 For distributed feature pipelines, training-data preparation and batch inference, retry classification controls both correctness and cluster cost. Treating a transient actor-unavailable signal as terminal can create unnecessary failed-task budget consumption; treating an unrecoverable producer error as a lost object can trigger pointless replay. Data-managed replay is designed to respect executor resource accounting and backpressure, but can increase end-to-end latency because reconstruction work waits for capacity and may rerun upstream transformations. Deterministic, side-effect-free transformations are therefore essential; external writes must not be replayed without an idempotency boundary.
+
+## Exact upstream PR-head reproduction — 2026-12-23
+
+The existing base-versus-candidate experiment was refreshed to the current head of [Ray PR #68903](https://github.com/ray-project/ray/pull/68903), `088ae864edce86ef096cafb5f028bf3cfe14a3f1`, rather than the earlier first-commit snapshot `e2ef133729ff5a3c6979776b2c2646e9c882e89a`. The current `physical_operator.py` blob changed to `ddab55c7e02c82b7245296347675c3683323d12d`; `metadata_fetcher.py` remains `97593bb3f49867bfb30c2584ee9f7c5d5767a3cc`. Both files are checked by Git blob SHA before the candidate overlay.
+
+Exact tested repository code SHA: `b01cb46e1dca3036455c65dc4737af9c47e0508a`.
+
+- Candidate runtime [51426992215](https://github.com/shai-ar/open-research/actions/runs/51426992215), job `identity (candidate)` [158909783675](https://github.com/shai-ar/open-research/actions/runs/51426992215/job/158909783675): passed on the exact current upstream PR head.
+- Base runtime, same workflow, job `identity (base)` [158909784328](https://github.com/shai-ar/open-research/actions/runs/51426992215/job/158909784328): passed its baseline characterization.
+- Research [51426992293](https://github.com/shai-ar/open-research/actions/runs/51426992293): passed full repository and execution-hook tests; scheduled discovery was skipped on the PR.
+- Workspace [51426992325](https://github.com/shai-ar/open-research/actions/runs/51426992325): passed synchronization.
+
+The baseline reproduced the defect in all three modes: inline and synchronous-size-fallback surfaced the producer `RayTaskError(ValueError)` but left the task unfinished with no completion callback and pending refs; threaded mode finished the task with a success callback (`error=None`) while retaining one fetcher failure. The candidate preserved row `[1]`, finished the task, cleared pending refs, and delivered exactly one completion callback carrying `RayTaskError(ValueError)` in inline, threaded and synchronous-size-fallback modes. Cross-task metadata ownership was rejected; wrapped `ObjectLostError` and `RayActorError` remained on the recoverable path rather than being drained as ordinary producer errors.
+
+This is an isolated CPU reproduction against a Ray 3.0.0.dev0 base wheel at commit `85a0b259cea3e7b14a1596f6c0781b0bc28154f1` with the exact upstream PR candidate overlaid. It validates the metadata-completion classification change only. It does not validate merge or upstream CI for #68903, physical worker loss, full Ray Data replay, resource/backpressure accounting, or exactly-once effects. No upstream files were modified.
 
 ## Limitations
 
