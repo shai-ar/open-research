@@ -2,9 +2,9 @@
 
 An independent initiative by shai-ar to advance AI engineering, security, reliability, performance and reproducibility through meaningful open-source collaboration.
 
-## Current delivery evidence (2026-12-22)
+## Current delivery evidence (2026-12-23)
 
-The [rolling contribution ledger](docs/contribution-delivery.md) and [timestamped records](docs/contribution-delivery.jsonl) distinguish merged engineering scopes, validated drafts and open runtime gates. The latest verified 24-hour snapshot at 2026-12-23 08:15:03 UTC is **5/63 scopes (0 merged, 5 draft/review-ready; shortfall 58)**. PR #67 expired from the rolling window; its original delivery timestamp remains unchanged. Run `python3 tools/contribution_ledger.py` from the repository root for the live count.
+The [rolling contribution ledger](docs/contribution-delivery.md) and [timestamped records](docs/contribution-delivery.jsonl) distinguish merged engineering scopes, validated drafts and open runtime gates. The verified 24-hour snapshot at 2026-12-23 09:15 UTC is **4/63 scopes (0 merged, 4 draft/review-ready; shortfall 59)**. This rolling count uses immutable first-delivery timestamps; revisions, CI retries and ledger maintenance do not add scopes. Run `python3 tools/contribution_ledger.py` from the repository root for the live count.
 
 Merged internal deliverables include indexed checkpoint preflight (#12), xLAM parser and bounded completed-array fallback (#17), MCP pagination validation (#38), Mooncake fixture reconciliation (#30), rolling ledger tooling (#36), watchdog terminal states (#37), the evidence-gated tool-integrity benchmark (#40), repository rights notice (#41), backlog reconciliation (#43), agent-reliability radar (#44), source-grounded research radar (#46), speech-evidence integrity prototype (#48), rolling ledger snapshot (#50), global AI research landscape (#49), Prometheus cardinality analyzer (#52), Rattle application research (#56), deterministic ledger reference kernel (#57), README evidence reconciliation (#53/#58), bounded Ray metrics workload harness (#54), revision-aware rolling-ledger semantics (#59), matched Ray 2.53.0/2.61.0 metrics comparison (#60), Ray metrics lifecycle controls (#64), and Ray generator terminal-error contract (#65). These are repository artifacts; upstream deployment is claimed only where explicitly documented.
 
