@@ -111,6 +111,16 @@ def run_fetcher_case(mode: str) -> dict:
         raise ValueError("producer failed after yielding second block")
 
     generator = pair_then_fail.remote()
+    # Wait for the producer to finish without consuming its streaming refs.
+    # This makes all yielded refs and the terminal completion ref available
+    # before the non-blocking DataOpTask pull loop starts.
+    try:
+        ray.get(generator._generator_ref)
+    except RayTaskError:
+        pass
+    else:
+        raise AssertionError("producer unexpectedly completed without its terminal failure")
+
     emitted_rows = []
     done_events = []
     metadata_refs = []
