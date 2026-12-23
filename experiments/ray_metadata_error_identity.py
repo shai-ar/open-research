@@ -19,6 +19,10 @@ from urllib.request import urlopen
 
 BASE_COMMIT = "85a0b259cea3e7b14a1596f6c0781b0bc28154f1"
 CANDIDATE_COMMIT = "e2ef133729ff5a3c6979776b2c2646e9c882e89a"
+SOURCE_PATHS = {
+    "physical_operator.py": "python/ray/data/_internal/execution/interfaces/physical_operator.py",
+    "metadata_fetcher.py": "python/ray/data/_internal/execution/metadata_fetcher.py",
+}
 PINS = {
     "physical_operator.py": (
         "204257d151e532cceaae5956e9a3c68cd79990fa",
@@ -53,7 +57,7 @@ def prepare(variant: str) -> None:
         raise AssertionError(f"expected base wheel {BASE_COMMIT}, got {ray.__commit__}")
     package = Path(importlib.util.find_spec("ray").origin).parent.parent
     for name, (base_sha, candidate_sha) in PINS.items():
-        relative = f"python/ray/data/_internal/execution/{name}"
+        relative = SOURCE_PATHS[name]
         destination = package / relative.removeprefix("python/")
         current = destination.read_bytes()
         if blob_sha(current) != base_sha:
