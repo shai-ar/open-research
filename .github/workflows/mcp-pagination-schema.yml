@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: modelcontextprotocol/python-sdk
-          ref: cd8cbdc11b0e4cde4e893850a42bc91c776c012b
+          ref: 8472c8a24364fe3015cae5948de5f58904edd708
           path: upstream-mcp
           fetch-depth: 0
           persist-credentials: false
@@ -32,7 +32,7 @@ jobs:
           enable-cache: false
       - name: Verify immutable checkout and session source blob
         run: |
-          test "$(git -C upstream-mcp rev-parse HEAD)" = "cd8cbdc11b0e4cde4e893850a42bc91c776c012b"
+          test "$(git -C upstream-mcp rev-parse HEAD)" = "8472c8a24364fe3015cae5948de5f58904edd708"
           test "$(git -C upstream-mcp hash-object src/mcp/client/session.py)" = "dc3abf1ea28cf7adb5282edb5d9ab4f76d3c218e"
       - name: Install exact upstream locked runtime
         working-directory: upstream-mcp
