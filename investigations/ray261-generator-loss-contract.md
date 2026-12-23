@@ -37,7 +37,7 @@ Exact validation: [Ray generator contract 50931054005](https://github.com/shai-a
 
 ## Interpretation and limitations
 
-The new executor-dispatch case is designed to establish whether the two exception types are actually separated by `process_completed_tasks()` and whether the reconstruction handler is invoked. It spies on the handler rather than executing the full lineage plan. It does **not** prove that every physical worker loss follows this route, successful plan execution, exact-once replay, resource release, or backpressure recovery. CI results must be checked before treating the added assertion as validated. The prior physical-loss experiment remains a failed acceptance gate.
+The joint-failure executor case passed on code head `1126d7e130241743c6289ae9a31f9ee04d58fd8f`: [Ray generator contract 51424312281](https://github.com/shai-ar/open-research/actions/runs/51424312281), [Research 51424312417](https://github.com/shai-ar/open-research/actions/runs/51424312417), and [Workspace 51424312383](https://github.com/shai-ar/open-research/actions/runs/51424312383) all passed. A later report-string-only code change is being checked separately. The test spies on the reconstruction handler rather than executing the full lineage plan. It does **not** prove that every physical worker loss follows this route, successful plan execution, exact-once replay, resource release, or backpressure recovery. The prior physical-loss experiment remains a failed acceptance gate.
 
 ## Root cause and candidate correction
 
