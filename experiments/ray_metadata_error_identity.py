@@ -159,6 +159,15 @@ def run_fetcher_case(mode: str) -> dict:
                 )
             except RayTaskError as error:
                 surfaced = error
+                if mode != "inline":
+                    # Preserve the earlier deferred pair after the synchronous
+                    # size-fallback path surfaces the later producer error.
+                    fetcher.submit("producer", [task])
+                    while time.monotonic() < deadline and not emitted_rows:
+                        failures.extend(fetcher.emit_ready())
+                        failures.extend(fetcher.fire_done_callbacks())
+                        time.sleep(0.01)
+                    break
 
             # The executor submits deferred metadata on every scheduling pass,
             # including after a synchronous fallback surfaces a later error.
