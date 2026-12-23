@@ -322,9 +322,9 @@ def main():
             "object_lost_control_case": run_object_lost_control_case(),
             "executor_routing_case": run_executor_routing_case(),
             "conclusion": (
-                "The terminal generator completion ref is consumed as metadata and surfaces "
-                "a generic task error; the StopIteration/ObjectLostError control reaches the "
-                "lineage-capable exception path."
+                "A terminal generator error masks an independently injected pending-block "
+                "ObjectLostError because DataOpTask does not probe that block; a direct "
+                "pending-block ObjectLostError reaches the executor lineage handler."
             ),
             "limitations": [
                 "Deterministic fake Core stream; no physical worker or node loss.",
