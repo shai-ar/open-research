@@ -195,9 +195,18 @@ def run_executor_routing_case():
     terminal_state = FakeOpState(terminal_op)
     terminal_tracker = SimpleNamespace(num_object_reconstruction_attempts=0)
 
+    terminal_block_probe_reads = []
+
     def terminal_get(ref, *args, **kwargs):
         if ref == generator_ref:
             raise RuntimeError("simulated terminal producer failure")
+        if ref == block_ref:
+            # Model the important joint-failure case: the generator completion
+            # ref reports a producer/system failure while the already-yielded
+            # block is independently unavailable. Current DataOpTask does not
+            # inspect this ref when metadata fetch fails.
+            terminal_block_probe_reads.append(ref.hex())
+            raise ObjectLostError(ref.hex(), None, "")
         return original_get(ref, *args, **kwargs)
 
     original_get = ray.get
@@ -226,6 +235,11 @@ def run_executor_routing_case():
         )
     if replay_calls or terminal_tracker.num_object_reconstruction_attempts != 0:
         raise AssertionError("generic terminal task error incorrectly entered lineage replay")
+    if terminal_block_probe_reads:
+        raise AssertionError(
+            "baseline must expose that DataOpTask never probes the pending block "
+            "after terminal metadata-fetch failure"
+        )
 
     # Control: a tracked task whose pending block itself raises ObjectLostError
     # must enter the executor's dedicated reconstruction handler exactly once.
@@ -275,6 +289,8 @@ def run_executor_routing_case():
             "executor_errors": terminal_errors,
             "lineage_replay_calls": 0,
             "reconstruction_attempts": terminal_tracker.num_object_reconstruction_attempts,
+            "pending_block_probe_reads": len(terminal_block_probe_reads),
+            "pending_block_fault_injected": "ObjectLostError",
         },
         "pending_block_object_lost_control": {
             "executor_errors": lost_errors,
@@ -283,9 +299,10 @@ def run_executor_routing_case():
             "replay_handler_received_originating_task": True,
         },
         "conclusion": (
-            "The real process_completed_tasks dispatcher does not route the terminal "
-            "generator error into lineage replay, but does route ObjectLostError from "
-            "the pending block of a tracked DataOpTask into the reconstruction handler."
+            "The real dispatcher routes a terminal generator error as an ordinary task "
+            "error even when the pending block is independently unavailable; it does "
+            "route ObjectLostError when that exception is directly raised by the block "
+            "read. This isolates the missing classification edge."
         ),
     }
 
