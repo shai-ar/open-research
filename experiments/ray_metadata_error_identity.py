@@ -18,7 +18,7 @@ import time
 from urllib.request import urlopen
 
 BASE_COMMIT = "85a0b259cea3e7b14a1596f6c0781b0bc28154f1"
-CANDIDATE_COMMIT = "e2ef133729ff5a3c6979776b2c2646e9c882e89a"
+CANDIDATE_COMMIT = "088ae864edce86ef096cafb5f028bf3cfe14a3f1"
 SOURCE_PATHS = {
     "physical_operator.py": "python/ray/data/_internal/execution/interfaces/physical_operator.py",
     "metadata_fetcher.py": "python/ray/data/_internal/execution/metadata_fetcher.py",
@@ -26,7 +26,7 @@ SOURCE_PATHS = {
 PINS = {
     "physical_operator.py": (
         "204257d151e532cceaae5956e9a3c68cd79990fa",
-        "f3d8ca9f1b4d84b16635817b40d9fb544b4698b6",
+        "ddab55c7e02c82b7245296347675c3683323d12d",
     ),
     "metadata_fetcher.py": (
         "7050324502f23e1abeb9991a819ca57720315e89",
