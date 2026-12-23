@@ -85,7 +85,10 @@ def run_fetcher_case(mode: str) -> dict:
     import pyarrow as pa
     import ray
     from ray.data._internal.execution.block_ref_counter import BlockRefCounter
-    from ray.data._internal.execution.interfaces.physical_operator import DataOpTask
+    from ray.data._internal.execution.interfaces.physical_operator import (
+        DataOpTask,
+        TaskPullRequest,
+    )
     from ray.data._internal.execution.metadata_fetcher import (
         InlineMetadataFetcher,
         ThreadedMetadataFetcher,
@@ -149,7 +152,9 @@ def run_fetcher_case(mode: str) -> dict:
     fetcher.start()
     try:
         try:
-            task.on_data_ready(max_bytes_to_read=None, metadata_fetcher=fetcher)
+            task.on_data_ready(
+                max_to_read=TaskPullRequest.inf(), metadata_fetcher=fetcher
+            )
         except RayTaskError as error:
             surfaced = error
 
