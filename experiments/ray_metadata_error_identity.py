@@ -37,7 +37,7 @@ VARIANT = None
 
 
 def blob_sha(data: bytes) -> str:
-    return hashlib.sha1(f"blob {len(data)}\\0".encode() + data).hexdigest()
+    return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
 
 
 def source(repo: str, commit: str, path: str, expected: str) -> bytes:
