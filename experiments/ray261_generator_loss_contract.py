@@ -7,6 +7,7 @@ claim successful Data lineage reconstruction.
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import ray
@@ -14,6 +15,7 @@ from ray._private.object_ref_generator import ObjectRefGenerator
 from ray.data._internal.execution.block_ref_counter import BlockRefCounter
 from ray.data._internal.execution.interfaces.physical_operator import DataOpTask
 from ray.data._internal.execution.metadata_fetcher import InlineMetadataFetcher
+from ray.data._internal.execution import streaming_executor_state
 from ray.exceptions import ObjectLostError, ObjectRefStreamEndOfStreamError
 
 EXPECTED_VERSION = "2.61.0"
@@ -144,6 +146,167 @@ def run_object_lost_control_case():
     raise AssertionError("StopIteration control did not propagate ObjectLostError")
 
 
+
+class FakePhysicalOperator:
+    """Small executor-facing operator shell for process_completed_tasks."""
+
+    name = "MapBatches(produce)"
+
+    def __init__(self, task):
+        self._task = task
+
+    def get_active_tasks(self):
+        return [self._task]
+
+    def notify_in_task_output_backpressure(self, in_backpressure, policy):
+        return None
+
+    def has_next(self):
+        return False
+
+
+class FakeOpState:
+    def __init__(self, op):
+        self.op = op
+
+
+def run_executor_routing_case():
+    """Drive both DataOpTask outcomes through the real executor dispatcher.
+
+    The reconstruction function is spied rather than executed: this test proves
+    whether the exception reaches the Data-owned replay entry point, not whether
+    a complete lineage plan can be rebuilt.
+    """
+    replay_calls = []
+
+    # A terminal generator-task error after a yielded block is surfaced as a
+    # generic metadata-fetch exception. The executor must count it as an error,
+    # not misclassify it as an ObjectLostError replay request.
+    block_ref = ray.put(b"terminal-error block")
+    generator_ref = ray.put("terminal task error")
+    generator = ObjectRefGenerator(
+        generator_ref, FakeWorker(FakeCoreWorker(block_ref, generator_ref))
+    )
+    terminal_task = DataOpTask(
+        2, generator, BlockRefCounter(), "producer",
+        operator_name="MapBatches(produce)", lineage_task_id="producer:2",
+    )
+    terminal_op = FakePhysicalOperator(terminal_task)
+    terminal_state = FakeOpState(terminal_op)
+    terminal_tracker = SimpleNamespace(num_object_reconstruction_attempts=0)
+
+    terminal_block_probe_reads = []
+
+    def terminal_get(ref, *args, **kwargs):
+        if ref == generator_ref:
+            raise RuntimeError("simulated terminal producer failure")
+        if ref == block_ref:
+            # Model the important joint-failure case: the generator completion
+            # ref reports a producer/system failure while the already-yielded
+            # block is independently unavailable. Current DataOpTask does not
+            # inspect this ref when metadata fetch fails.
+            terminal_block_probe_reads.append(ref.hex())
+            raise ObjectLostError(ref.hex(), None, "")
+        return original_get(ref, *args, **kwargs)
+
+    original_get = ray.get
+    with (
+        patch("ray.wait", return_value=([generator], [])),
+        patch("ray.get", side_effect=terminal_get),
+        patch.object(
+            streaming_executor_state,
+            "_reconstruct_lost_object",
+            side_effect=lambda *args: replay_calls.append(args),
+        ),
+    ):
+        terminal_errors = streaming_executor_state.process_completed_tasks(
+            {terminal_op: terminal_state},
+            [],
+            -1,
+            SimpleNamespace(should_unblock=lambda op: False,
+                           notify_release_emitted=lambda op: None),
+            InlineMetadataFetcher(),
+            terminal_tracker,
+        )
+
+    if terminal_errors != 1:
+        raise AssertionError(
+            f"terminal generator error should be counted once, got {terminal_errors}"
+        )
+    if replay_calls or terminal_tracker.num_object_reconstruction_attempts != 0:
+        raise AssertionError("generic terminal task error incorrectly entered lineage replay")
+    if terminal_block_probe_reads:
+        raise AssertionError(
+            "baseline must expose that DataOpTask never probes the pending block "
+            "after terminal metadata-fetch failure"
+        )
+
+    # Control: a tracked task whose pending block itself raises ObjectLostError
+    # must enter the executor's dedicated reconstruction handler exactly once.
+    lost_block_ref = ray.put(b"lost producer block")
+    lost_generator = StopBeforeMetadata(lost_block_ref)
+    lost_task = DataOpTask(
+        3, lost_generator, BlockRefCounter(), "producer",
+        operator_name="MapBatches(produce)", lineage_task_id="producer:3",
+    )
+    lost_op = FakePhysicalOperator(lost_task)
+    lost_state = FakeOpState(lost_op)
+    lost_tracker = SimpleNamespace(num_object_reconstruction_attempts=0)
+
+    def lost_get(ref, *args, **kwargs):
+        if ref == lost_block_ref:
+            raise ObjectLostError(lost_block_ref.hex(), None, "")
+        raise AssertionError(f"unexpected ray.get for {ref!r}")
+
+    with (
+        patch("ray.wait", return_value=([lost_generator], [])),
+        patch("ray.get", side_effect=lost_get),
+        patch.object(
+            streaming_executor_state,
+            "_reconstruct_lost_object",
+            side_effect=lambda *args: replay_calls.append(args),
+        ),
+    ):
+        lost_errors = streaming_executor_state.process_completed_tasks(
+            {lost_op: lost_state},
+            [],
+            -1,
+            SimpleNamespace(should_unblock=lambda op: False,
+                           notify_release_emitted=lambda op: None),
+            InlineMetadataFetcher(),
+            lost_tracker,
+        )
+
+    if lost_errors != 0:
+        raise AssertionError(f"ObjectLostError replay control counted as an error: {lost_errors}")
+    if len(replay_calls) != 1 or replay_calls[0][3] is not lost_task:
+        raise AssertionError("ObjectLostError did not reach the executor replay handler once")
+    if lost_tracker.num_object_reconstruction_attempts != 1:
+        raise AssertionError("executor did not increment the reconstruction-attempt counter")
+
+    return {
+        "terminal_generator_error": {
+            "executor_errors": terminal_errors,
+            "lineage_replay_calls": 0,
+            "reconstruction_attempts": terminal_tracker.num_object_reconstruction_attempts,
+            "pending_block_probe_reads": len(terminal_block_probe_reads),
+            "pending_block_fault_injected": "ObjectLostError",
+        },
+        "pending_block_object_lost_control": {
+            "executor_errors": lost_errors,
+            "lineage_replay_calls": len(replay_calls),
+            "reconstruction_attempts": lost_tracker.num_object_reconstruction_attempts,
+            "replay_handler_received_originating_task": True,
+        },
+        "conclusion": (
+            "The real dispatcher routes a terminal generator error as an ordinary task "
+            "error even when the pending block is independently unavailable; it does "
+            "route ObjectLostError when that exception is directly raised by the block "
+            "read. This isolates the missing classification edge."
+        ),
+    }
+
+
 def main():
     if ray.__version__ != EXPECTED_VERSION or ray.__commit__ != EXPECTED_COMMIT:
         raise SystemExit(
@@ -157,14 +320,15 @@ def main():
             "ray_commit": ray.__commit__,
             "terminal_generator_error_case": run_terminal_generator_error_case(),
             "object_lost_control_case": run_object_lost_control_case(),
+            "executor_routing_case": run_executor_routing_case(),
             "conclusion": (
-                "The terminal generator completion ref is consumed as metadata and surfaces "
-                "a generic task error; the StopIteration/ObjectLostError control reaches the "
-                "lineage-capable exception path."
+                "A terminal generator error masks an independently injected pending-block "
+                "ObjectLostError because DataOpTask does not probe that block; a direct "
+                "pending-block ObjectLostError reaches the executor lineage handler."
             ),
             "limitations": [
                 "Deterministic fake Core stream; no physical worker or node loss.",
-                "Demonstrates DataOpTask exception routing, not successful Data lineage replay.",
+                "Exercises real process_completed_tasks exception routing with the reconstruction handler spied, not executed.",
                 "No upstream source was modified.",
             ],
         }
