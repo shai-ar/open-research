@@ -122,6 +122,128 @@
         "updated_at": "2026-12-21T14:23:27Z",
         "assigned": false
       }
+    ],
+    "vllm-project/vllm": [
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77160",
+        "title": "[Tracking][Help Wanted] Zero overhead for OffloadingConnector",
+        "updated_at": "2026-12-23T21:14:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/74312",
+        "title": "[Usage]: Recommended Kubernetes readiness and liveness probes for verifying actual inference health",
+        "updated_at": "2026-12-23T20:07:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72871",
+        "title": "[RFC]: Tracker for mm_device_do_normalize model support",
+        "updated_at": "2026-12-23T19:44:56Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/52594",
+        "title": "[Bug]: muse_glimmer cannot combine reasoning with structured outputs \u2014 schema is silently skipped when enable_in_reasoning=False",
+        "updated_at": "2026-12-23T19:43:52Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/60986",
+        "title": "[RFC]: Scheduler-owned KV transfer obligations: release blocks only after both recv and send complete",
+        "updated_at": "2026-12-23T19:43:09Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/67982",
+        "title": "[Performance]: FA4 on SM90 under-splits the keys of varlen calls whose rows differ in length",
+        "updated_at": "2026-12-23T19:42:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77303",
+        "title": "[Bug]: A chat request with `sanitize_control_tokens` gets HTTP 400, and a tokenizer_config.json default for it is not applied",
+        "updated_at": "2026-12-23T19:35:03Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75715",
+        "title": "[RFC]: KV Cache Manager overhaul",
+        "updated_at": "2026-12-23T19:19:02Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77297",
+        "title": "[Bug]: `SimpleCPUOffloadConnector` crashes at startup when all layers use a sliding window (Mistral-7B-v0.1, Phi-3-mini, StarCoder2)",
+        "updated_at": "2026-12-23T19:10:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77296",
+        "title": "[Bug]:  seed_oss tool parser drops leading and trailing newlines from string arguments",
+        "updated_at": "2026-12-23T19:10:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73922",
+        "title": "[Bug]: DCP 2 + ngram spec decode + TRITON_MLA: wrong tokens (repeated draft tokens) even with --enforce-eager; with CUDA graphs it fails at start (max_query_len <= reorder_batch_threshold)",
+        "updated_at": "2026-12-23T18:39:33Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77269",
+        "title": "[Feature]: Support GLM-5.4 DFlash2 and DSpark speculative decoding with expanded-loop auxiliary hidden states",
+        "updated_at": "2026-12-23T18:39:02Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75779",
+        "title": "[Bug] Muse reasoning parser: `response_format` / structured outputs silently ignored for plain answers (reasoning never \"ends\" without a tool call)",
+        "updated_at": "2026-12-23T18:21:03Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75894",
+        "title": "[Bug]: DFlash-2 speculative decoding disables sliding-window KV eviction for Muse Glimmer 1.5 \u2014 KV capacity drops 14.2x -> ~2x at 1M context",
+        "updated_at": "2026-12-23T18:14:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77272",
+        "title": "[Bug]: functiongemma tool parser drops streamed text that arrives in the same delta as `<start_function_call>`",
+        "updated_at": "2026-12-23T18:13:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77190",
+        "title": "[Bug][KV Offload]: `OffloadingEventsTracker` hardcodes `extra_keys=None` on self-describing `BlockStored` events, dropping `cache_salt`, LoRA, MM, and `prompt_embeds` keys",
+        "updated_at": "2026-12-23T18:11:16Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/65543",
+        "title": "[RFC]: Persistent per-request state on the KV cache state layer, with input-driven streams",
+        "updated_at": "2026-12-23T18:02:27Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/72851",
+        "title": "[Feature]: Native Qwen4 tokenizer",
+        "updated_at": "2026-12-23T17:41:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77210",
+        "title": "[Bug]: Rust frontend returns Llama 3.3 70B tool calls as plain content with `llama3_json`",
+        "updated_at": "2026-12-23T17:24:41Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77140",
+        "title": "[Bug]: DeepSeek-V4.1-Flash on 8x RTX 6000D (SM120): silent engine hang \u2014 all GPUs spinning at 100% util / ~97W, no Xid; persists across v0.34 -> v0.35 and FlashInfer 0.7.3 -> 0.7.6",
+        "updated_at": "2026-12-23T17:13:02Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
