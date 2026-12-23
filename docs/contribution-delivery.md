@@ -74,3 +74,10 @@ PR #74 revision `6c5db61b4417ab03cda7ebe7788d831cf8f57232` registers a valid emp
 ## Rolling snapshot — 2026-12-23 09:15 UTC
 
 Recomputed from immutable first-delivery timestamps in `docs/contribution-delivery.jsonl`: **4/63 verified scopes (0 merged, 4 draft/review-ready; shortfall 59)** in the trailing 24 hours. Active scopes: #71, #73, #74 and #75. #68 has aged out of the window; PR #74's latest exact-head verification is `6c5db61b4417ab03cda7ebe7788d831cf8f57232` with SDK [51295191075](https://github.com/shai-ar/open-research/actions/runs/51295191075), Research [51295191064](https://github.com/shai-ar/open-research/actions/runs/51295191064) and Workspace [51295191103](https://github.com/shai-ar/open-research/actions/runs/51295191103) passing. The #74 revision preserves its original delivery timestamp and is not counted twice. PR #72 and ledger/README maintenance are not contribution scopes. This is repository evidence, not GitHub profile graph eligibility.
+
+
+## Release compatibility update — 2026-12-23 22:12 UTC
+
+[PR #83](https://github.com/shai-ar/open-research/pull/83) verifies the page-two output-schema guard against the released MCP Python SDK v2.4.1, immutable commit `8472c8a24364fe3015cae5948de5f58904edd708`, and `session.py` blob `dc3abf1ea28cf7adb5282edb5d9ab4f76d3c218e`. All five in-memory client/server regression tests passed on the frozen release environment. Exact-head Research [51450346695](https://github.com/shai-ar/open-research/actions/runs/51450346695) and Workspace [51450346697](https://github.com/shai-ar/open-research/actions/runs/51450346697) passed. This is a new release-compatibility scope; the caller guard remains serial-session-only and does not implement a native SDK fix.
+
+The 24-hour snapshot at `2026-12-23T22:12:25Z` is **9/63 scopes (6 merged, 3 open; shortfall 54)**: #73, #74, #75, #76, #78, #79, #80, #81 and #83. PR #82 is a revision of the existing #80 identity scope; #72 remains ledger/README maintenance and is not counted. Recompute from immutable first-delivery timestamps with `python3 tools/contribution_ledger.py`.
