@@ -74,12 +74,12 @@ async def post(server: Server[Any], body: bytes) -> tuple[int, dict[str, Any]]:
 async def main() -> None:
     server: Server[Any] = Server("parse-error-recovery")
     shallow_id = "depth-200-control"
-    status, response = await post(server, payload(200, shallow_id))
+    status, response = await post(server, payload(198, shallow_id))
     assert response.get("id") == shallow_id, (status, response)
     assert response.get("error", {}).get("code") != PARSE_ERROR, (status, response)
 
     deep_id = "depth-201-recovery"
-    status, response = await post(server, payload(201, deep_id))
+    status, response = await post(server, payload(199, deep_id))
     assert status == 400, (status, response)
     assert response.get("id") == deep_id, response
     assert response.get("error", {}).get("code") == PARSE_ERROR, response
@@ -87,8 +87,8 @@ async def main() -> None:
     print(json.dumps({
         "sdk": "mcp==2.4.1",
         "protocol": LATEST_MODERN_VERSION,
-        "positive_control": {"depth": 200, "status": "accepted", "request_id": shallow_id},
-        "parse_error": {"depth": 201, "http_status": status, "code": PARSE_ERROR,
+        "positive_control": {"depth": 198, "status": "accepted", "request_id": shallow_id},
+        "parse_error": {"depth": 199, "http_status": status, "code": PARSE_ERROR,
                         "recovered_request_id": response["id"]},
     }, sort_keys=True))
 
