@@ -28,7 +28,7 @@ The script uses the real `ObjectRefGenerator._next_sync`, `DataOpTask.on_data_re
 
 ## Exact-head observation
 
-At head `9b0d4e55196d9a8d8104fb20b742bc8743d62dd3`, the earlier pinned Ray 2.61.0 CI run passed the original two DataOpTask-level cases. The new executor-dispatch case is pending CI on the follow-up branch. The original run emitted:
+At head `9b0d4e55196d9a8d8104fb20b742bc8743d62dd3`, the earlier pinned Ray 2.61.0 CI run passed the original two DataOpTask-level cases. The executor-dispatch case passed on exact PR head `45f7e29f907e436851dd1dbeefab74c8aa56a011`. The exact-head runs were [Ray generator contract 51423664030](https://github.com/shai-ar/open-research/actions/runs/51423664030), [Research 51423664048](https://github.com/shai-ar/open-research/actions/runs/51423664048), and [Workspace 51423664035](https://github.com/shai-ar/open-research/actions/runs/51423664035). The new executor case emitted `terminal_generator_error.executor_errors=1`, `lineage_replay_calls=0`, `reconstruction_attempts=0`; the pending-block ObjectLost control emitted `executor_errors=0`, `lineage_replay_calls=1`, `reconstruction_attempts=1`, and confirmed the handler received the originating task. The original run emitted:
 
 - Terminal-error case: `stream_next_result=terminal_generator_ref`, `metadata_fetch_exception=RuntimeError`, `pending_block_ref_retained=true`, `lineage_task_tracked=true`, `lineage_replay_entry=not reached by DataOpTask`.
 - Control case: `stream_next_result=StopIteration`, `pending_block_read=ObjectLostError`, `lineage_task_tracked=true`, `lineage_replay_entry=executor can receive ObjectLostError`.
