@@ -63,6 +63,7 @@ async def post(server: Server[Any], body: bytes) -> tuple[int, dict[str, Any]]:
             (b"host", b"127.0.0.1"),
             (b"content-type", b"application/json"),
             (b"accept", b"application/json"),
+            (b"mcp-method", b"tools/list"),
             (MCP_PROTOCOL_VERSION_HEADER.lower().encode(), LATEST_MODERN_VERSION.encode()),
         ],
         "client": ("127.0.0.1", 12345),
