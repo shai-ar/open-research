@@ -111,16 +111,6 @@ def run_fetcher_case(mode: str) -> dict:
         raise ValueError("producer failed after yielding second block")
 
     generator = pair_then_fail.remote()
-    # Wait for the producer to finish without consuming its streaming refs.
-    # This makes all yielded refs and the terminal completion ref available
-    # before the non-blocking DataOpTask pull loop starts.
-    try:
-        ray.get(generator._generator_ref)
-    except RayTaskError:
-        pass
-    else:
-        raise AssertionError("producer unexpectedly completed without its terminal failure")
-
     emitted_rows = []
     done_events = []
     metadata_refs = []
@@ -161,26 +151,28 @@ def run_fetcher_case(mode: str) -> dict:
     failures = []
     fetcher.start()
     try:
-        try:
-            task.on_data_ready(
-                max_to_read=TaskPullRequest.inf(), metadata_fetcher=fetcher
-            )
-        except RayTaskError as error:
-            surfaced = error
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            try:
+                task.on_data_ready(
+                    max_to_read=TaskPullRequest.inf(), metadata_fetcher=fetcher
+                )
+            except RayTaskError as error:
+                surfaced = error
 
-        if mode != "inline":
-            # Flush any valid earlier pair even when a synchronous fallback
-            # raises on a later completion ref. The executor owns this submit
-            # boundary after on_data_ready returns/raises.
-            fetcher.submit("producer", [task])
-            deadline = time.monotonic() + 10
-            while time.monotonic() < deadline:
+            # The executor submits deferred metadata on every scheduling pass,
+            # including after a synchronous fallback surfaces a later error.
+            if mode != "inline":
+                fetcher.submit("producer", [task])
                 failures.extend(fetcher.emit_ready())
                 failures.extend(fetcher.fire_done_callbacks())
-                if task.has_finished or (surfaced is not None and emitted_rows):
-                    break
-                time.sleep(0.01)
 
+            if task.has_finished or (surfaced is not None and (mode == "inline" or emitted_rows)):
+                break
+            time.sleep(0.01)
+
+        if mode != "inline" and not task.has_finished and surfaced is None:
+            raise TimeoutError(f"{mode}: producer task did not finish")
         if len(metadata_refs) < 2:
             raise AssertionError(f"{mode}: expected valid metadata plus terminal metadata ref")
         terminal_ref = metadata_refs[-1]
