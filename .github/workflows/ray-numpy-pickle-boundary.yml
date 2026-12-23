@@ -5,6 +5,7 @@ on:
       - experiments/ray_numpy_pickle_boundary.py
       - .github/workflows/ray-numpy-pickle-boundary.yml
       - investigations/ray-numpy-pickle-boundary.md
+      - docs/contribution-delivery.jsonl
   workflow_dispatch:
 permissions:
   contents: read
