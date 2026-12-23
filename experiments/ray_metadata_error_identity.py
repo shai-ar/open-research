@@ -144,12 +144,17 @@ def run_fetcher_case(mode: str) -> dict:
         except RayTaskError as error:
             surfaced = error
 
-        if mode != "inline" and surfaced is None:
+        if mode != "inline":
+            # Flush any valid earlier pair even when a synchronous fallback
+            # raises on a later completion ref. The executor owns this submit
+            # boundary after on_data_ready returns/raises.
             fetcher.submit("producer", [task])
             deadline = time.monotonic() + 10
-            while time.monotonic() < deadline and not task.has_finished:
+            while time.monotonic() < deadline:
                 failures.extend(fetcher.emit_ready())
                 failures.extend(fetcher.fire_done_callbacks())
+                if task.has_finished or (surfaced is not None and emitted_rows):
+                    break
                 time.sleep(0.01)
 
         if len(metadata_refs) < 2:
