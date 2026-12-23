@@ -366,7 +366,129 @@
         "updated_at": "2026-12-22T07:02:38Z",
         "assigned": false
       }
+    ],
+    "pytorch/pytorch": [
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209571",
+        "title": "[ATen/CPU] slow_conv2d_backward_weight_out_cpu_template omits input.contiguous(memory_format), silently corrupting weight.grad on channels_last CPU conv2d",
+        "updated_at": "2026-12-23T21:02:24Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210977",
+        "title": "[CUDA] torch.bmm with contraction size 1 does not compare the batch sizes and reads past the end of the smaller tensor (since 2.13)",
+        "updated_at": "2026-12-23T20:57:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/191005",
+        "title": "Add weight distribution visualization examples to initialization documentation",
+        "updated_at": "2026-12-23T20:53:05Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/195547",
+        "title": "\u2602\ufe0f Missing shape checks result in out-of-bounds access of Tensor data",
+        "updated_at": "2026-12-23T20:52:02Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210248",
+        "title": " CI jobs failing to download from GitHub: 429s in \"Set up job\", SSL timeouts in checkout",
+        "updated_at": "2026-12-23T20:48:49Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/207629",
+        "title": "[inductor][CPU] CppMicroGemmWoQInt4Avx512 silently produces wrong results when ATen CPU capability is not AVX512",
+        "updated_at": "2026-12-23T20:48:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210344",
+        "title": "[Inductor][CPU] Silent 100% NaN gradients in bf16/fp16 amax/amin backward when fused with rematerialized hardswish(hardtanh(...))",
+        "updated_at": "2026-12-23T20:48:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/204474",
+        "title": "torch._weight_int8pack_mm segfaults on the CPU for bfloat16 inputs when K is not a multiple of 16 (AVX2, Linux)",
+        "updated_at": "2026-12-23T20:44:42Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209763",
+        "title": "`make_fx` called inside `torch.func.grad` returns a graph whose output is a constant",
+        "updated_at": "2026-12-23T20:38:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210447",
+        "title": "[FakeTensor] Pointwise ops on ambiguous (1, 1, H, W) channels_last tensors diverge from Eager strides, crashing torch.export and torch.compile on cat(...).view(...)",
+        "updated_at": "2026-12-23T20:33:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210544",
+        "title": "[DTensor][dynamic shapes] torch.compile fails with a SymInt proxy cycle when tracing F.pad on a replicated DTensor",
+        "updated_at": "2026-12-23T20:32:42Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/163189",
+        "title": "[export] Silent fake tensor leakage when doing buffer mutation",
+        "updated_at": "2026-12-23T20:28:21Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210883",
+        "title": "`_foreach_zero_` and `_foreach_lerp_` (scalar weight) don't bump the version counter on CUDA: silent wrong gradients",
+        "updated_at": "2026-12-23T20:27:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209659",
+        "title": "[CPU][AdamW] Identical FP32 elements get different second moments in the vector loop and scalar tail on macOS arm64",
+        "updated_at": "2026-12-23T20:27:42Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/206381",
+        "title": "[inductor] unique_consecutive with negative dim (dim=-1): fake kernel returns the wrong shape, compiled call fails \"wrong number of dimensions\"",
+        "updated_at": "2026-12-23T20:26:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/207174",
+        "title": "[torch.compile] A user Triton kernel's write to an input of a torch.cond branch or nested_compile_region is silently dropped",
+        "updated_at": "2026-12-23T20:24:48Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/207752",
+        "title": "[Bug] HigherOrderOperator has no default fallthrough for DispatchKey.AutocastPrivateUse1",
+        "updated_at": "2026-12-23T20:23:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209350",
+        "title": "functionalize maps _fused_moving_avg_obs_fq_helper.out outputs to the wrong functional returns",
+        "updated_at": "2026-12-23T20:22:42Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210971",
+        "title": "SGD(fused=True) with momentum crashes when a parameter gets its first gradient after the first step",
+        "updated_at": "2026-12-23T20:05:27Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209615",
+        "title": "`Tensor.numpy()` inside `torch.func.functionalize` silently returns wrong values",
+        "updated_at": "2026-12-23T19:17:16Z",
+        "assigned": false
+      }
     ]
   },
-  "complete": false
+  "complete": true
 }
