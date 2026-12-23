@@ -244,6 +244,128 @@
         "updated_at": "2026-12-23T17:13:02Z",
         "assigned": false
       }
+    ],
+    "ray-project/ray": [
+      {
+        "url": "https://github.com/ray-project/ray/issues/69342",
+        "title": "[Dashboard] JobAgent blocking file I/O runs on the DashboardAgent event loop and can cause 504s under load",
+        "updated_at": "2026-12-23T19:02:48Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69343",
+        "title": "[Core] Raylet eagerly installs runtime_env for already-dead jobs during recovery",
+        "updated_at": "2026-12-23T19:02:45Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69262",
+        "title": "[Core] Python 3.14: actor creation fails across Python patch releases because actor-method signatures are pickled by value with `annotationlib.ForwardRef`",
+        "updated_at": "2026-12-23T18:06:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69226",
+        "title": "[core] Measure the CPU and memory each task uses: tracking issue",
+        "updated_at": "2026-12-23T15:49:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69334",
+        "title": "[Train] Elastic run never starts when other actors use part of the cluster, although `min_workers` fit",
+        "updated_at": "2026-12-23T13:02:58Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69336",
+        "title": "[Core] DataClient: _reconnect_channel() erases close() shutdown sentinel (permanent hang) and _check_shutdown() breaks with self.lock: protocol (RuntimeError: release unlocked lock)",
+        "updated_at": "2026-12-23T13:02:55Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69330",
+        "title": "[Question] How do you handle authorization for Daft workloads on Ray in a multimodal data lake?",
+        "updated_at": "2026-12-23T07:03:05Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69331",
+        "title": "JavaCPP translation of Ray 2.53.0 C++ API available for review (bytedeco/ray-java)",
+        "updated_at": "2026-12-23T07:03:02Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/62480",
+        "title": "[Serve][LLM] SGLangServer multi-replica support",
+        "updated_at": "2026-12-23T06:02:52Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68787",
+        "title": "[Core][C++] Support streaming generators in the C++ SDK",
+        "updated_at": "2026-12-23T02:12:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/67446",
+        "title": "[Core] Python worker fork server",
+        "updated_at": "2026-12-22T23:57:54Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69179",
+        "title": "Trend-Aware Early Stopping Scheduler for Ray Tune",
+        "updated_at": "2026-12-22T22:47:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68102",
+        "title": "[Core] Actor handles from ray.get_actor drop max_pending_calls and enable_tensor_transport",
+        "updated_at": "2026-12-22T22:46:20Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69311",
+        "title": "[Serve] Documented, supported hook for async replica shutdown/teardown logic",
+        "updated_at": "2026-12-22T19:02:45Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68307",
+        "title": "[Data] Move all file readers to DataSource V2 and remove the old V1 readers",
+        "updated_at": "2026-12-22T18:06:28Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69301",
+        "title": "[Data] Disk shuffle teardown schedules cleanup tasks on non-participating nodes, causing unnecessary worker startup",
+        "updated_at": "2026-12-22T13:02:47Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69302",
+        "title": "[Data] Split Iceberg V2 tests into a dedicated suite",
+        "updated_at": "2026-12-22T13:02:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/67802",
+        "title": "[Core][Autoscaler][KubeRay] Autoscaler can't scale up worker groups with Neuron, Ascend NPU or MIG accelerators",
+        "updated_at": "2026-12-22T08:34:12Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69295",
+        "title": "[Serve][LLM] SGLangServer strips whitespace from non-streaming output",
+        "updated_at": "2026-12-22T07:02:41Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69297",
+        "title": "[Serve] New DeploymentHandle can hang forever if replicas change while it starts",
+        "updated_at": "2026-12-22T07:02:38Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
