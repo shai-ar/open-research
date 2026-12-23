@@ -60,8 +60,12 @@ def prepare(variant: str) -> None:
         relative = SOURCE_PATHS[name]
         destination = package / relative.removeprefix("python/")
         current = destination.read_bytes()
-        if blob_sha(current) != base_sha:
-            raise AssertionError(f"installed base wheel source mismatch: {name}")
+        actual_base_sha = blob_sha(current)
+        if actual_base_sha != base_sha:
+            raise AssertionError(
+                f"installed base wheel source mismatch: {name} path={destination} "
+                f"expected={base_sha} actual={actual_base_sha} ray_commit={ray.__commit__}"
+            )
         if variant == "candidate":
             candidate = source("zzchun/ray", CANDIDATE_COMMIT, relative, candidate_sha)
             destination.write_bytes(candidate)
