@@ -65,6 +65,8 @@ AI/ML systems, inference optimization, agentic AI and MCP, security, distributed
 
 ## Focused language research
 
+- [Deterministic MCP agent trajectory signals](docs/research/mcp-agent-trajectory-signals.md): PR #76 adds seven deterministic tests for observable no-progress, plan transitions and state progress. Exact-head Research/Workspace checks passed at `c23118234297b2b45c2f2f312d05b7cb744a2d0c`; the updated README requires fresh CI. The trace fixtures are synthetic and do not establish semantic correctness or production reliability.
+
 - [Rattle enterprise application analysis](docs/research/rattle-enterprise-applications.md): 45 candidate high-assurance components, proof boundaries, enterprise integration limits and a reproducible evaluation protocol. This is opportunity research only; Rattle remains an unaudited research preview and is not recommended for production use.
 
 ## Engineering status (2026-12-11)
@@ -160,3 +162,14 @@ The watchdog also performs a bounded serial catch-up (up to six slots or eight m
 [PR #34](https://github.com/shai-ar/open-research/pull/34) fixed immediate-absent readback after immutable publication. CI confirmed the bounded read-only retry, and post-merge [live canary](https://github.com/shai-ar/open-research/actions/runs/50522317686) verified one actual isolated write and zero duplicate writes despite two injected absent reads. The [watchdog](https://github.com/shai-ar/open-research/actions/runs/50522317706) independently recovered the December 19 17:12 Amsterdam slot; exact checkpoint and canonical report were verified on `research-state`. No schedules or token permissions changed. See the [runtime and recovery evidence](docs/runtime-recovery-2026-12-19.md) for precise limitations.
 
 [Rights and disclaimer](NOTICE.md) · [Security policy](SECURITY.md)
+
+## Stateless MCP reliability evidence (2026-12-22)
+
+Two reviewable internal proposals extend the MCP work from serial-session pagination guards to stateless transport and application-level authority:
+
+- [PR #67](https://github.com/shai-ar/open-research/pull/67) documents migration to the MCP `2026-07-28` stateless protocol and adds pinned Python SDK interoperability tests. Exact head `561e462a8e32384d5a7bcf0eba7b8ac49b0fa2ba` passed the MCP SDK interoperability workflow [51007516359](https://github.com/shai-ar/open-research/actions/runs/51007516359), Research [51007516366](https://github.com/shai-ar/open-research/actions/runs/51007516366), and Workspace [51007516351](https://github.com/shai-ar/open-research/actions/runs/51007516351). The two-process localhost proxy demonstrates independent worker routing for this fixture; it does not establish production load-balancer failover, principal authentication, durable state, lost-response recovery, or exactly-once effects.
+- [PR #68](https://github.com/shai-ar/open-research/pull/68) adds principal-bound application handles with in-memory and SQLite reference stores. Exact head `16d7587d971ab452644afa23409765578a1b61c3` passed handle contract [51121019664](https://github.com/shai-ar/open-research/actions/runs/51121019664), Research [51121019729](https://github.com/shai-ar/open-research/actions/runs/51121019729), and Workspace [51121019755](https://github.com/shai-ar/open-research/actions/runs/51121019755). These tests cover scoped access, revocation, expiry, persistence across store instances and concurrent SQLite writes; they do not prove distributed consensus, cross-region consistency, or exactly-once execution.
+
+Both PRs are open for independent human review. Green exact-head CI is not a merge or production-deployment claim.
+
+A useful next experiment is to separate four properties that are often conflated: stateless transport, explicit application-state handles, deterministic semantic verification, and idempotent side-effect commit. Narayan, Wajid and Agrawala's [arXiv:2612.16953v1](https://arxiv.org/abs/2612.16953), submitted 2026-12-10, reports that its MCP + deterministic execution-oracle + retry baseline also reaches zero false commitments (TCR 0.855), while full ACP reports TCR 0.900; schema-only verification does not. This author-reported preprint has not been independently reproduced here. Its ablation motivates a controlled comparison of oracle-gated stateless requests, typed recovery feedback, explicit handles and response-loss replay. The experiment should measure false commits, correct completion, duplicate effects, retries, token/call cost and p50/p95 latency with identical deterministic fixtures and seeds.
