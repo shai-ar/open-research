@@ -23,7 +23,7 @@ jobs:
           python-version: "3.13"
       - name: Install pinned MCP SDK release
         run: |
-          python -m pip install --disable-pip-version-check "mcp==2.4.1"
+          python -m pip install --disable-pip-version-check "mcp==2.4.1" "pydantic-core==2.41.5"
           python -m pip check
           python - <<'PY'
           from importlib.metadata import version
