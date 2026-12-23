@@ -17,7 +17,7 @@ from mcp_types import PARSE_ERROR
 from mcp_types.version import LATEST_MODERN_VERSION
 
 
-def payload(depth: int, request_id: str) -> bytes:
+def payload(depth: int, request_id: str | int) -> bytes:
     value: Any = 0
     for _ in range(depth):
         value = [value]
@@ -84,12 +84,22 @@ async def main() -> None:
     assert response.get("id") == deep_id, response
     assert response.get("error", {}).get("code") == PARSE_ERROR, response
 
+    numeric_id = 17
+    status, numeric_response = await post(server, payload(199, numeric_id))
+    assert status == 400, (status, numeric_response)
+    assert numeric_response.get("id") == numeric_id, numeric_response
+    assert numeric_response.get("error", {}).get("code") == PARSE_ERROR, numeric_response
+
     print(json.dumps({
         "sdk": "mcp==2.4.1",
         "protocol": LATEST_MODERN_VERSION,
         "positive_control": {"depth": 198, "status": "accepted", "request_id": shallow_id},
-        "parse_error": {"depth": 199, "http_status": status, "code": PARSE_ERROR,
-                        "recovered_request_id": response["id"]},
+        "parse_error": {
+            "depth": 199,
+            "http_status": status,
+            "code": PARSE_ERROR,
+            "recovered_request_ids": [response["id"], numeric_response["id"]],
+        },
     }, sort_keys=True))
 
 
