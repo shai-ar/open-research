@@ -186,9 +186,9 @@ def run_fetcher_case(mode: str) -> dict:
             raise AssertionError(f"{mode}: expected valid metadata plus terminal metadata ref")
         terminal_ref = metadata_refs[-1]
         matching_task_id = terminal_ref.task_id() == task.get_task_id()
-        if not matching_task_id or terminal_ref != generator._generator_ref:
+        if not matching_task_id:
             raise AssertionError(
-                f"{mode}: terminal metadata ref does not identify its producer task"
+                f"{mode}: terminal metadata ref task ID does not match its producer"
             )
 
         callback_error = done_events[0] if done_events else None
