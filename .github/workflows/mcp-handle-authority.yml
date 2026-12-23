@@ -1,0 +1,33 @@
+name: MCP principal handle authority contract
+on:
+  pull_request:
+    paths:
+      - "experiments/mcp_stateless/handle_authority.py"
+      - "experiments/mcp_stateless/test_handle_authority.py"
+      - "experiments/mcp_stateless/sqlite_handle_authority.py"
+      - "experiments/mcp_stateless/test_sqlite_handle_authority.py"
+      - ".github/workflows/mcp-handle-authority.yml"
+      - "research/2026-12-22-mcp-principal-handle-authority.md"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mcp-handle-authority-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  standard-library-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run principal isolation, expiry and revocation controls
+        run: python experiments/mcp_stateless/test_handle_authority.py
+      - name: Run durable SQLite restart, isolation and concurrency controls
+        run: python experiments/mcp_stateless/test_sqlite_handle_authority.py
+      - name: Run repository-discovered handle authority wrappers
+        run: python -m unittest discover -s tests -p 'test_mcp_*handle_authority.py' -v
