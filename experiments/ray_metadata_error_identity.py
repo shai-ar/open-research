@@ -188,7 +188,10 @@ def run_fetcher_case(mode: str) -> dict:
         matching_task_id = terminal_ref.task_id() == task.get_task_id()
         if not matching_task_id:
             raise AssertionError(
-                f"{mode}: terminal metadata ref task ID does not match its producer"
+                f"{mode}: terminal metadata ref task ID {terminal_ref.task_id()} "
+                f"does not match DataOpTask producer ID {task.get_task_id()}; "
+                f"generator_ref_id={generator._generator_ref.task_id()}, "
+                f"terminal_is_generator_ref={terminal_ref == generator._generator_ref}"
             )
 
         callback_error = done_events[0] if done_events else None
