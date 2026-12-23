@@ -1,6 +1,6 @@
 # Ray Data NumPy deserialization boundary
 
-**Status:** reproducible contract proposed; hosted runtime result pending.
+**Status:** pinned hosted CPU contract passed on 2026-12-23 (initial code head `b9dea92ff455ee59c8fedeca9039119c47954cab`; workflow run `51365136653`).
 
 ## Engineering question
 
@@ -44,7 +44,7 @@ The same command runs in the dedicated GitHub Actions workflow `.github/workflow
 
 ## Results
 
-No runtime result is claimed until the pinned hosted job completes. The workflow prints a JSON record containing the exact Ray and NumPy versions and each acceptance result.
+**Observed hosted result:** Ray `2.61.0`, NumPy `2.4.6`; numeric default ingestion passed, implicit and explicit safe defaults both rejected the object array, and explicit opt-in loaded the trusted string fixture. The workflow printed all four expected result states and exited successfully. Research and Workspace checks also passed on the initial code head. The evidence ledger records this one coherent scope; ledger maintenance is not counted separately.
 
 ## Limitations and enterprise applicability
 
