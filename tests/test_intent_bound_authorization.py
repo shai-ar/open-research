@@ -1,6 +1,6 @@
 import unittest
 
-from experiments.intent_bound_authorization import Passport, authorize
+from experiments.intent_bound_authorization import Passport, authorize, benchmark
 
 
 class IntentBoundAuthorizationTests(unittest.TestCase):
@@ -56,6 +56,12 @@ class IntentBoundAuthorizationTests(unittest.TestCase):
 
     def test_missing_passport_fails_closed(self):
         self.assertEqual(self.decide(passport=None).reason, "invalid_passport")
+
+    def test_benchmark_smoke_counts_and_denials(self):
+        report = benchmark()
+        self.assertEqual(report["summary"], {"allowed": 1, "denied": 4})
+        self.assertEqual(len(report["cases"]), 5)
+        self.assertTrue(all(not row["allowed"] for row in report["cases"][1:]))
 
 
 if __name__ == "__main__":
