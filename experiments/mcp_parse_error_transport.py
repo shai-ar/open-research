@@ -25,7 +25,13 @@ def payload(depth: int, request_id: str | int) -> bytes:
         "jsonrpc": "2.0",
         "id": request_id,
         "method": "tools/list",
-        "params": {"nested": value},
+        "params": {
+            "_meta": {
+                "io.modelcontextprotocol/protocolVersion": LATEST_MODERN_VERSION,
+                "io.modelcontextprotocol/clientCapabilities": {},
+            },
+            "nested": value,
+        },
     }).encode("utf-8")
 
 
