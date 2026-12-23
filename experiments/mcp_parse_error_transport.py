@@ -11,6 +11,7 @@ import json
 from typing import Any
 
 from mcp.server import Server
+from mcp.types import ListToolsResult
 from mcp.server._streamable_http_modern import handle_modern_request
 from mcp.shared.inbound import MCP_PROTOCOL_VERSION_HEADER
 from mcp_types import PARSE_ERROR
@@ -33,6 +34,11 @@ def payload(depth: int, request_id: str | int) -> bytes:
             "nested": value,
         },
     }).encode("utf-8")
+
+
+async def on_list_tools(ctx: Any, params: Any) -> ListToolsResult:
+    """Return a valid empty listing so the positive control reaches success."""
+    return ListToolsResult(tools=[])
 
 
 async def post(server: Server[Any], body: bytes) -> tuple[int, dict[str, Any]]:
@@ -79,7 +85,7 @@ async def post(server: Server[Any], body: bytes) -> tuple[int, dict[str, Any]]:
 
 
 async def main() -> None:
-    server: Server[Any] = Server("parse-error-recovery")
+    server: Server[Any] = Server("parse-error-recovery", on_list_tools=on_list_tools)
     shallow_id = "depth-200-control"
     status, response = await post(server, payload(198, shallow_id))
     assert status == 200, (status, response)
