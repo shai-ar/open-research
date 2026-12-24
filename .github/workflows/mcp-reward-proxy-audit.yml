@@ -1,0 +1,44 @@
+name: MCP reasoning reward proxy audit
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/mcp-reward-proxy-audit.yml"
+      - "experiments/mcp_reward_proxy_audit.py"
+      - "tests/test_mcp_reward_proxy_audit.py"
+      - "investigations/2026-12-24-mcp-reasoning-reward-proxy-audit.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-reward-proxy-audit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deterministic-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run deterministic metric-contract tests
+        run: python -m unittest tests.test_mcp_reward_proxy_audit -v
+      - name: Emit and validate raw audit evidence
+        run: |
+          python -m experiments.mcp_reward_proxy_audit --output reward-proxy-audit-1.json
+          python -m experiments.mcp_reward_proxy_audit --output reward-proxy-audit-2.json
+          cmp reward-proxy-audit-1.json reward-proxy-audit-2.json
+          python -m json.tool reward-proxy-audit-1.json
+      - name: Preserve raw audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-reward-proxy-audit
+          path: |
+            reward-proxy-audit-1.json
+            reward-proxy-audit-2.json
+          if-no-files-found: error
+          retention-days: 30
