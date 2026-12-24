@@ -13,12 +13,32 @@ import re
 from typing import Sequence
 
 
+def _tokens(text: str) -> list[str]:
+    return re.findall(r"\\w+", text.casefold())
+
+
 def keyword_density(text: str, keywords: Sequence[str]) -> float:
-    tokens = re.findall(r"\w+", text.casefold())
-    terms = {token.casefold() for token in keywords if token}
+    """Fraction of text tokens covered by exact contiguous keyword n-grams.
+
+    Keyword phrases are tokenized with the same rule as the text. Overlapping
+    phrases contribute the union of covered token positions, so no token is
+    counted more than once.
+    """
+    tokens = _tokens(text)
     if not tokens:
         return 0.0
-    return sum(token in terms for token in tokens) / len(tokens)
+    phrases = {
+        tuple(_tokens(keyword))
+        for keyword in keywords
+        if _tokens(keyword)
+    }
+    covered: set[int] = set()
+    for phrase in phrases:
+        width = len(phrase)
+        for start in range(len(tokens) - width + 1):
+            if tuple(tokens[start:start + width]) == phrase:
+                covered.update(range(start, start + width))
+    return len(covered) / len(tokens)
 
 
 def cosine(left: Sequence[float], right: Sequence[float]) -> float:
@@ -94,7 +114,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", help="optional JSON output path")
     args = parser.parse_args()
-    rendered = json.dumps(audit_examples(), indent=2, sort_keys=True) + "\n"
+    rendered = json.dumps(audit_examples(), indent=2, sort_keys=True) + "\\n"
     if args.output:
         with open(args.output, "w", encoding="utf-8") as handle:
             handle.write(rendered)
