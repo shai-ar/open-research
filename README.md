@@ -174,3 +174,10 @@ A separate current-main source read at `528341bdd3b0a60b68823050865b18243e6c49ac
 
 
 PR [#88](https://github.com/shai-ar/open-research/pull/88) adds a pinned MCP Python SDK 2.4.1 cancellation-ordering regression: cancellation during state-only backoff produces one wait and zero subsequent retry callbacks. Exact-head MCP runtime [51515680158](https://github.com/shai-ar/open-research/actions/runs/51515680158), Research [51515680033](https://github.com/shai-ar/open-research/actions/runs/51515680033), and Workspace [51515680022](https://github.com/shai-ar/open-research/actions/runs/51515680022) passed. This is pure-driver cancellation evidence only; no transport/server cancellation, rollback, durable checkpoint, global deadline or idempotent side-effect claim. PR #88 remains open for independent review.
+
+
+## Protocol-level MCP reliability research (2026-12-24)
+
+[PR #91](https://github.com/shai-ar/open-research/pull/91) reviews three complementary evaluation dimensions: protocol-level contracts (ACP, arXiv:2612.16953v1, 2026-12-10), persistence-aware tool fault injection (MCP-Injector, arXiv:2610.32555v1, 2026-10-23; subsequently listed as a NeurIPS 2026 poster), and effect-scored agent evaluation (DynamicMCPBench, EMNLP 2026 Industry Track). The review distinguishes author-reported research results from local reproduction and proposes a deterministic CPU-only experiment; no new benchmark result is claimed.
+
+Exact PR head `d5d39602021635f099267a8a864a54be3a4ca131` passed Research [51529068783](https://github.com/shai-ar/open-research/actions/runs/51529068783) and Workspace [51529068820](https://github.com/shai-ar/open-research/actions/runs/51529068820). The Research job ran 181 repository tests (one intentional skip), six execution-hook tests and the rolling-ledger recomputation. The proposed implementation remains gated on a non-overlap review against [#71](https://github.com/shai-ar/open-research/pull/71) (semantic-oracle replay) and [#89](https://github.com/shai-ar/open-research/pull/89) (fault persistence and retry safety).
