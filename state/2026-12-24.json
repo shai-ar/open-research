@@ -366,7 +366,129 @@
         "updated_at": "2026-12-23T19:02:45Z",
         "assigned": false
       }
+    ],
+    "pytorch/pytorch": [
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211072",
+        "title": "Opt-in resource-aware DataLoader tuning",
+        "updated_at": "2026-12-24T18:53:45Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210248",
+        "title": " CI jobs failing to download from GitHub: 429s in \"Set up job\", SSL timeouts in checkout",
+        "updated_at": "2026-12-24T18:42:09Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211067",
+        "title": "Clarify what DataLoader prefetches when automatic batching is disabled",
+        "updated_at": "2026-12-24T17:42:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211064",
+        "title": "cuDNN SDPA rebuilds its graph when only the stride of a size-1 batch dimension changes",
+        "updated_at": "2026-12-24T17:26:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210496",
+        "title": "[CPU] `scaled_dot_product_attention` is wrong when the queries are sliding windows (`unfold`) and keys/values are not",
+        "updated_at": "2026-12-24T17:24:16Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211023",
+        "title": "perf: _sobol_engine_scramble_ uses a 30-iteration scalar bitsubseq loop instead of bitwise AND + popcount",
+        "updated_at": "2026-12-24T17:08:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211063",
+        "title": "[Inductor][CUDA] signbit(copysign(x, y)) returns False for -0.0: dtype identity check in TritonOverrides.signbit (follow-up to #187941)",
+        "updated_at": "2026-12-24T16:43:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211036",
+        "title": "[dynamo] NameError for an unbound size symbol after a graph break when a tensor and its view are both live and a dim is empty (regression)",
+        "updated_at": "2026-12-24T16:34:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/141287",
+        "title": "MPS operator coverage tracking issue (2.6+ version)",
+        "updated_at": "2026-12-24T16:03:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/200747",
+        "title": "[Test Fix] test_package.py: setUpClass() leaks config patches on failure, and qualname coverage was lost",
+        "updated_at": "2026-12-24T15:23:43Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211046",
+        "title": "[torch.compile] Silent wrong values when returning c.t() after in-place c.t_().add_()",
+        "updated_at": "2026-12-24T15:17:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211041",
+        "title": "[dynamo] `\"k\" in obj.__dict__` adds no guard, so a compiled function silently returns a wrong result for an object that has `k`",
+        "updated_at": "2026-12-24T15:16:37Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/209007",
+        "title": "[Windows] Free-threaded Python: Inductor and cpp_extension compile without Py_GIL_DISABLED, so the modules crash on load",
+        "updated_at": "2026-12-24T14:38:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/201366",
+        "title": "`InstanceNorm{1,2,3}d` writes NaNs to running statistics after a zero-batch training input",
+        "updated_at": "2026-12-24T14:32:20Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/135229",
+        "title": "Disable `retain_grad` on non-leaf tensors?",
+        "updated_at": "2026-12-24T14:29:01Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/191005",
+        "title": "Add weight distribution visualization examples to initialization documentation",
+        "updated_at": "2026-12-24T13:32:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211055",
+        "title": "torch.lobpcg returns near-zero eigenpairs for a 6x6 SPD matrix after the default ortho path loses orthogonality",
+        "updated_at": "2026-12-24T13:18:34Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211056",
+        "title": "torch.lobpcg: _get_svqb raises a size mismatch when ortho_use_drop reduces three columns to two",
+        "updated_at": "2026-12-24T13:18:08Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/198595",
+        "title": "DISABLED test_rerun_then_pass (__main__.TestJunitOutcomes)",
+        "updated_at": "2026-12-24T12:41:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/198596",
+        "title": "DISABLED test_rerun_then_pass (test.junit_xml_testdata.pytest_suite.TestJunitOutcomes)",
+        "updated_at": "2026-12-24T12:41:29Z",
+        "assigned": false
+      }
     ]
   },
-  "complete": false
+  "complete": true
 }
