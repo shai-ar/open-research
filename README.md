@@ -173,3 +173,8 @@ Two reviewable internal proposals extend the MCP work from serial-session pagina
 Both PRs are open for independent human review. Green exact-head CI is not a merge or production-deployment claim.
 
 A useful next experiment is to separate four properties that are often conflated: stateless transport, explicit application-state handles, deterministic semantic verification, and idempotent side-effect commit. Narayan, Wajid and Agrawala's [arXiv:2612.16953v1](https://arxiv.org/abs/2612.16953), submitted 2026-12-10, reports that its MCP + deterministic execution-oracle + retry baseline also reaches zero false commitments (TCR 0.855), while full ACP reports TCR 0.900; schema-only verification does not. This author-reported preprint has not been independently reproduced here. Its ablation motivates a controlled comparison of oracle-gated stateless requests, typed recovery feedback, explicit handles and response-loss replay. The experiment should measure false commits, correct completion, duplicate effects, retries, token/call cost and p50/p95 latency with identical deterministic fixtures and seeds.
+
+
+## MCP parser hardening
+
+- [MCP JSON depth and request-correlation contract](research/2026-12-24-mcp-json-depth-hardening.md): a pinned Python SDK 2.4.1 CPU check for bounded nested-JSON parsing and best-effort JSON-RPC request-ID recovery. Exact-head CI is required before treating the proposed behavior as verified; this is not an HTTP or conformance test.
