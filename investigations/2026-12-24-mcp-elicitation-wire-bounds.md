@@ -2,13 +2,13 @@
 
 ## Question
 
-The official Python SDK v2.4.1 release notes (2026-12-21) state that multi-select `ElicitResult.content` lists are bounded to 1,000 items at the wire-input layer. The immutable release source defines a 1,000-item maximum on the version-superset `mcp_types.ElicitResult`, while the generated revision-specific classes `mcp_types._v2025_11_25.ElicitResult` and `mcp_types._v2026_07_28.ElicitResult` expose list fields without that constraint.
+The official Python SDK v2.4.1 release notes (2026-12-21) state that multi-select `ElicitResult.content` lists are bounded to 1,000 items at wire validation. The immutable release source defines a 1,000-item maximum on the version-superset `mcp_types.ElicitResult`, while the generated revision-specific classes `mcp_types._v2025_11_25.ElicitResult` and `mcp_types._v2026_07_28.ElicitResult` expose list fields without that constraint.
 
 This experiment compares those model validators directly. It does not assume which model the transport dispatch path selects.
 
 ## Reproduction
 
-The hosted workflow installs `mcp==2.4.1`, `mcp-types==2.4.1`, `pydantic==2.12.5` and `pydantic-core==2.41.5`, checks versions, then runs:
+The dedicated workflow uses CPython 3.13.18 and directly pins `mcp==2.4.1`, `mcp-types==2.4.1`, `pydantic==2.12.5`, and `pydantic-core==2.41.5`; it checks the installed versions before running:
 
 ```bash
 python experiments/mcp_elicitation_wire_bounds.py
@@ -17,16 +17,22 @@ python -m unittest tests.test_mcp_elicitation_wire_bounds -v
 
 The payload is a harmless `elicitation/create` result with one `content.choices` string array. Counts 999, 1,000 and 1,001 bracket the published bound.
 
-## Acceptance criteria
+## Results
 
-- All three model variants accept 1,000 values.
-- The version-superset model rejects 1,001.
-- The two revision-specific wire models are measured independently; their behavior must not be inferred from the superset class.
-- Invalid count inputs are rejected by the harness.
+<badge>Exact-head checks passed</badge>
+
+At exact head `ed6bf4976814fae0a64b00cc0d4662d1222c6986`:
+
+- MCP release runtime [51470915548](https://github.com/shai-ar/open-research/actions/runs/51470915548) passed. The 999- and 1,000-item payloads were accepted by all three validators. At 1,001, the version-superset validator rejected with `ValidationError`, while both revision-specific wire validators accepted.
+- Four dedicated unit tests passed, including below-limit, exact-limit, over-limit, and invalid harness-input controls.
+- Research [51470915523](https://github.com/shai-ar/open-research/actions/runs/51470915523) passed full repository unittest discovery, execution-hook tests and ledger recomputation.
+- Workspace [51470915556](https://github.com/shai-ar/open-research/actions/runs/51470915556) passed regression and both synchronization passes.
+
+The runtime workflow pins the four direct packages above; transitive dependencies are resolved by pip rather than locked as a complete hash-checked environment.
 
 ## Interpretation and limitations
 
-A difference between model validators is a compatibility boundary worth tracing, not proof of a protocol vulnerability or transport bypass. The next acceptance step is to trace the release's actual negotiated-version request/response decoding and demonstrate which model validates a received elicitation result for each supported protocol revision. No network service, user data or external action is involved.
+A model-level difference is a compatibility boundary worth tracing, not proof of a protocol vulnerability or transport bypass. This experiment does not show which class the SDK uses on each negotiated-version receive path. The next acceptance step is to trace the release's actual negotiated-version request/response decoding and demonstrate which model validates a received elicitation result for each supported protocol revision. No network service, user data or external action is involved.
 
 For enterprise workflows such as multi-select approvals or logistics exception forms, an enforced item cap can bound validation and downstream processing cost. The cap also limits legitimate bulk selections, so callers should paginate or split large workflows rather than silently truncate user input.
 
