@@ -2,13 +2,13 @@ diff --git a/src/mcp/client/session.py b/src/mcp/client/session.py
 index dc3abf1..0000000 100644
 --- a/src/mcp/client/session.py
 +++ b/src/mcp/client/session.py
-@@ -74,3 +74,4 @@ DEFAULT_CLIENT_INFO = types.Implementation(name="mcp", version="0.1.0")
+@@ -74,5 +74,6 @@ DEFAULT_CLIENT_INFO = types.Implementation(name="mcp", version="0.1.0")
  DISCOVER_TIMEOUT_SECONDS = 10.0
 +_TOOL_SCHEMA_REFRESH_MAX_PAGES = 32
  _NOTIFICATION_QUEUE_SIZE: Final = 256
  
  logger = logging.getLogger("client")
-@@ -1251,8 +1252,26 @@ class ClientSession:
+@@ -1250,9 +1251,27 @@ class ClientSession:
          """
          if name not in self._tool_output_schemas:
 -            # refresh output schema cache
