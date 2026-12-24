@@ -244,6 +244,128 @@
         "updated_at": "2026-12-24T16:44:28Z",
         "assigned": false
       }
+    ],
+    "ray-project/ray": [
+      {
+        "url": "https://github.com/ray-project/ray/issues/69390",
+        "title": "[Core] ray.init() hangs forever under gVisor when many workers start at once",
+        "updated_at": "2026-12-24T19:02:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69368",
+        "title": "[Data] Null join keys skew SHUFFLE_V2 joins into one reducer",
+        "updated_at": "2026-12-24T13:39:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68994",
+        "title": "[RFC][Serve][LLM] Mid-stream failover of in-flight requests on replica failure",
+        "updated_at": "2026-12-24T13:17:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/66912",
+        "title": "[Core][Serve] Serve controller inefficiently fetches resources info from GCS and degrades performance",
+        "updated_at": "2026-12-24T13:14:03Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/54509",
+        "title": "[Serve] non-blocking reconfigure design",
+        "updated_at": "2026-12-24T13:13:21Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69375",
+        "title": "[Serve] Downscaling can loop indefinitely when the scheduler retains a stale replica ID",
+        "updated_at": "2026-12-24T13:03:08Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69377",
+        "title": "[Core] [Fix] Draining a peer can reset idle_duration_ms on a continuously idle worker",
+        "updated_at": "2026-12-24T13:03:05Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69386",
+        "title": "[Data] One NaN makes `Dataset.sum`, `mean` and `std` silently skip other rows (`releases/2.62.0` and master)",
+        "updated_at": "2026-12-24T13:03:02Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69013",
+        "title": "[Serve] Custom request router without FIFOMixin hangs when one request makes concurrent calls to a deployment",
+        "updated_at": "2026-12-24T11:11:51Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/67965",
+        "title": "[Core] Deprecated(error=True) raises only on the first call; later calls run the removed API",
+        "updated_at": "2026-12-24T11:11:49Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69043",
+        "title": "[Serve] set_default_tags on ray.serve.metrics edits the caller's dict and returns None",
+        "updated_at": "2026-12-24T11:11:48Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69027",
+        "title": "[Serve] Typed application builders receive a dict when the module uses from __future__ import annotations",
+        "updated_at": "2026-12-24T11:11:47Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68307",
+        "title": "[Data] Move all file readers to DataSource V2 and remove the old V1 readers",
+        "updated_at": "2026-12-24T09:04:05Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69358",
+        "title": "[Data] `Dataset.join` can silently lose and duplicate rows when a reduce worker dies (master and `releases/2.62.0`)",
+        "updated_at": "2026-12-24T07:02:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69367",
+        "title": "[Data] Project fusion brings back an overwritten column when it is renamed",
+        "updated_at": "2026-12-24T07:02:57Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68607",
+        "title": "[Core] Malformed RAY_* env var values are silently accepted instead of being rejected",
+        "updated_at": "2026-12-24T05:40:18Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68998",
+        "title": "[Serve] Sync methods run on a new thread per request, leaking memory over time from per-thread state (e.g. PyTorch cuDNN)",
+        "updated_at": "2026-12-23T21:42:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68241",
+        "title": "[Core] Ray Data job hangs waiting for objects until workers are restarted",
+        "updated_at": "2026-12-23T21:21:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69342",
+        "title": "[Dashboard] JobAgent blocking file I/O runs on the DashboardAgent event loop and can cause 504s under load",
+        "updated_at": "2026-12-23T19:02:48Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69343",
+        "title": "[Core] Raylet eagerly installs runtime_env for already-dead jobs during recovery",
+        "updated_at": "2026-12-23T19:02:45Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
