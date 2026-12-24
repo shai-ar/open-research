@@ -23,13 +23,13 @@ def make_server(*, mode="pages", invalid=True):
         listing_calls.append(cursor)
         if mode == "single":
             return types.ListToolsResult(tools=[first, late])
-        if cursor is None:
-            return types.ListToolsResult(tools=[first], next_cursor="next")
         if mode == "loop":
             return types.ListToolsResult(tools=[first], next_cursor="next")
         if mode == "cap":
-            number = int(cursor.removeprefix("page-"))
+            number = 0 if cursor is None else int(cursor.removeprefix("page-"))
             return types.ListToolsResult(tools=[first], next_cursor=f"page-{number + 1}")
+        if cursor is None:
+            return types.ListToolsResult(tools=[first], next_cursor="next")
         return types.ListToolsResult(tools=[late])
 
     async def call_tool(ctx, params):
