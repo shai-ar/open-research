@@ -65,6 +65,7 @@ class StateOnlyBackoffTests(unittest.TestCase):
                 request_state="with-input",
             ),
             InputRequiredResult(input_requests={}, request_state="state-only-2"),
+            InputRequiredResult(input_requests={}, request_state="state-only-3"),
             "complete",
         ]
 
@@ -78,13 +79,13 @@ class StateOnlyBackoffTests(unittest.TestCase):
                     InputRequiredResult(input_requests={}, request_state="initial"),
                     dispatch=dispatch,
                     retry=retry,
-                    max_rounds=4,
+                    max_rounds=5,
                 )
 
         self.assertEqual(anyio.run(exercise), "complete")
-        self.assertEqual(sleeps, [0.05, 0.05, 0.1])
+        self.assertEqual(sleeps, [0.05, 0.1, 0.05, 0.1])
         self.assertEqual([state for _, state in retries],
-                         ["initial", "state-only-1", "with-input", "state-only-2"])
+                         ["initial", "state-only-1", "with-input", "state-only-2", "state-only-3"])
         self.assertEqual([key for key, _ in dispatches], ["approval"])
         self.assertEqual(retries[2][0], {"approval": ElicitResult(
             action="accept", content={"approved": True})})
