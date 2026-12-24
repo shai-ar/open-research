@@ -15,6 +15,16 @@ class RewardProxyAuditTests(unittest.TestCase):
         )
         self.assertGreater(stuffed, substantive)
 
+    def test_multiword_keywords_match_contiguous_tokens(self):
+        self.assertEqual(keyword_density("payment approval pending", ["payment approval"]), 2 / 3)
+        self.assertEqual(keyword_density("payment approvals pending", ["payment approval"]), 0.0)
+
+    def test_overlapping_keyword_phrases_do_not_double_count_tokens(self):
+        self.assertEqual(
+            keyword_density("payment approval payment", ["payment approval", "approval payment"]),
+            1.0,
+        )
+
     def test_cosine_coherence_cannot_disambiguate_injected_negation_collision(self):
         vectors = [[1.0, 0.0], [1.0, 0.0]]
         self.assertEqual(adjacent_coherence(vectors), 1.0)
