@@ -66,7 +66,7 @@ class McpElicitationWireBoundsTests(unittest.TestCase):
         self.assertEqual(outbound.asserted_method, "elicitation/create")
 
 
-    def test_modern_multi_round_trip_accepts_over_limit_wire_result(self):
+    def test_modern_multi_round_trip_client_callback_enforces_bound(self):
         import anyio
         from mcp import Client
         from mcp.server import Server, ServerRequestContext
@@ -77,8 +77,7 @@ class McpElicitationWireBoundsTests(unittest.TestCase):
             InputRequiredResult, ListToolsResult, PaginatedRequestParams,
             TextContent, Tool,
         )
-
-        choices = [f"choice-{index}" for index in range(1001)]
+        from pydantic import ValidationError
 
         async def list_tools(
             ctx: ServerRequestContext,
@@ -113,25 +112,43 @@ class McpElicitationWireBoundsTests(unittest.TestCase):
                 type="text", text=str(len(answer.content["choices"]))
             )])
 
-        async def elicitation_callback(
-            context: ClientRequestContext,
-            params: ElicitRequestParams,
-        ) -> ElicitResult:
-            return ElicitResult(action="accept", content={"choices": choices})
-
         server = Server(
             "elicitation-boundary",
             on_list_tools=list_tools,
             on_call_tool=call_tool,
         )
 
-        async def invoke():
+        def has_validation_error(error):
+            if isinstance(error, ValidationError):
+                return True
+            if isinstance(error, BaseExceptionGroup):
+                return any(has_validation_error(child) for child in error.exceptions)
+            return False
+
+        async def invoke(count):
+            choices = [f"choice-{index}" for index in range(count)]
+
+            async def elicitation_callback(
+                context: ClientRequestContext,
+                params: ElicitRequestParams,
+            ) -> ElicitResult:
+                return ElicitResult(action="accept", content={"choices": choices})
+
             async with Client(server, elicitation_callback=elicitation_callback) as client:
                 self.assertEqual(client.protocol_version, "2026-07-28")
-                result = await client.call_tool("choose", {})
-                self.assertEqual(result.content[0].text, "1001")
+                return await client.call_tool("choose", {})
 
-        anyio.run(invoke)
+        async def run_boundaries():
+            accepted = await invoke(1000)
+            self.assertEqual(accepted.content[0].text, "1000")
+            try:
+                await invoke(1001)
+            except BaseExceptionGroup as error:
+                self.assertTrue(has_validation_error(error), repr(error))
+            else:
+                self.fail("modern client callback accepted 1,001 elicitation choices")
+
+        anyio.run(run_boundaries)
 
 
 class HarnessInputTests(unittest.TestCase):
