@@ -23,6 +23,10 @@ class FaultPersistenceTests(unittest.TestCase):
         row = run_scenario(SCENARIOS[1], operations=5, max_attempts=3)
         self.assertEqual((row.completed, row.attempts, row.exhausted), (0, 15, 5))
 
+    def test_intermittent_fault_recovers_after_two_failures(self):
+        row = run_scenario(SCENARIOS[2], operations=5, max_attempts=3)
+        self.assertEqual((row.completed, row.attempts, row.exhausted), (5, 15, 0))
+
     def test_lost_ack_requires_idempotency_to_avoid_duplicate_effects(self):
         unsafe = run_scenario(SCENARIOS[3], operations=5,
                               max_attempts=3, idempotency=False)
