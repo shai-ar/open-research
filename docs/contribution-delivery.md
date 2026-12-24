@@ -2,9 +2,9 @@
 
 The evidence ledger records coherent engineering scopes, immutable revisions, publication and verification timestamps, actual CI references, and explicit limitations. It is an audit and reproducibility aid, not a public quota or contribution target. A scope represents one independently useful outcome; commits, tests, comments, retries and documentation synchronization are not separate scopes.
 
-## Current verified snapshot — 2026-12-24 19:24:27 UTC
+## Current verified snapshot — 2026-12-24 20:17:26 UTC
 
-The revision-aware 24-hour inventory contains **15 verified scopes (0 merged, 15 draft/review-ready; shortfall 48 against the aspirational target of 63)**. The counted scopes are #81, #83, #84, #86, #87, #88, #89, #90, #91, #92, #93, #94, #95, #96, and #97. Each pull request is counted once; code, tests, CI reruns and ledger/README synchronization are not separate scopes. The #82 comparison remains a revision of #80 and is deduplicated.
+The revision-aware 24-hour inventory contains **14 verified scopes (0 merged, 14 draft/review-ready; shortfall 49 against the aspirational target of 63)**. The counted scopes are #83, #84, #86, #87, #88, #89, #90, #91, #92, #93, #94, #95, #96, and #97. PR #81 aged out of the rolling window; #98 was closed after overlap review because its parser-depth and ASGI request-ID assertions duplicate #73 and #74, and is excluded. Each pull request is counted once; code, tests, CI reruns and ledger/README synchronization are not separate scopes. The #82 comparison remains a revision of #80 and is deduplicated.
 
 PR #94 records the official MCP conformance framework as prior tooling and distinguishes protocol-level test results from application-level authorization, tenant isolation, schema enforcement and business effects. Its exact-head Research [51631346368](https://github.com/shai-ar/open-research/actions/runs/51631346368) and Workspace [51631346360](https://github.com/shai-ar/open-research/actions/runs/51631346360) passed. No SDK conformance execution is claimed; Swift SDK 1.0.0 Tier 1 and interoperability statements remain maintainer-reported.
 
