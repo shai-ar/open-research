@@ -14,7 +14,7 @@ The paper itself describes keyword overlap and embedding continuity as inexpensi
 
 - Baseline: the paper's lexical-density and adjacent-cosine formulas, implemented with standard-library code.
 - Inputs: fixed synthetic text and explicit two-dimensional vector fixtures.
-- Acceptance: five deterministic unit tests; stable JSON output; invalid dimensions, non-finite vectors and invalid reward weights rejected.
+- Acceptance: seven deterministic unit tests; exact contiguous unigram/bigram matching; overlapping phrases count each token once; stable JSON output; invalid dimensions, non-finite vectors and invalid reward weights rejected.
 - Reproduction:
 
 ```bash
@@ -27,7 +27,7 @@ No network, GPU, external service, private data, or model weights are required.
 
 ## Result interpretation
 
-The tests establish that these shaping proxies are not sufficient correctness criteria in isolation. They do not measure how frequently the failure modes occur with the paper's actual KeyBERT/MiniLM configuration, nor whether the proxies improve or degrade task success in training. A next empirical study would need released model/data revisions, held-out tasks, an execution oracle, calibration curves and multiple seeds; compute and artifact availability must be established first.
+The implementation tokenizes both text and candidate phrases with the same Unicode-aware word rule, matches phrases only as contiguous token sequences, and counts the union of covered token positions. This prevents a declared bigram from being silently ignored and prevents overlapping unigram/bigram candidates from inflating the numerator. The tests establish that these shaping proxies are not sufficient correctness criteria in isolation. They do not measure how frequently the failure modes occur with the paper's actual KeyBERT/MiniLM configuration, nor whether the proxies improve or degrade task success in training. A next empirical study would need released model/data revisions, held-out tasks, an execution oracle, calibration curves and multiple seeds; compute and artifact availability must be established first.
 
 ## Enterprise relevance and trade-offs
 
