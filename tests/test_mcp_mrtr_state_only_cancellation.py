@@ -15,10 +15,11 @@ class StateOnlyCancellationTests(unittest.TestCase):
         sleeps = []
         retries = []
         original_sleep = anyio.sleep
+        scope_ref = {}
 
         async def fake_sleep(delay):
             sleeps.append(delay)
-            scope.cancel()
+            scope_ref["scope"].cancel()
             await original_sleep(0)
 
         async def dispatch(key, request):
@@ -29,8 +30,8 @@ class StateOnlyCancellationTests(unittest.TestCase):
             return "unexpected retry"
 
         async def exercise():
-            nonlocal scope
             with anyio.CancelScope() as scope:
+                scope_ref["scope"] = scope
                 with patch("mcp.client._input_required.anyio.sleep", new=fake_sleep):
                     await run_input_required_driver(
                         InputRequiredResult(input_requests={}, request_state="opaque-state"),
