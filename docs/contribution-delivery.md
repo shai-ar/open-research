@@ -2,9 +2,9 @@
 
 The evidence ledger records coherent engineering scopes, immutable revisions, publication and verification timestamps, actual CI references, and explicit limitations. It is an audit and reproducibility aid, not a public quota or contribution target. A scope represents one independently useful outcome; commits, tests, comments, retries and documentation synchronization are not separate scopes.
 
-## Current verified snapshot — 2026-12-24 15:09:28 UTC
+## Current verified snapshot — 2026-12-24 15:10:50 UTC
 
-The revision-aware 24-hour inventory contains **14 verified scopes (2 merged, 12 draft/review-ready; shortfall 49 against the aspirational target of 63)**. The counted scopes are #78, #79, #80, #81, #83, #84, #86, #87, #88, #89, #90, #91, #92 and #93. PR #82 is a revision of #80 and is not counted again; #75 and #76 have aged out of this window. Re-verification preserves each scope's original `delivered_at`; only its latest independently verified revision changes.
+The revision-aware 24-hour inventory contains **13 verified scopes (2 merged, 11 draft/review-ready; shortfall 50 against the aspirational target of 63)**. The counted scopes are #79, #80, #81, #83, #84, #86, #87, #88, #89, #90, #91, #92 and #93. PR #78 aged out of the window at 2026-12-24 15:10:34 UTC. PR #82 is a revision of #80 and is not counted again; #75 and #76 have aged out of this window. Re-verification preserves each scope's original `delivered_at`; only its latest independently verified revision changes.
 
 PR #91's latest revision is exact head `f01163da8156ea569f0c15a5630e218d94c2b198`. Research [51543261832](https://github.com/shai-ar/open-research/actions/runs/51543261832) passed 181 repository tests (one intentional skip), six execution-hook tests and ledger recomputation; Workspace [51543261797](https://github.com/shai-ar/open-research/actions/runs/51543261797) passed regression tests and both synchronization passes. Its source review clarifies the ACP oracle ablation and rejects an overlapping experiment proposal; no new experiment result is claimed.
 
