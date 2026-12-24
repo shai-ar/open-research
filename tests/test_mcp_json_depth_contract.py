@@ -27,7 +27,7 @@ class JsonDepthContractTests(unittest.TestCase):
         self.assertEqual(recover_request_id(raw), 7)
 
     def test_extreme_nesting_fails_closed_without_request_id(self):
-        raw = request_with_depth(1500)
+        raw = request_with_depth(10000)
         with self.assertRaises(ValueError):
             pydantic_core.from_json(raw)
         self.assertIsNone(recover_request_id(raw))
