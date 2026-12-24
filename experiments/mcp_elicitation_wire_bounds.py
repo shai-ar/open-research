@@ -9,23 +9,24 @@ from __future__ import annotations
 import importlib.metadata
 import json
 import platform
-from collections.abc import Callable
 from typing import Any
 
-from pydantic import ValidationError
-from mcp_types import ElicitResult as SupersetElicitResult
-from mcp_types._v2025_11_25 import ElicitResult as V2025ElicitResult
-from mcp_types._v2026_07_28 import ElicitResult as V2026ElicitResult
 
+def load_models() -> dict[str, type[Any]]:
+    from mcp_types import ElicitResult as SupersetElicitResult
+    from mcp_types._v2025_11_25 import ElicitResult as V2025ElicitResult
+    from mcp_types._v2026_07_28 import ElicitResult as V2026ElicitResult
 
-MODELS: dict[str, type[Any]] = {
-    "version_superset": SupersetElicitResult,
-    "wire_2025_11_25": V2025ElicitResult,
-    "wire_2026_07_28": V2026ElicitResult,
-}
+    return {
+        "version_superset": SupersetElicitResult,
+        "wire_2025_11_25": V2025ElicitResult,
+        "wire_2026_07_28": V2026ElicitResult,
+    }
 
 
 def validate(model: type[Any], count: int) -> dict[str, str]:
+    from pydantic import ValidationError
+
     payload = {
         "action": "accept",
         "content": {"choices": [f"choice-{index}" for index in range(count)]},
@@ -41,6 +42,7 @@ def run(counts: list[int] | None = None) -> dict[str, object]:
     counts = counts if counts is not None else [999, 1000, 1001]
     if any(type(count) is not int or count < 0 for count in counts):
         raise ValueError("counts must contain non-negative integers")
+    models = load_models()
     return {
         "experiment": "mcp-elicitation-wire-bounds",
         "environment": {
@@ -54,7 +56,7 @@ def run(counts: list[int] | None = None) -> dict[str, object]:
                 "choices": count,
                 "models": {
                     name: validate(model, count)
-                    for name, model in MODELS.items()
+                    for name, model in models.items()
                 },
             }
             for count in counts
