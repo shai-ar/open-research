@@ -1,16 +1,23 @@
 """Bound the automatic MCP 2026-07-28 multi-round-trip client driver."""
+import importlib.util
 import unittest
-import anyio
-from mcp import Client
-from mcp.client._input_required import DEFAULT_INPUT_REQUIRED_MAX_ROUNDS, InputRequiredRoundsExceededError
-from mcp.client.session import ClientRequestContext
-from mcp.server import Server, ServerRequestContext
-from mcp.types import (CallToolRequestParams, CallToolResult, ElicitRequest,
-    ElicitRequestFormParams, ElicitRequestParams, ElicitResult,
-    InputRequiredResult, ListToolsResult, PaginatedRequestParams, Tool)
 
+
+@unittest.skipUnless(importlib.util.find_spec("mcp"),
+                     "requires the pinned MCP runtime environment")
 class MultiRoundTripLimitTests(unittest.TestCase):
     def test_explicit_limit_stops_before_an_unbounded_retry(self):
+        import anyio
+        from mcp import Client
+        from mcp.client._input_required import InputRequiredRoundsExceededError
+        from mcp.client.session import ClientRequestContext
+        from mcp.server import Server, ServerRequestContext
+        from mcp.types import (
+            CallToolRequestParams, CallToolResult, ElicitRequest,
+            ElicitRequestFormParams, ElicitRequestParams, ElicitResult,
+            InputRequiredResult, ListToolsResult, PaginatedRequestParams, Tool,
+        )
+
         calls, callbacks = [], []
         async def list_tools(ctx: ServerRequestContext, params: PaginatedRequestParams | None):
             return ListToolsResult(tools=[Tool(name="bounded", input_schema={"type": "object"})])
@@ -32,7 +39,7 @@ class MultiRoundTripLimitTests(unittest.TestCase):
                     await client.call_tool("bounded", {"fixed":"argument"})
                 self.assertEqual(raised.exception.max_rounds, 2)
         anyio.run(exercise)
-        self.assertEqual(len(calls), 3)  # initial request plus exactly two retries
+        self.assertEqual(len(calls), 3)
         self.assertEqual(len(callbacks), 2)
         self.assertEqual([row["state"] for row in calls],
                          [None, "opaque-state:1", "opaque-state:2"])
@@ -40,8 +47,12 @@ class MultiRoundTripLimitTests(unittest.TestCase):
         self.assertTrue(all(row["arguments"] == {"fixed":"argument"} for row in calls))
 
     def test_default_round_limit_is_ten(self):
+        from mcp import Client
+        from mcp.client._input_required import DEFAULT_INPUT_REQUIRED_MAX_ROUNDS
+        from mcp.server import Server
         self.assertEqual(DEFAULT_INPUT_REQUIRED_MAX_ROUNDS, 10)
         self.assertEqual(Client(Server("default-limit")).input_required_max_rounds, 10)
+
 
 if __name__ == "__main__":
     unittest.main()
