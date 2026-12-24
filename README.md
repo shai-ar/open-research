@@ -187,3 +187,8 @@ Exact PR head `d5d39602021635f099267a8a864a54be3a4ca131` passed Research [515290
 ## MCP reasoning reward-proxy audit — 2026-12-24
 
 [PR #92](https://github.com/shai-ar/open-research/pull/92) adds five deterministic CPU-only tests for the mathematical limits of the lexical-density and adjacent-embedding-cosine shaping terms described in [MCPDisCo](https://arxiv.org/abs/2610.14956). Exact head `f10b85cab2d52ef4276b2a4f67d9f831654f5ec1` passed dedicated audit [51562864815](https://github.com/shai-ar/open-research/actions/runs/51562864815), Research [51562864800](https://github.com/shai-ar/open-research/actions/runs/51562864800), and Workspace [51562864704](https://github.com/shai-ar/open-research/actions/runs/51562864704). The tests use synthetic keyword-stuffing and vector-collision fixtures; they do not reproduce the paper's encoder, training, data or benchmark results. PR #92 remains draft pending independent review.
+
+## Latest active research increments — 2026-12-24
+
+- [PR #94 — MCP SDK conformance evidence](https://github.com/shai-ar/open-research/pull/94): versioned evidence protocol separating official wire conformance from application-level security and effect semantics. Exact-head Research and Workspace passed; no SDK conformance run is claimed.
+- [PR #95 — Evidence-bounded post-failure reporting](https://github.com/shai-ar/open-research/pull/95): deterministic standard-library validator for structured claims against frozen tool-event evidence, including ambiguous write acknowledgement and evidence-matched recovery. Twelve dedicated tests passed locally; exact-head Research and Workspace passed. No LLM or production trace result is claimed.
