@@ -66,6 +66,74 @@ class McpElicitationWireBoundsTests(unittest.TestCase):
         self.assertEqual(outbound.asserted_method, "elicitation/create")
 
 
+    def test_modern_multi_round_trip_accepts_over_limit_wire_result(self):
+        import anyio
+        from mcp import Client
+        from mcp.server import Server, ServerRequestContext
+        from mcp.client import ClientRequestContext
+        from mcp.types import (
+            CallToolRequestParams, CallToolResult, ElicitRequest,
+            ElicitRequestFormParams, ElicitRequestParams, ElicitResult,
+            InputRequiredResult, ListToolsResult, PaginatedRequestParams,
+            TextContent, Tool,
+        )
+
+        choices = [f"choice-{index}" for index in range(1001)]
+
+        async def list_tools(
+            ctx: ServerRequestContext,
+            params: PaginatedRequestParams | None,
+        ) -> ListToolsResult:
+            return ListToolsResult(tools=[Tool(
+                name="choose", input_schema={"type": "object"}
+            )])
+
+        async def call_tool(
+            ctx: ServerRequestContext,
+            params: CallToolRequestParams,
+        ) -> CallToolResult | InputRequiredResult:
+            answer = (params.input_responses or {}).get("choices")
+            if not isinstance(answer, ElicitResult):
+                return InputRequiredResult(
+                    input_requests={"choices": ElicitRequest(
+                        params=ElicitRequestFormParams(
+                            message="Choose values",
+                            requested_schema={
+                                "type": "object",
+                                "properties": {"choices": {
+                                    "type": "array", "items": {"type": "string"}
+                                }},
+                                "required": ["choices"],
+                            },
+                        )
+                    )},
+                    request_state="bounded-list-test",
+                )
+            return CallToolResult(content=[TextContent(
+                type="text", text=str(len(answer.content["choices"]))
+            )])
+
+        async def elicitation_callback(
+            context: ClientRequestContext,
+            params: ElicitRequestParams,
+        ) -> ElicitResult:
+            return ElicitResult(action="accept", content={"choices": choices})
+
+        server = Server(
+            "elicitation-boundary",
+            on_list_tools=list_tools,
+            on_call_tool=call_tool,
+        )
+
+        async def invoke():
+            async with Client(server, elicitation_callback=elicitation_callback) as client:
+                self.assertEqual(client.protocol_version, "2026-07-28")
+                result = await client.call_tool("choose", {})
+                self.assertEqual(result.content[0].text, "1001")
+
+        anyio.run(invoke)
+
+
 class HarnessInputTests(unittest.TestCase):
     def test_invalid_counts_are_rejected_without_optional_runtime(self):
         for value in (-1, True, 1.5):
