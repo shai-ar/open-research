@@ -2,7 +2,7 @@
 
 The evidence ledger records coherent engineering scopes, immutable revisions, publication and verification timestamps, actual CI references, and explicit limitations. It is an audit and reproducibility aid, not a public quota or contribution target. A scope represents one independently useful outcome; commits, tests, comments, retries and documentation synchronization are not separate scopes.
 
-## Current verified snapshot — 2026-12-24 10:13 UTC
+## Current verified snapshot — 2026-12-24 10:12:29 UTC
 
 The revision-aware 24-hour inventory contains **15 verified scopes (4 merged, 11 draft/review-ready; shortfall 48 against the aspirational target of 63)**. The counted scopes are #75, #76, #78, #79, #80, #81, #83, #84, #86, #87, #88, #89, #90, #91 and #92. PR #82 is a revision of #80 and is not counted again. Re-verification preserves each scope's original `delivered_at`; only its latest independently verified revision changes.
 
