@@ -19,7 +19,7 @@ The payload is a harmless `elicitation/create` result with one `content.choices`
 
 ## Results
 
-<badge>Exact-head checks passed</badge>
+**Exact-head checks passed**
 
 At exact head `ed6bf4976814fae0a64b00cc0d4662d1222c6986`:
 
