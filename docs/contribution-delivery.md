@@ -12,7 +12,7 @@ PR #95 adds a deterministic post-failure report contract validator. Its exact-he
 
 PR #96 verifies the Ray 2.61.0 job-level lineage flag inside actual Data map workers. Dedicated runtime [51651634110](https://github.com/shai-ar/open-research/actions/runs/51651634110), Research [51651634134](https://github.com/shai-ar/open-research/actions/runs/51651634134), and Workspace [51651634101](https://github.com/shai-ar/open-research/actions/runs/51651634101) passed on exact head `68ec2e9f67ccd0be1f624714d7b7cd9e1ae90568`. The two cases returned false/false and true/true for driver/worker configuration respectively, with 32 rows in each case. No loss injection or replay is claimed.
 
-This branch-maintained snapshot is an evidence view, not a merged-main or profile-graph count. PR #72 remains open; ledger maintenance is not an additional contribution scope.
+Exact-head ledger branch verification: Research [51651866666](https://github.com/shai-ar/open-research/actions/runs/51651866666) and Workspace [51651866667](https://github.com/shai-ar/open-research/actions/runs/51651866667) passed on `bdecb49b5c38202f869abd2efe66991e83f188c7`. The Research log recomputed at `2026-12-24T19:21:27Z` and confirmed 15 scopes, 1 merged, 14 draft/review-ready, shortfall 48. This branch-maintained snapshot is an evidence view, not a merged-main or profile-graph count. PR #72 remains open; ledger maintenance is not an additional contribution scope.
 
 ## Reproduce and validate records
 
