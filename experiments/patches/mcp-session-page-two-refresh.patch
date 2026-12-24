@@ -1,0 +1,43 @@
+diff --git a/src/mcp/client/session.py b/src/mcp/client/session.py
+index dc3abf1..0000000 100644
+--- a/src/mcp/client/session.py
++++ b/src/mcp/client/session.py
+@@ -77,6 +77,7 @@ DEFAULT_CLIENT_INFO = types.Implementation(name="mcp", version="0.1.0")
+ DISCOVER_TIMEOUT_SECONDS = 10.0
++_TOOL_SCHEMA_REFRESH_MAX_PAGES = 32
+ _NOTIFICATION_QUEUE_SIZE: Final = 256
+ 
+ logger = logging.getLogger("client")
+@@ -1248,10 +1249,27 @@ class ClientSession:
+         """
+         if name not in self._tool_output_schemas:
+-            # refresh output schema cache
+-            try:
+-                await self.list_tools()
+-            except PerRequestError as exc:  # A caller that caught this would authorize and run the tool again.
+-                raise RuntimeError(f"Tool {name} ran, but its output schema could not be fetched: {exc}") from exc
++            # Refresh only as far as needed to find this tool's schema. Cursor
++            # traversal is bounded and repeated cursors fail closed.
++            cursor: str | None = None
++            visited: set[str] = set()
++            for _ in range(_TOOL_SCHEMA_REFRESH_MAX_PAGES):
++                if cursor is not None:
++                    if cursor in visited:
++                        raise RuntimeError(
++                            f"Tool {name} schema refresh repeated a pagination cursor"
++                        )
++                    visited.add(cursor)
++                try:
++                    params = types.PaginatedRequestParams(cursor=cursor) if cursor is not None else None
++                    page = await self.list_tools(params=params)
++                except PerRequestError as exc:  # A caller that caught this would authorize and run the tool again.
++                    raise RuntimeError(f"Tool {name} ran, but its output schema could not be fetched: {exc}") from exc
++                cursor = page.next_cursor
++                if name in self._tool_output_schemas or cursor is None:
++                    break
++            else:
++                raise RuntimeError(
++                    f"Tool {name} schema refresh exceeded {_TOOL_SCHEMA_REFRESH_MAX_PAGES} pages"
++                )
+ 
+         output_schema = None
