@@ -29,4 +29,9 @@ This behavior is relevant to approval, credential and orchestration workflows wh
 
 ## Results
 
-Pending exact-head CI. No upstream files are changed.
+Exact code head `137388d89ea10f207212c4406f2539a2aef523cd` passed all required workflows:
+- MCP pinned-release runtime [51507779646](https://github.com/shai-ar/open-research/actions/runs/51507779646), job 159181578106: both deterministic tests passed.
+- Research [51507779631](https://github.com/shai-ar/open-research/actions/runs/51507779631), job 159181578844: repository unittest discovery, execution-hook tests and ledger recomputation passed.
+- Workspace [51507779649](https://github.com/shai-ar/open-research/actions/runs/51507779649), job 159181577492: regression and both workspace synchronization passes passed.
+
+The first dedicated run exposed a test-harness-only AttributeError in the negative dispatch control; replacing the missing test method with a local async assertion callback corrected the harness. The final exact-head run passed. No upstream files are changed.
