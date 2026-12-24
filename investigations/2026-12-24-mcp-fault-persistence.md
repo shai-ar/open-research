@@ -32,11 +32,11 @@ python -m unittest discover -s tests -p 'test_mcp_fault_persistence.py' -v
 python -m experiments.mcp_fault_persistence
 ```
 
-Acceptance criteria: all six deterministic tests pass; the matrix contains 16 unique factor combinations; permanent failures exhaust exactly the attempt bound; transient/intermittent schedules recover within three attempts; and lost-ack retries produce duplicate effects without deduplication but none with operation-ID deduplication.
+Acceptance criteria: all seven deterministic tests pass; the matrix contains 16 unique factor combinations; permanent failures exhaust exactly the attempt bound; transient/intermittent schedules recover within three attempts; and lost-ack retries produce duplicate effects without deduplication but none with operation-ID deduplication.
 
 ## Results
 
-Local CPython execution: **6/6 tests passed**. The fixed 20-operation matrix produced:
+Local CPython execution: **7/7 tests passed**. The fixed 20-operation matrix produced:
 
 | Schedule | Max attempts | Completed | Total attempts | Duplicate effects | Exhausted |
 |---|---:|---:|---:|---:|---:|
