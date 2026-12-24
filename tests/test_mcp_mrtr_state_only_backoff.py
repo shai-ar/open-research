@@ -17,6 +17,9 @@ class StateOnlyBackoffTests(unittest.TestCase):
         async def fake_sleep(delay):
             sleeps.append(delay)
 
+        async def fail_if_dispatched(key, request):
+            raise AssertionError("state-only result must not dispatch input")
+
         async def retry(responses, state):
             retries.append((responses, state))
             if len(retries) == 6:
@@ -27,7 +30,7 @@ class StateOnlyBackoffTests(unittest.TestCase):
             with patch("mcp.client._input_required.anyio.sleep", new=fake_sleep):
                 return await run_input_required_driver(
                     InputRequiredResult(input_requests={}, request_state="initial"),
-                    dispatch=self.fail_if_dispatched,
+                    dispatch=fail_if_dispatched,
                     retry=retry,
                     max_rounds=6,
                 )
