@@ -44,7 +44,7 @@ The baseline is the unmodified released SDK. The candidate is the same runtime a
 
 ## Contribution policy and coordination
 
-The upstream CONTRIBUTING.md requires a maintainer-assigned issue or a help wanted label before an outside pull request is reviewed. Issue #4132 currently has neither. Accordingly, this repository contains only a tested internal reproduction and candidate patch. No upstream issue comment, branch, pull request, or maintainer contact is made.
+The upstream CONTRIBUTING.md blob `12168748c112c6b2ae431aa29f79fb1eb2c686b4` requires an outside PR to link an open issue with a closing keyword and requires either maintainer assignment or a help wanted label. Issue #4132 was read on 2026-12-24 at 15:55:38Z; it remains open, unassigned, and unlabeled. Accordingly, this repository contains only a tested internal reproduction and candidate patch. No upstream issue comment, branch, pull request, or maintainer contact is made.
 
 ## Enterprise applicability and limitations
 
