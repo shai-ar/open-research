@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - experiments/ray261_generator_loss_contract.py
+      - experiments/ray261_data_worker_context.py
       - .github/workflows/ray-generator-loss-contract.yml
       - investigations/ray261-generator-loss-contract.md
   workflow_dispatch:
@@ -28,3 +29,5 @@ jobs:
           python -m pip freeze
       - name: Verify generator terminal-error and DataOpTask routing
         run: python experiments/ray261_generator_loss_contract.py
+      - name: Verify job-level lineage configuration inside Ray Data map workers
+        run: python experiments/ray261_data_worker_context.py
