@@ -42,3 +42,14 @@ For enterprise workflows such as multi-select approvals or logistics exception f
 - Immutable source: `src/mcp-types/mcp_types/_types.py`, `_v2025_11_25/__init__.py`, and `_v2026_07_28/__init__.py` at that commit.
 
 The artifact is an internal source-boundary comparison only. It is not an upstream fix or a claim that the transport path is unbounded.
+
+
+## Modern 2026-07-28 multi-round-trip path — added 2026-12-24
+
+The SDK's current [multi-round-trip guide](https://github.com/modelcontextprotocol/python-sdk/blob/main/docs/handlers/multi-round-trip.md) describes a distinct path: a server returns InputRequiredResult with an ElicitRequest; the client answers through elicitation_callback, then retries tools/call with input_responses and request_state. This is not the legacy elicitation/create back-channel exercised above.
+
+A second in-memory regression now uses Client(server) and a low-level Server to negotiate 2026-07-28, return an elicitation request, and answer it with 1,001 choices. It asserts the modern protocol version and checks whether the server receives all 1,001 choices on the retry. This isolates modern wire/result parsing from the legacy ServerSession.elicit_form() validator.
+
+The test is committed at exact code head 64c7974bcee3e605362bd94453c6a26c659af640. Hosted MCP runtime, Research and Workspace checks have not yet appeared for this head at the time of this documentation update; no result is claimed. If it passes, the result establishes acceptance on this particular in-memory modern SDK path only. It does not imply acceptance by legacy typed server helpers, alternate transports, custom dispatchers, or arbitrary embeddings.
+
+The distinction matters for enterprise workflows that use multi-round-trip approval forms: protocol-era selection changes which typed result boundary is exercised. Applications should still enforce domain-specific cardinality and authorization limits before processing large selections.
