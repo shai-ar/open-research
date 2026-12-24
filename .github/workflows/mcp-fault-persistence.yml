@@ -1,0 +1,29 @@
+name: MCP fault persistence baseline
+on:
+  pull_request:
+    paths:
+      - experiments/mcp_fault_persistence.py
+      - tests/test_mcp_fault_persistence.py
+      - investigations/2026-12-24-mcp-fault-persistence.md
+      - .github/workflows/mcp-fault-persistence.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mcp-fault-persistence-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  deterministic-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run deterministic acceptance tests
+        run: python -m unittest discover -s tests -p 'test_mcp_fault_persistence.py' -v
+      - name: Emit reproducible result matrix
+        run: python -m experiments.mcp_fault_persistence
