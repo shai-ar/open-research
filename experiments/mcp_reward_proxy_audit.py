@@ -14,7 +14,7 @@ from typing import Sequence
 
 
 def _tokens(text: str) -> list[str]:
-    return re.findall(r"\\w+", text.casefold())
+    return re.findall(r"\w+", text.casefold())
 
 
 def keyword_density(text: str, keywords: Sequence[str]) -> float:
@@ -27,11 +27,7 @@ def keyword_density(text: str, keywords: Sequence[str]) -> float:
     tokens = _tokens(text)
     if not tokens:
         return 0.0
-    phrases = {
-        tuple(_tokens(keyword))
-        for keyword in keywords
-        if _tokens(keyword)
-    }
+    phrases = {tuple(parts) for keyword in keywords if (parts := _tokens(keyword))}
     covered: set[int] = set()
     for phrase in phrases:
         width = len(phrase)
@@ -114,7 +110,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", help="optional JSON output path")
     args = parser.parse_args()
-    rendered = json.dumps(audit_examples(), indent=2, sort_keys=True) + "\\n"
+    rendered = json.dumps(audit_examples(), indent=2, sort_keys=True) + "\n"
     if args.output:
         with open(args.output, "w", encoding="utf-8") as handle:
             handle.write(rendered)
