@@ -122,6 +122,128 @@
         "updated_at": "2026-12-22T01:25:04Z",
         "assigned": false
       }
+    ],
+    "vllm-project/vllm": [
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77626",
+        "title": "[Bug]: DCP with FlashAttention 2: a continued long prompt and a shorter new prompt in one step cause an illegal memory access or wrong logprobs",
+        "updated_at": "2026-12-24T19:05:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77555",
+        "title": "[Bug]: Streaming loses a tool call when an argument contains the start tag and the whole call arrives in one delta",
+        "updated_at": "2026-12-24T19:03:42Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/75953",
+        "title": "[RFC] Extend KVConnector for external KV memory backing",
+        "updated_at": "2026-12-24T19:02:55Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77557",
+        "title": "[Bug]: `image_embeds` are stored in the engine's processor cache only: later images fail with HTTP 500, and `\"image_embeds\": null` with a `uuid` never works",
+        "updated_at": "2026-12-24T18:36:54Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/73537",
+        "title": "[Bug]: Rust frontend qwen4/qwen3_coder tool parser: tool-call markup inside a string argument makes the whole call come back as plain `content` (no `tool_calls`)",
+        "updated_at": "2026-12-24T18:34:28Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77619",
+        "title": "[Bug]: `AssertionError` in `scatter_states` stops the engine: ReplaySSM with Triton GDN prefill on a model without full-attention layers",
+        "updated_at": "2026-12-24T18:32:20Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77618",
+        "title": "[Bug]: DCP with FlashAttention 2: output changes when requests decode together, because `varlen_fwd` returns the LSE in the wrong order for GQA/MQA",
+        "updated_at": "2026-12-24T18:31:11Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77558",
+        "title": "[Bug]: After a client disconnects while its images are preprocessed, the next request with the same images fails with HTTP 500 (P0/P1 cache drift)",
+        "updated_at": "2026-12-24T18:29:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77612",
+        "title": "[Bug]: `--use-replayssm` with a draft model does not start: \"--use-replayssm is not supported for architecture 'LlamaForCausalLM'\"",
+        "updated_at": "2026-12-24T18:29:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77119",
+        "title": "[RFC]: CUDA graph lifecycle in Model Runner V2",
+        "updated_at": "2026-12-24T18:27:56Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77437",
+        "title": "[RFC]: auto mode for the Rust client in vllm bench serve",
+        "updated_at": "2026-12-24T18:27:33Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77613",
+        "title": "[Bug]: Wrong output after a prefix-cache hit with `--block-size 16` on a model with only Gated DeltaNet layers",
+        "updated_at": "2026-12-24T18:12:50Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77575",
+        "title": "[Bug] [Rust Frontend]: Duplicate tool_call index in one SSE delta when continuous usage is enabled",
+        "updated_at": "2026-12-24T18:08:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77605",
+        "title": "[Bug]: EC consumer request hangs forever on a connector miss when the item exceeds the encoder compute budget",
+        "updated_at": "2026-12-24T17:57:33Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77573",
+        "title": "[Bug]: [Model][MoE] BailingMoeV25 defaults score_function to \"softmax\" even when moe_router_enable_expert_bias=True",
+        "updated_at": "2026-12-24T17:44:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77596",
+        "title": "[Bug]: Anthropic /v1/messages silently ignores `thread`, so the SDK Tool Runner fails on its second turn",
+        "updated_at": "2026-12-24T17:37:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77595",
+        "title": "DeepSeek-V4 sparse attention: 2-6 token prefill tails take the decode path when speculation is on, so first-token logits differ from speculation-off and vary between runs",
+        "updated_at": "2026-12-24T17:33:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/61095",
+        "title": "[Perf][Attention] DiffKV prefill tiling on SM80: BLOCK_M=128 + KV tile 64 gives 3.0x on 200K-context chunks",
+        "updated_at": "2026-12-24T17:16:02Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77592",
+        "title": "[Bug]: Adaptive verification reads stale probabilities when dynamic K increases from 2 to 8",
+        "updated_at": "2026-12-24T16:49:28Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77170",
+        "title": "[Feature]: GDN-2 (Gated DeltaNet-2) linear-attention layer",
+        "updated_at": "2026-12-24T16:44:28Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
