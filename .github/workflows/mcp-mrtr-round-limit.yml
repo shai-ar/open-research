@@ -1,0 +1,38 @@
+name: MCP multi-round-trip retry bound
+on:
+  pull_request:
+    paths:
+      - tests/test_mcp_mrtr_round_limit.py
+      - investigations/2026-12-24-mcp-mrtr-round-limit.md
+      - .github/workflows/mcp-mrtr-round-limit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mcp-mrtr-round-limit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  pinned-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned release and validation dependencies
+        run: |
+          python -m pip install --disable-pip-version-check "mcp==2.4.1" "mcp-types==2.4.1" "pydantic==2.12.5" "pydantic-core==2.41.5"
+          python -m pip check
+          python - <<'PY'
+          from importlib.metadata import version
+          expected = {"mcp":"2.4.1","mcp-types":"2.4.1","pydantic":"2.12.5","pydantic-core":"2.41.5"}
+          for package, wanted in expected.items():
+              actual = version(package)
+              assert actual == wanted, (package, actual, wanted)
+              print(package, actual)
+          PY
+      - name: Verify bounded retry behavior
+        run: python -m unittest tests.test_mcp_mrtr_round_limit -v
