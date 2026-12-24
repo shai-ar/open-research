@@ -30,7 +30,7 @@ def main() -> None:
     print(json.dumps({
         "sdk": "mcp==2.4.1",
         "parser": "pydantic_core.from_json",
-        "observations": [observe(8), observe(512), observe(1500)],
+        "observations": [observe(8), observe(512), observe(10000)],
     }, sort_keys=True, indent=2))
 
 
