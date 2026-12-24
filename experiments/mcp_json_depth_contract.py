@@ -5,7 +5,10 @@ import json
 import pydantic_core
 from mcp.server._malformed import recover_request_id
 
-from tests.test_mcp_json_depth_contract import request_with_depth
+def request_with_depth(depth: int) -> bytes:
+    prefix = b'{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"probe","arguments":'
+    return prefix + (b'{"nested":' * depth) + b"0" + (b"}" * depth) + b"}}}"
+
 
 
 def observe(depth: int) -> dict[str, object]:
