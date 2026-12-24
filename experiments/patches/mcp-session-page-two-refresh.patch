@@ -2,7 +2,7 @@ diff --git a/src/mcp/client/session.py b/src/mcp/client/session.py
 index dc3abf1..0000000 100644
 --- a/src/mcp/client/session.py
 +++ b/src/mcp/client/session.py
-@@ -74,5 +74,6 @@ DEFAULT_CLIENT_INFO = types.Implementation(name="mcp", version="0.1.0")
+@@ -75,4 +75,5 @@ DEFAULT_CLIENT_INFO = types.Implementation(name="mcp", version="0.1.0")
  DISCOVER_TIMEOUT_SECONDS = 10.0
 +_TOOL_SCHEMA_REFRESH_MAX_PAGES = 32
  _NOTIFICATION_QUEUE_SIZE: Final = 256
