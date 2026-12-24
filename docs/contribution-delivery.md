@@ -2,9 +2,9 @@
 
 The evidence ledger records coherent engineering scopes, immutable revisions, publication and verification timestamps, actual CI references, and explicit limitations. It is an audit and reproducibility aid, not a public quota or contribution target. A scope represents one independently useful outcome; commits, tests, comments, retries and documentation synchronization are not separate scopes.
 
-## Current verified snapshot — 2026-12-24 19:20:16 UTC
+## Current verified snapshot — 2026-12-24 19:24:27 UTC
 
-The revision-aware 24-hour inventory contains **15 verified scopes (1 merged, 14 draft/review-ready; shortfall 48 against the aspirational target of 63)**. The counted scopes are #80, #81, #83, #84, #86, #87, #88, #89, #90, #91, #92, #93, #94, #95, #96. Each pull request is counted once; code, tests, CI reruns and ledger/README synchronization are not separate scopes. The #82 comparison remains a revision of #80 and is deduplicated.
+The revision-aware 24-hour inventory contains **15 verified scopes (0 merged, 15 draft/review-ready; shortfall 48 against the aspirational target of 63)**. The counted scopes are #81, #83, #84, #86, #87, #88, #89, #90, #91, #92, #93, #94, #95, #96, and #97. Each pull request is counted once; code, tests, CI reruns and ledger/README synchronization are not separate scopes. The #82 comparison remains a revision of #80 and is deduplicated.
 
 PR #94 records the official MCP conformance framework as prior tooling and distinguishes protocol-level test results from application-level authorization, tenant isolation, schema enforcement and business effects. Its exact-head Research [51631346368](https://github.com/shai-ar/open-research/actions/runs/51631346368) and Workspace [51631346360](https://github.com/shai-ar/open-research/actions/runs/51631346360) passed. No SDK conformance execution is claimed; Swift SDK 1.0.0 Tier 1 and interoperability statements remain maintainer-reported.
 
@@ -12,7 +12,9 @@ PR #95 adds a deterministic post-failure report contract validator. Its exact-he
 
 PR #96 verifies the Ray 2.61.0 job-level lineage flag inside actual Data map workers. Dedicated runtime [51651634110](https://github.com/shai-ar/open-research/actions/runs/51651634110), Research [51651634134](https://github.com/shai-ar/open-research/actions/runs/51651634134), and Workspace [51651634101](https://github.com/shai-ar/open-research/actions/runs/51651634101) passed on exact head `68ec2e9f67ccd0be1f624714d7b7cd9e1ae90568`. The two cases returned false/false and true/true for driver/worker configuration respectively, with 32 rows in each case. No loss injection or replay is claimed.
 
-Exact-head ledger branch verification: Research [51651866666](https://github.com/shai-ar/open-research/actions/runs/51651866666) and Workspace [51651866667](https://github.com/shai-ar/open-research/actions/runs/51651866667) passed on `bdecb49b5c38202f869abd2efe66991e83f188c7`. The Research log recomputed at `2026-12-24T19:21:27Z` and confirmed 15 scopes, 1 merged, 14 draft/review-ready, shortfall 48. This branch-maintained snapshot is an evidence view, not a merged-main or profile-graph count. PR #72 remains open; ledger maintenance is not an additional contribution scope.
+PR #97 publishes the Amsterdam-date research radar. Exact-head Research [51652364771](https://github.com/shai-ar/open-research/actions/runs/51652364771) and Workspace [51652364822](https://github.com/shai-ar/open-research/actions/runs/51652364822) passed. It is a source review and evidence synthesis, not a reproduction of FTA or ReproBoundary and not an MCP SDK conformance run.
+
+The prior merged PR #80 aged out of this rolling window; #97 entered. This branch-maintained snapshot is an evidence view, not a merged-main or profile-graph count. PR #72 remains open; ledger maintenance is not an additional contribution scope.
 
 ## Reproduce and validate records
 
