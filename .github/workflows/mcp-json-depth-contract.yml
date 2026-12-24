@@ -27,6 +27,6 @@ jobs:
       - name: Install pinned runtime
         run: python -m pip install "mcp==2.4.1" "pydantic-core==2.41.5"
       - name: Run depth and request-correlation contract
-        run: python -m unittest tests.test_mcp_json_depth_contract -v
+        run: python -m unittest discover -s tests -p test_mcp_json_depth_contract.py -v
       - name: Emit reproducible observations
         run: python -m experiments.mcp_json_depth_contract
