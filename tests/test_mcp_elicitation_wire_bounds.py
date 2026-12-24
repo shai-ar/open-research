@@ -25,6 +25,46 @@ class McpElicitationWireBoundsTests(unittest.TestCase):
         for version in ("wire_2025_11_25", "wire_2026_07_28"):
             self.assertEqual(results[1]["models"][version]["result"], "accepted")
 
+    def test_typed_server_elicitation_enforces_superset_bound(self):
+        import anyio
+        import mcp_types as types
+        from mcp_types.version import LATEST_HANDSHAKE_VERSION
+        from mcp.server.connection import Connection
+        from mcp.server.session import ServerSession
+        from pydantic import ValidationError
+
+        class StubOutbound:
+            can_send_request = True
+
+            async def send_raw_request(self, method, params, opts=None):
+                self.asserted_method = method
+                return {
+                    "action": "accept",
+                    "content": {"choices": [f"choice-{i}" for i in range(1001)]},
+                }
+
+            async def notify(self, method, params, opts=None):
+                return None
+
+            async def progress(self, progress, total=None, message=None):
+                return None
+
+        outbound = StubOutbound()
+        connection = Connection.from_envelope(
+            LATEST_HANDSHAKE_VERSION, None, None, outbound=outbound
+        )
+        session = ServerSession(outbound, connection)
+
+        async def invoke():
+            with self.assertRaises(ValidationError):
+                await session.elicit_form(
+                    "Select values",
+                    {"type": "object", "properties": {}},
+                )
+
+        anyio.run(invoke)
+        self.assertEqual(outbound.asserted_method, "elicitation/create")
+
 
 class HarnessInputTests(unittest.TestCase):
     def test_invalid_counts_are_rejected_without_optional_runtime(self):
