@@ -67,6 +67,8 @@ AI/ML systems, inference optimization, agentic AI and MCP, security, distributed
 
 - [Deterministic MCP agent trajectory signals](docs/research/mcp-agent-trajectory-signals.md): PR #76 adds seven deterministic tests for observable no-progress, plan transitions and state progress. Exact-head Research/Workspace checks passed at `c23118234297b2b45c2f2f312d05b7cb744a2d0c`; the updated README requires fresh CI. The trace fixtures are synthetic and do not establish semantic correctness or production reliability.
 
+- [Repeated-run agent evaluation ranking risk](docs/research/agent-evaluation-run-count-risk.md): PR [#102](https://github.com/shai-ar/open-research/pull/102) adds an exact standard-library calculator for tie-inclusive pairwise ranking risk under independent Bernoulli outcomes, with log-space numerical stability and seven deterministic tests. Exact-head Research [51783266889](https://github.com/shai-ar/open-research/actions/runs/51783266889) and Workspace [51783266900](https://github.com/shai-ar/open-research/actions/runs/51783266900) passed. This is a synthetic methodology aid, not an agent benchmark reproduction or estimate of real-world success probabilities; PR remains draft pending independent review.
+
 - [Rattle enterprise application analysis](docs/research/rattle-enterprise-applications.md): 45 candidate high-assurance components, proof boundaries, enterprise integration limits and a reproducible evaluation protocol. This is opportunity research only; Rattle remains an unaudited research preview and is not recommended for production use.
 
 ## Engineering status (2026-12-11)
