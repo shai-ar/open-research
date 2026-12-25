@@ -122,6 +122,128 @@
         "updated_at": "2026-12-22T06:24:44Z",
         "assigned": false
       }
+    ],
+    "vllm-project/vllm": [
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77918",
+        "title": "[Bug]: lfm2 tool parser loses the tool call when an argument contains `<|tool_call_end|>`",
+        "updated_at": "2026-12-25T20:17:01Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77892",
+        "title": "[Bug]: deepseek_v4 loses a tool call written as a self-closing `<\uff5cDSML\uff5cinvoke name=\"submit\"/>`",
+        "updated_at": "2026-12-25T20:12:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77916",
+        "title": "[Bug]: Aborting a request that shares a failed synchronous KV load leaves blocks computed from the bad KV in the prefix cache",
+        "updated_at": "2026-12-25T20:04:31Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/74630",
+        "title": "[Bug]: CompressedTensorsWNA8O8Int._take_act_scale() breaks CUDA Graph pointer stability on reload_weights()",
+        "updated_at": "2026-12-25T19:11:25Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77867",
+        "title": "[Bug]: Speculative decoding with Mamba-2 or short convolution layers: wrong tokens when a prompt of `1 + num_speculative_tokens` tokens runs in the same step",
+        "updated_at": "2026-12-25T18:51:33Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77377",
+        "title": "[Bug]: --max-num-queued-reqs returns 503 for n > limit even when the server is idle",
+        "updated_at": "2026-12-25T18:51:06Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77506",
+        "title": "[Doc]: [CPU] int8_scaled_mm_with_quant divides by zero on a zero-width activation with default settings",
+        "updated_at": "2026-12-25T18:50:16Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77862",
+        "title": "[Bug]: `store_trigger: on_preemption` + `/sleep?mode=keep&reset_connector=false`: KV blocks are offloaded after their GPU memory is released (wrong answers, or a segfault)",
+        "updated_at": "2026-12-25T18:32:19Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/62094",
+        "title": "[Bug]: Adaptive verification fails at startup with the default attention backend on FA2 GPUs",
+        "updated_at": "2026-12-25T18:11:33Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77796",
+        "title": "[Bug]: [Multimodal] EmbeddingGemma2MultiModalProcessor does not reject num_frames nested inside videos_kwargs",
+        "updated_at": "2026-12-25T17:51:46Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77749",
+        "title": "[Bug] Qwen4-35B-A3B BF16 produces incorrect visual understanding even on solid-color images, while Transformers works correctly",
+        "updated_at": "2026-12-25T17:28:17Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/67513",
+        "title": "[Bug]: When max_tokens cuts a tool call, non-streaming tool parsers disagree on content",
+        "updated_at": "2026-12-25T16:53:31Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76456",
+        "title": "[RFC] Key-based linear kernel dispatch: `init_linear_kernel(weight_key, activation_key, layer)`",
+        "updated_at": "2026-12-25T16:49:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77880",
+        "title": "[Bug]: CPU weight offloading with Mamba-2 layers (Granite 4, Falcon-H1, Nemotron-H): wrong answers, the layer never gets its convolution weights",
+        "updated_at": "2026-12-25T16:46:06Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/49238",
+        "title": "[Bug]: Decode instance segfaults on NIXL `loadRemoteMD` after prefill pod restarts in P/D disaggregation",
+        "updated_at": "2026-12-25T16:43:33Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77819",
+        "title": "[Bug]: ERNIE 4.5 streaming tool parser drops all tool calls when an argument contains </tool_call>",
+        "updated_at": "2026-12-25T16:26:26Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/76227",
+        "title": "[RFC][KV Offload] Unified store admission for agentic and multi-turn workloads",
+        "updated_at": "2026-12-25T16:16:20Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77878",
+        "title": "[Bug]: `num_speculative_tokens_per_batch_size` with Mamba or short convolution layers does not start (AssertionError in CUDA graph capture)",
+        "updated_at": "2026-12-25T16:00:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77877",
+        "title": "[Bug]: Pydantic `Path`, `SecretStr` and `bytes` fields get \"Unknown format\" 400 in structured outputs and forced tool calls",
+        "updated_at": "2026-12-25T15:54:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/vllm-project/vllm/issues/77876",
+        "title": "[Bug]: `--offload-group-size` with a draft model does not start: \"wrap_modules should only be called once\"",
+        "updated_at": "2026-12-25T15:52:25Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
