@@ -45,7 +45,10 @@ def sequential_false_positive_probability(
                     state = (a + da, b + db)
                     weight = mass * pa * pb
                     if n in look_set:
-                        standard_error = math.sqrt(2.0 * null_rate * q / n)
+                        # Divide after taking the square root: 2*p*q/n can underflow to zero
+                        # for valid subnormal probabilities even when the standard
+                        # error itself is representable.
+                        standard_error = math.sqrt(2.0 * null_rate * q) / math.sqrt(n)
                         statistic = abs(state[0] - state[1]) / (n * standard_error)
                         if statistic >= z_threshold:
                             crossed += weight
