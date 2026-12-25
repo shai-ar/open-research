@@ -34,9 +34,6 @@ def verify_environment() -> None:
             f"expected PyTorch source revision {EXPECTED_TORCH_GIT}, "
             f"got {torch.version.git_version}"
         )
-    if torch.cuda.is_available():
-        # This experiment deliberately uses CPU tensors even when CUDA exists.
-        return
 
 
 def run_case(optimizer_name: str, fused: bool) -> dict[str, Any]:
