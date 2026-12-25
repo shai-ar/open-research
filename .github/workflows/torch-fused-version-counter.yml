@@ -1,0 +1,36 @@
+name: PyTorch fused optimizer version-counter reproduction
+
+on:
+  pull_request:
+    paths:
+      - experiments/torch_fused_version_counter.py
+      - tests/test_torch_fused_version_counter.py
+      - docs/research/torch-fused-version-counter.md
+      - .github/workflows/torch-fused-version-counter.yml
+  push:
+    branches: [main]
+    paths:
+      - experiments/torch_fused_version_counter.py
+      - tests/test_torch_fused_version_counter.py
+      - docs/research/torch-fused-version-counter.md
+      - .github/workflows/torch-fused-version-counter.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-reproduction:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned CPU PyTorch wheel
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+      - name: Verify the deterministic reproduction
+        run: python experiments/torch_fused_version_counter.py
+      - name: Run regression controls
+        run: python -m unittest discover -s tests -p 'test_torch_fused_version_counter.py' -v
