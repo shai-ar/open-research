@@ -8,7 +8,7 @@ This is a sensitivity model, not an estimate of real benchmark correlation. It i
 
 ## Model
 
-For each configuration (c\), draw (P_c \sim \operatorname{Beta}(\alpha_c,\beta_c)\). Conditional on (P_c\), each of its (n\) binary outcomes is Bernoulli((P_c\)). Parameterize the beta distribution by the marginal mean (p_c\) and within-configuration intraclass correlation \(\rho_c\):
+For each configuration `c`, draw `P_c ~ Beta(alpha_c, beta_c)`. Conditional on `P_c`, each of its `n` binary outcomes is Bernoulli(`P_c`). Parameterize the beta distribution by the marginal mean `p_c` and within-configuration intraclass correlation `rho_c`:
 
 \[
 \kappa_c = \frac{1-\rho_c}{\rho_c},\qquad
