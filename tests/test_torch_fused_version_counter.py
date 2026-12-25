@@ -1,11 +1,7 @@
 """Pinned CPU regressions for fused optimizer version-counter behavior."""
 import unittest
 
-import torch
-
 from experiments.torch_fused_version_counter import (
-    EXPECTED_TORCH_GIT,
-    EXPECTED_TORCH_VERSION,
     OPTIMIZERS,
     run_case,
     verify_environment,
