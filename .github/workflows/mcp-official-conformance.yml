@@ -50,7 +50,7 @@ jobs:
         run: |
           uv sync --frozen --all-extras --package mcp-everything-server
           uv sync --frozen --all-extras --package mcp --inexact
-          uv run --frozen python -m pip check
+          uv pip check --python .venv/bin/python
       - name: Build official conformance runner from locked dependencies
         working-directory: upstream-conformance
         run: |
@@ -62,7 +62,7 @@ jobs:
           nohup uv run --frozen mcp-everything-server --port 3000 > ../mcp-server.log 2>&1 &
           echo $! > ../mcp-server.pid
           for attempt in $(seq 1 60); do
-            if curl --silent --show-error --output /dev/null http://127.0.0.1:3000/mcp; then
+            if curl --silent --show-error --max-time 2 --output /dev/null http://127.0.0.1:3000/mcp 2>/dev/null; then
               echo "MCP endpoint accepted an HTTP connection"
               exit 0
             fi
