@@ -2,7 +2,7 @@
 
 The evidence ledger records coherent engineering scopes, immutable revisions, publication and verification timestamps, actual CI references, and explicit limitations. It is an audit and reproducibility aid, not a public quota or contribution target. A scope represents one independently useful outcome; commits, tests, comments, retries and documentation synchronization are not separate scopes.
 
-## Current verified snapshot — 2026-12-25 01:09:42 UTC
+## Current verified snapshot — 2026-12-25 01:14:23 UTC
 
 The revision-aware 24-hour inventory contains **13 verified scopes (0 merged, 13 draft/review-ready)**. The counted scopes are #86, #87, #88, #89, #90, #91, #92, #93, #94, #95, #96, #97, and #99. PRs #83 and #84 aged out of the rolling window as #99 entered; #81 remains outside the window. PR #98 was closed after overlap review because its parser-depth and ASGI request-ID assertions duplicate #73 and #74, and is excluded. Each pull request is counted once; code, tests, CI reruns and ledger/README synchronization are not separate scopes. The #82 comparison remains a revision of #80 and is deduplicated.
 
@@ -14,7 +14,7 @@ PR #96 verifies the Ray 2.61.0 job-level lineage flag inside actual Data map wor
 
 PR #97 publishes the December 24 research radar. Exact-head Research [51652364771](https://github.com/shai-ar/open-research/actions/runs/51652364771) and Workspace [51652364822](https://github.com/shai-ar/open-research/actions/runs/51652364822) passed. It is a source review and evidence synthesis, not a reproduction of FTA or ReproBoundary and not an MCP SDK conformance run.
 
-PR #99 publishes the December 25 research radar at exact head `e644ee80f0f98b4a4b969949df096465c57b1099`. Research [51699372448](https://github.com/shai-ar/open-research/actions/runs/51699372448) passed repository unittest discovery, execution-hook tests and ledger recomputation; Workspace [51699372460](https://github.com/shai-ar/open-research/actions/runs/51699372460) passed regression and both synchronization passes. The radar corrects MCP servers release attribution, records the live upstream maintainer-coordination gate, and keeps Ray physical replay explicitly unresolved. This is research synthesis, not a new runtime benchmark or upstream change.
+PR #99 publishes the December 25 research radar at latest verified head `5f3ffbd429c6c9672b6088b8ed847fbd43189ddb`. Research [51699988813](https://github.com/shai-ar/open-research/actions/runs/51699988813) passed repository unittest discovery, execution-hook tests and ledger recomputation; Workspace [51699988853](https://github.com/shai-ar/open-research/actions/runs/51699988853) passed regression and both synchronization passes. The radar corrects MCP servers release attribution, pins Ray 2.61.0/current-source differences and the #68903/#68782/#68477 status, records the MCP SDK maintainer-coordination gate, and keeps physical replay explicitly unresolved. This is research synthesis, not a new runtime benchmark or upstream change.
 
 The prior merged PR #80 aged out of this rolling window; #99 entered as #83 expired. This branch-maintained snapshot is an evidence view, not a merged-main or profile-graph count. PR #72 remains open; ledger maintenance is not an additional contribution scope.
 
