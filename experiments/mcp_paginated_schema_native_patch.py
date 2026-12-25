@@ -28,6 +28,13 @@ def make_server(*, mode="pages", invalid=True):
         if mode == "cap":
             number = 0 if cursor is None else int(cursor.removeprefix("page-"))
             return types.ListToolsResult(tools=[first], next_cursor=f"page-{number + 1}")
+        if mode == "last_page":
+            if cursor is None:
+                return types.ListToolsResult(tools=[first], next_cursor="page-1")
+            number = int(cursor.removeprefix("page-"))
+            if number < 31:
+                return types.ListToolsResult(tools=[first], next_cursor=f"page-{number + 1}")
+            return types.ListToolsResult(tools=[late])
         if cursor is None:
             return types.ListToolsResult(tools=[first], next_cursor="next")
         return types.ListToolsResult(tools=[late])
@@ -83,6 +90,16 @@ class NativePageTwoSchemaRefreshTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(RuntimeError, "exceeded 32 pages"):
                 await client.call_tool("late", {})
         self.assertEqual(len(cursors), 32)
+        self.assertEqual(calls, ["late"])
+
+    async def test_schema_on_final_allowed_page_is_validated(self):
+        server, cursors, calls = make_server(mode="last_page", invalid=False)
+        async with Client(server) as client:
+            result = await client.call_tool("late", {})
+        self.assertEqual(result.structured_content, {"count": 4})
+        self.assertEqual(len(cursors), 32)
+        self.assertEqual(cursors[0], None)
+        self.assertEqual(cursors[-1], "page-31")
         self.assertEqual(calls, ["late"])
 
     async def test_validation_opt_out_skips_schema_refresh(self):
