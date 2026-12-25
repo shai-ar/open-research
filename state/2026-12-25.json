@@ -366,7 +366,129 @@
         "updated_at": "2026-12-24T13:13:21Z",
         "assigned": false
       }
+    ],
+    "pytorch/pytorch": [
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211143",
+        "title": "The backward of pad_sequence on the CPU takes time quadratic in the number of sequences",
+        "updated_at": "2026-12-25T20:00:46Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211158",
+        "title": "[aot_autograd] Graph is reused when overlapping inputs are views of a different-sized base: inductor raises \"expected size 8==4\"",
+        "updated_at": "2026-12-25T20:00:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210248",
+        "title": " CI jobs failing to download from GitHub: 429s in \"Set up job\", SSL timeouts in checkout",
+        "updated_at": "2026-12-25T19:48:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/204033",
+        "title": "[Inductor] Fails to preserve aliasing between conjugate imaginary view and base tensor",
+        "updated_at": "2026-12-25T19:23:37Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211156",
+        "title": "Fused optimizers don't bump version counters on mutated tensors: silent wrong gradients",
+        "updated_at": "2026-12-25T18:54:25Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/198596",
+        "title": "DISABLED test_rerun_then_pass (test.junit_xml_testdata.pytest_suite.TestJunitOutcomes)",
+        "updated_at": "2026-12-25T18:41:33Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/198595",
+        "title": "DISABLED test_rerun_then_pass (__main__.TestJunitOutcomes)",
+        "updated_at": "2026-12-25T18:41:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/191009",
+        "title": "DISABLED test_index_propagation_to_dtype_inf_cpu_halide (__main__.HalideCpuTests)",
+        "updated_at": "2026-12-25T18:41:27Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210404",
+        "title": "[AOTInductor][B200] TorchBench BF16 inference memory compression regressed from 1.14 to 0.97 (-14.9%)",
+        "updated_at": "2026-12-25T16:56:43Z",
+        "assigned": true
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/210154",
+        "title": "FSDP2 fully_shard with Compiled Autograd silently skips post_backward gradient reduction and resharding, causing rank weight divergence",
+        "updated_at": "2026-12-25T16:56:42Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211063",
+        "title": "[Inductor][CUDA] signbit(copysign(x, y)) returns False for -0.0: dtype identity check in TritonOverrides.signbit (follow-up to #187941)",
+        "updated_at": "2026-12-25T16:56:37Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211090",
+        "title": "[torch.compile] Valid `x.detach().add_(1)` on sliced leaf view spuriously raises leaf in-place `RuntimeError`",
+        "updated_at": "2026-12-25T16:56:32Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211142",
+        "title": "`nn.TransformerEncoderLayer` fast path silently binarizes floating-point additive `src_mask` / `src_key_padding_mask` (incomplete fix of #107084)",
+        "updated_at": "2026-12-25T16:56:05Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/203561",
+        "title": "Race in lazy creation of torch.ops objects",
+        "updated_at": "2026-12-25T16:20:45Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211141",
+        "title": "[torch.compile] Incorrect stride inference for torch.complex with expanded inputs silently produces wrong results",
+        "updated_at": "2026-12-25T16:07:00Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/198017",
+        "title": "\u2602\ufe0f Forward-mode and higher-order AD return wrong derivatives",
+        "updated_at": "2026-12-25T15:20:20Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208372",
+        "title": "Compiled backward ignores the negative bit of the incoming gradient, silently flipping the gradient's sign",
+        "updated_at": "2026-12-25T15:17:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/208975",
+        "title": "`custom_op` with an `Any[]` argument silently drops gradients for Tensors in the list once it also contains a non-Tensor",
+        "updated_at": "2026-12-25T15:13:11Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211092",
+        "title": "[Inductor][TP] All-gather + matmul fusion ignores the order of the gathered pieces",
+        "updated_at": "2026-12-25T14:45:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/pytorch/pytorch/issues/211097",
+        "title": "`torch.add(dense, sparse_coo, out=...)` overwrites the dense input on CPU when `out` has a different dtype",
+        "updated_at": "2026-12-25T14:45:19Z",
+        "assigned": false
+      }
     ]
   },
-  "complete": false
+  "complete": true
 }
