@@ -1,22 +1,29 @@
 """Pinned CPU regressions for fused optimizer version-counter behavior."""
 import unittest
 
-from experiments.torch_fused_version_counter import (
-    OPTIMIZERS,
-    run_case,
-    verify_environment,
-)
-
 
 class FusedOptimizerVersionCounterTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        try:
+            import torch  # noqa: F401
+        except ImportError:
+            raise unittest.SkipTest(
+                "requires the pinned CPU PyTorch wheel; run the scoped torch-fused-cpu job"
+            )
+        from experiments.torch_fused_version_counter import (
+            OPTIMIZERS,
+            run_case,
+            verify_environment,
+        )
         verify_environment()
+        cls.optimizers = OPTIMIZERS
+        cls.run_case = staticmethod(run_case)
 
     def test_unfused_controls_detect_parameter_mutation(self):
-        for name in OPTIMIZERS:
+        for name in self.optimizers:
             with self.subTest(optimizer=name):
-                result = run_case(name, fused=False)
+                result = self.run_case(name, fused=False)
                 self.assertGreater(result["parameter_version_delta"], 0)
                 self.assertIsNotNone(result["second_backward_error"])
                 self.assertIn(
@@ -25,19 +32,19 @@ class FusedOptimizerVersionCounterTests(unittest.TestCase):
                 )
 
     def test_fused_paths_silently_use_mutated_parameter(self):
-        for name in OPTIMIZERS:
+        for name in self.optimizers:
             with self.subTest(optimizer=name):
-                result = run_case(name, fused=True)
+                result = self.run_case(name, fused=True)
                 self.assertEqual(result["parameter_version_delta"], 0)
                 self.assertIsNone(result["second_backward_error"])
                 self.assertIsNotNone(result["max_abs_gradient_error"])
                 self.assertGreater(result["max_abs_gradient_error"], 0.1)
 
     def test_reference_gradient_is_two_for_all_optimizers(self):
-        for name in OPTIMIZERS:
+        for name in self.optimizers:
             with self.subTest(optimizer=name):
-                unfused = run_case(name, fused=False)
-                fused = run_case(name, fused=True)
+                unfused = self.run_case(name, fused=False)
+                fused = self.run_case(name, fused=True)
                 self.assertEqual(unfused["expected_input_gradient"], 2.0)
                 self.assertEqual(fused["expected_input_gradient"], 2.0)
 
