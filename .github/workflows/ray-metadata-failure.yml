@@ -6,6 +6,7 @@ on:
       - experiments/ray_metadata_runtime.py
       - experiments/ray_lineage_runtime.py
       - experiments/ray261_lineage_contract.py
+      - experiments/ray261_lineage_source_contract.py
       - experiments/ray261_lineage_integration.py
       - experiments/ray261_active_physical_loss.py
       - .github/workflows/ray-metadata-failure.yml
