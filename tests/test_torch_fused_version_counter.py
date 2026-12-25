@@ -16,8 +16,6 @@ class FusedOptimizerVersionCounterTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         verify_environment()
-        cls.assertTrue(torch.__version__ == EXPECTED_TORCH_VERSION)
-        cls.assertTrue(torch.version.git_version == EXPECTED_TORCH_GIT)
 
     def test_unfused_controls_detect_parameter_mutation(self):
         for name in OPTIMIZERS:
