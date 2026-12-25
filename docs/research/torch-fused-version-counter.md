@@ -50,10 +50,23 @@ The issue identifies the fused entry points `_fused_adam_`, `_fused_adamw_`, `_f
 
 Related [PyTorch #210883](https://github.com/pytorch/pytorch/issues/210883) reports missing version-counter updates in foreach operations. It does not cover these fused optimizer entry points. This repository artifact is a CPU reproduction and does not propose or claim a PyTorch fix.
 
+## Optimizer-state counter extension
+
+A second pinned CPU probe initializes each optimizer state and then measures tensor version deltas across a subsequent update. For Adam and AdamW, `exp_avg` and `exp_avg_sq` remain at delta 0 in fused mode while the unfused controls advance by 1 and 2 respectively. Adagrad `sum` remains at 0 fused versus 1 unfused. SGD `momentum_buffer` remains at 0 fused versus 2 unfused. The scalar `step` counters for Adam, AdamW and Adagrad advance to 2 in both modes, providing a positive control that the observation is tensor-specific rather than a blanket inability to update state.
+
+| Optimizer | State tensor | Unfused version delta | Fused version delta |
+|---|---|---:|---:|
+| Adam / AdamW | `exp_avg` | 1 | 0 |
+| Adam / AdamW | `exp_avg_sq` | 2 | 0 |
+| SGD | `momentum_buffer` | 2 | 0 |
+| Adagrad | `sum` | 1 | 0 |
+
+Reproduce the state extension with the same pinned environment and the existing commands above; `--json` includes `optimizer_state_results`. The regression suite adds explicit fused/unfused state checks and verifies the scalar step-counter positive control.
+
 ## Limitations and next validation
 
 - CPU wheel only; CUDA and MPS kernels are not exercised.
-- The test observes the parameter version counter only. It does not independently inspect optimizer-state or gradient version counters.
+- The experiment observes parameter and selected optimizer-state tensor version counters. It does not inspect gradient tensor counters or establish whether every backend-specific state mutation has the same behavior.
 - A 2×2 retained-graph fixture establishes the correctness failure but says nothing about training throughput, convergence, or model quality.
 - No source patch is proposed. A fix needs backend-specific mutation/version-counter review and tests for parameters, optimizer state and scaled gradients, followed by CUDA/MPS parity where available.
 
