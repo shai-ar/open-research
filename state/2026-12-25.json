@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-25",
+  "repos": {
+    "modelcontextprotocol/python-sdk": [
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4227",
+        "title": "MCPServer prompt with a list parameter cannot be rendered from prompts/get",
+        "updated_at": "2026-12-25T19:51:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4148",
+        "title": "`mcp install ~/server.py` writes a path with a literal `~` into claude_desktop_config.json",
+        "updated_at": "2026-12-25T17:27:14Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4149",
+        "title": "[v2] One tool with a spec-invalid inputSchema makes list_tools() fail for the whole server",
+        "updated_at": "2026-12-25T17:26:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4224",
+        "title": "`None` items in a list result are silently dropped from `content`",
+        "updated_at": "2026-12-25T11:15:20Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3281",
+        "title": "streamable_http (legacy mode): early response.aclose() discards a TCP connection per JSON-RPC exchange \u2014 deterministic reproduction for #2707",
+        "updated_at": "2026-12-25T10:36:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/2806",
+        "title": "Implement SEP-2663: Tasks Extension",
+        "updated_at": "2026-12-25T07:15:44Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4222",
+        "title": "`mcp dev` spawns `uv run --with mcp` without the cli extra, so the server exits on \"typer is required\"",
+        "updated_at": "2026-12-25T03:52:10Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4181",
+        "title": "Feature request: Support dynamic skill catalog refresh without server re-start and external skill sources",
+        "updated_at": "2026-12-24T16:43:52Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/3707",
+        "title": "A lone surrogate in an outgoing message silently kills the stdio server's writer or the client session",
+        "updated_at": "2026-12-24T07:34:16Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4220",
+        "title": "requestState is rejected when a retry writes the same number differently (1 vs 1.0)",
+        "updated_at": "2026-12-24T03:14:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4218",
+        "title": "JSONRPCDispatcher keeps the last response alive while idle",
+        "updated_at": "2026-12-24T02:36:22Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4132",
+        "title": "call_tool skips output schema validation for a tool on page 2 of tools/list",
+        "updated_at": "2026-12-23T15:55:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4182",
+        "title": "Tool.inputSchema silently absent in 2.x \u2014 camelCase\u2192snake_case rename gives no error, only empty dict",
+        "updated_at": "2026-12-23T15:09:25Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4133",
+        "title": "MCPServer prompt returning PromptMessage objects sends each one as JSON text in a user message",
+        "updated_at": "2026-12-23T14:44:04Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4141",
+        "title": "mcp run/dev/install fail on server files using from __future__ import annotations with dataclasses or nested models",
+        "updated_at": "2026-12-23T11:29:29Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/156",
+        "title": "support logging to stderr in Jupyter Notebook Environments.",
+        "updated_at": "2026-12-23T05:39:40Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/1319",
+        "title": "Support selection of authorization servers from PRM document",
+        "updated_at": "2026-12-23T03:50:02Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4115",
+        "title": "Aliased tool parameters break Resolve(...) dependencies and silently swap arguments when aliases overlap parameter names",
+        "updated_at": "2026-12-23T03:30:15Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4208",
+        "title": "Server Cards (SEP-2127) is merged and SDK support should follow",
+        "updated_at": "2026-12-22T09:12:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/modelcontextprotocol/python-sdk/issues/4151",
+        "title": "Prompt.render() wraps non-list/tuple Sequence returns (e.g. deque) as JSON text",
+        "updated_at": "2026-12-22T06:24:44Z",
+        "assigned": false
+      }
+    ]
+  },
+  "complete": false
+}
