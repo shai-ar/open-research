@@ -65,6 +65,8 @@ AI/ML systems, inference optimization, agentic AI and MCP, security, distributed
 
 ## Focused language research
 
+- [December 25 open research radar](radar/2026-12-25.md): source-grounded MCP, Ray Data and agent reliability priorities, now including DynamicMCPBench's effect-scored evaluation design. Its published benchmark results are not reproduced here.
+
 - [Deterministic MCP agent trajectory signals](docs/research/mcp-agent-trajectory-signals.md): PR #76 adds seven deterministic tests for observable no-progress, plan transitions and state progress. Exact-head Research/Workspace checks passed at `c23118234297b2b45c2f2f312d05b7cb744a2d0c`; the updated README requires fresh CI. The trace fixtures are synthetic and do not establish semantic correctness or production reliability.
 
 - [Rattle enterprise application analysis](docs/research/rattle-enterprise-applications.md): 45 candidate high-assurance components, proof boundaries, enterprise integration limits and a reproducible evaluation protocol. This is opportunity research only; Rattle remains an unaudited research preview and is not recommended for production use.
