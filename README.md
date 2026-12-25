@@ -63,6 +63,8 @@ Verify issue status and existing work; respect upstream contribution and AI poli
 
 AI/ML systems, inference optimization, agentic AI and MCP, security, distributed reliability, edge cases, regression testing and research reproducibility.
 
+- [Exact trajectory meta-metrics](docs/research/agent-trajectory-meta-metrics.md): implements Tool Usage Entropy and adjacent-plan directed KL divergence from Nath et al. (arXiv:2612.10794v1, 2026-12-07), with explicit empty-trace and zero-support semantics. This is a deterministic formula implementation over structured inputs, not a reproduction of the paper's agent evaluations; reasoning-action correlation is excluded because no validated labels are available. Reproduce with `python3 -m unittest tests.test_agent_trajectory_meta_metrics -v` and `python3 -m experiments.agent_trajectory_meta_metrics`.
+
 ## Focused language research
 
 - [Deterministic MCP agent trajectory signals](docs/research/mcp-agent-trajectory-signals.md): PR #76 adds seven deterministic tests for observable no-progress, plan transitions and state progress. Exact-head Research/Workspace checks passed at `c23118234297b2b45c2f2f312d05b7cb744a2d0c`; the updated README requires fresh CI. The trace fixtures are synthetic and do not establish semantic correctness or production reliability.
