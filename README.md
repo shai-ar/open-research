@@ -2,7 +2,7 @@
 
 An independent initiative by shai-ar to advance AI engineering, security, reliability, performance and reproducibility through meaningful open-source collaboration.
 
-## Current delivery evidence (2026-12-22)
+## Current delivery evidence (2026-12-25)
 
 The [rolling contribution ledger](docs/contribution-delivery.md) and [timestamped records](docs/contribution-delivery.jsonl) distinguish merged engineering scopes, validated drafts and open runtime gates. The latest verified 24-hour snapshot at 2026-12-25 08:06:44 UTC is **7/63 scopes (0 merged, 7 draft/review-ready; shortfall 56)**. All seven are exact-head CI-verified drafts; none is merged or an upstream acceptance. Run `python3 tools/contribution_ledger.py` from the repository root for the live count.
 
