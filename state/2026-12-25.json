@@ -244,6 +244,128 @@
         "updated_at": "2026-12-25T15:52:25Z",
         "assigned": false
       }
+    ],
+    "ray-project/ray": [
+      {
+        "url": "https://github.com/ray-project/ray/issues/69409",
+        "title": "[Data] `SaveMode.OVERWRITE` silently drops rows when a checkpoint exists",
+        "updated_at": "2026-12-25T20:24:37Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69404",
+        "title": "[RLlib] MultiAgentPrioritizedEpisodeReplayBuffer raises IndexError before it is full when agents share a policy",
+        "updated_at": "2026-12-25T20:19:14Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69402",
+        "title": "[RLlib] EpisodeReplayBuffer.add() raises IndexError when it evicts an episode that is still running",
+        "updated_at": "2026-12-25T20:19:13Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/51166",
+        "title": "[telemetry] RLlib should not report usage on import",
+        "updated_at": "2026-12-25T18:39:18Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69401",
+        "title": "[Data] Reduce serialization and deserialization copies for nested image arrays in the Arrow object fallback",
+        "updated_at": "2026-12-25T13:53:46Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69286",
+        "title": "[Ray Data] Update the model in both OpenAI API request payloads",
+        "updated_at": "2026-12-25T13:50:31Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69358",
+        "title": "[Data] `Dataset.join` can silently lose and duplicate rows when a reduce worker dies (master and `releases/2.62.0`)",
+        "updated_at": "2026-12-25T08:19:59Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69397",
+        "title": "[Data] Skip Parquet row groups using footer statistics for `sort().limit()` (Top-N pushdown)",
+        "updated_at": "2026-12-25T07:02:38Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69399",
+        "title": "[Serve] Export controller control loop duration as a histogram",
+        "updated_at": "2026-12-25T07:02:35Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/63757",
+        "title": "[Data] ParquetDatasource lacks configurable path column name when including file paths",
+        "updated_at": "2026-12-25T06:46:31Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/61200",
+        "title": "Support Python 3.15",
+        "updated_at": "2026-12-25T03:14:31Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69386",
+        "title": "[Data] One NaN makes `Dataset.sum`, `mean` and `std` silently skip other rows (`releases/2.62.0` and master)",
+        "updated_at": "2026-12-25T02:28:16Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69391",
+        "title": "[Train] Resuming a run fails if a kept checkpoint has a NaN or infinite score",
+        "updated_at": "2026-12-25T01:02:55Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69393",
+        "title": "[Train] ray.train.report stores later changes to the metrics dict with an earlier checkpoint",
+        "updated_at": "2026-12-25T01:02:52Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69395",
+        "title": "[Core] JSON logging drops the whole record when `extra` holds a value json cannot encode",
+        "updated_at": "2026-12-25T01:02:48Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69390",
+        "title": "[Core] ray.init() hangs forever under gVisor when many workers start at once",
+        "updated_at": "2026-12-24T19:02:53Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/69368",
+        "title": "[Data] Null join keys skew SHUFFLE_V2 joins into one reducer",
+        "updated_at": "2026-12-24T13:39:23Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/68994",
+        "title": "[RFC][Serve][LLM] Mid-stream failover of in-flight requests on replica failure",
+        "updated_at": "2026-12-24T13:17:30Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/66912",
+        "title": "[Core][Serve] Serve controller inefficiently fetches resources info from GCS and degrades performance",
+        "updated_at": "2026-12-24T13:14:03Z",
+        "assigned": false
+      },
+      {
+        "url": "https://github.com/ray-project/ray/issues/54509",
+        "title": "[Serve] non-blocking reconfigure design",
+        "updated_at": "2026-12-24T13:13:21Z",
+        "assigned": false
+      }
     ]
   },
   "complete": false
