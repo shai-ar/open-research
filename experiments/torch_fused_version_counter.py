@@ -84,6 +84,46 @@ def run_case(optimizer_name: str, fused: bool) -> dict[str, Any]:
     }
 
 
+
+def run_state_counter_case(optimizer_name: str, fused: bool) -> dict[str, Any]:
+    """Measure optimizer-state version deltas across an initialized second step."""
+    optimizer_class = OPTIMIZERS[optimizer_name]
+    weight = torch.nn.Parameter(torch.ones((2, 2)))
+    kwargs: dict[str, Any] = {"lr": 0.5, "fused": fused}
+    if optimizer_name == "SGD":
+        kwargs["momentum"] = 0.9
+    optimizer = optimizer_class([weight], **kwargs)
+
+    def step() -> None:
+        optimizer.zero_grad(set_to_none=True)
+        weight.square().sum().backward()
+        optimizer.step()
+
+    step()  # Initialize lazily-created state tensors.
+    before = {
+        key: value._version
+        for key, value in optimizer.state[weight].items()
+        if isinstance(value, torch.Tensor) and key != "step"
+    }
+    step()
+    after = {
+        key: value._version
+        for key, value in optimizer.state[weight].items()
+        if isinstance(value, torch.Tensor) and key != "step"
+    }
+    return {
+        "optimizer": optimizer_name,
+        "fused": fused,
+        "state_version_deltas": {
+            key: after[key] - before[key] for key in sorted(before)
+        },
+        "step_counter": (
+            int(optimizer.state[weight]["step"].item())
+            if "step" in optimizer.state[weight] else None
+        ),
+    }
+
+
 def run_experiment() -> dict[str, Any]:
     verify_environment()
     results = [
@@ -98,6 +138,11 @@ def run_experiment() -> dict[str, Any]:
         "platform": platform.platform(),
         "device": "cpu",
         "results": results,
+        "optimizer_state_results": [
+            run_state_counter_case(name, fused)
+            for name in OPTIMIZERS
+            for fused in (False, True)
+        ],
         "scope": (
             "parameter version-counter and retained-graph reproduction only; "
             "no CUDA/MPS, optimizer-state counter, throughput, or fix claim"
