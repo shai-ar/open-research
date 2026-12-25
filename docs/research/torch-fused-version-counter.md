@@ -1,0 +1,60 @@
+# Fused optimizer version-counter correctness on CPU
+
+## Problem
+
+PyTorch issue [#211156](https://github.com/pytorch/pytorch/issues/211156) reports that fused optimizer kernels mutate parameters without advancing their autograd version counters. If a graph retains a saved parameter for a later backward pass, the unfused path detects the in-place mutation and raises, while the fused path can silently compute a gradient using the updated parameter.
+
+This matters in training code that deliberately retains a graph across an optimizer step (for example, some multi-loss or adversarial training schedules). A silent gradient change can invalidate training comparisons and checkpoint-selection evidence even when the optimizer step itself completes.
+
+## Baseline and acceptance criteria
+
+The baseline is the same deterministic 2×2 CPU computation with `fused=False`. It must increment the parameter version counter and reject the second backward pass with the standard in-place-modification error.
+
+The candidate is `fused=True` for Adam, AdamW, SGD and Adagrad. On the pinned wheel, each must leave the parameter version counter unchanged, allow the second backward pass to complete, and produce an input gradient different from the reference value 2.0.
+
+Acceptance is exact and fail-closed: PyTorch version `2.10.0+cpu`, embedded source revision `449b1768410104d3ed79d3bcfe4ba1d65c7f22c0`, four optimizer classes, and both fused/unfused controls. A different wheel or source revision requires a new recorded run rather than silently inheriting this result.
+
+## Reproduction
+
+Python 3.13 and the CPU wheel:
+
+```bash
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.10.0
+python experiments/torch_fused_version_counter.py
+python -m unittest discover -s tests -p 'test_torch_fused_version_counter.py' -v
+```
+
+The script emits the exact wheel version, embedded source revision, Python/platform, per-optimizer parameter version deltas, second-backward error and observed gradient. It uses no model weights, network service, CUDA device or random inputs.
+
+## Observed result
+
+Independent execution in this environment on `2.10.0+cpu`, embedded revision `449b1768410104d3ed79d3bcfe4ba1d65c7f22c0`, reproduced the issue for all four optimizers:
+
+| Optimizer | Unfused control | Fused path | Fused input gradient |
+|---|---|---|---:|
+| Adam | Version increments; second backward raises | Version delta 0; backward succeeds | approximately 1.0 |
+| AdamW | Version increments; second backward raises | Version delta 0; backward succeeds | approximately 0.99 |
+| SGD | Version increments; second backward raises | Version delta 0; backward succeeds | approximately -6.0 |
+| Adagrad | Version increments; second backward raises | Version delta 0; backward succeeds | approximately 1.0 |
+
+The reference input gradient is 2.0 in each case. The fused results therefore demonstrate a silent stale-graph gradient discrepancy, not merely a missing diagnostic.
+
+## Source and prior art
+
+The issue identifies the fused entry points `_fused_adam_`, `_fused_adamw_`, `_fused_sgd_` and `_fused_adagrad_`. Relevant source locations at the issue's main revision `1b40c6583d5c2a7c40dc6b90fe2921e03b2990e5` include:
+
+- [Adam dispatch](https://github.com/pytorch/pytorch/blob/1b40c6583d5c2a7c40dc6b90fe2921e03b2990e5/torch/optim/adam.py)
+- [Adagrad dispatch](https://github.com/pytorch/pytorch/blob/1b40c6583d5c2a7c40dc6b90fe2921e03b2990e5/torch/optim/adagrad.py)
+- [Fused Adam CPU kernels](https://github.com/pytorch/pytorch/blob/1b40c6583d5c2a7c40dc6b90fe2921e03b2990e5/aten/src/ATen/native/FusedAdam.cpp)
+- [Fused AdamW CUDA kernel](https://github.com/pytorch/pytorch/blob/1b40c6583d5c2a7c40dc6b90fe2921e03b2990e5/aten/src/ATen/native/cuda/FusedAdamWKernel.cu)
+
+Related [PyTorch #210883](https://github.com/pytorch/pytorch/issues/210883) reports missing version-counter updates in foreach operations. It does not cover these fused optimizer entry points. This repository artifact is a CPU reproduction and does not propose or claim a PyTorch fix.
+
+## Limitations and next validation
+
+- CPU wheel only; CUDA and MPS kernels are not exercised.
+- The test observes the parameter version counter only. It does not independently inspect optimizer-state or gradient version counters.
+- A 2×2 retained-graph fixture establishes the correctness failure but says nothing about training throughput, convergence, or model quality.
+- No source patch is proposed. A fix needs backend-specific mutation/version-counter review and tests for parameters, optimizer state and scaled gradients, followed by CUDA/MPS parity where available.
+
+For enterprise training pipelines, the immediate operational control is to avoid reusing a saved autograd graph across a fused optimizer mutation until the supported backend behavior is corrected and verified. Do not treat successful backward completion as evidence of correct gradients.
