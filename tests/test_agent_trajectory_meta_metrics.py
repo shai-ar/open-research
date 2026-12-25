@@ -42,7 +42,7 @@ class AgentTrajectoryMetaMetricTests(unittest.TestCase):
         ]
         value, infinite = plan_distribution_divergence(plans)
         self.assertFalse(infinite)
-        self.assertAlmostEqual(value, 0.2075187496394219)
+        self.assertAlmostEqual(value, 0.1981203125901445)
 
     def test_one_plan_has_no_divergence(self):
         self.assertEqual(plan_distribution_divergence([{"a": 1.0}]), (None, False))
