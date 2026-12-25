@@ -39,6 +39,15 @@ class OptionalStoppingRiskTests(unittest.TestCase):
         self.assertEqual(sequential_false_positive_probability(0.0, [5]), 0.0)
         self.assertEqual(sequential_false_positive_probability(1.0, [5]), 0.0)
 
+    def test_subnormal_null_rate_does_not_underflow_standard_error(self):
+        smallest_positive = math.nextafter(0.0, 1.0)
+        result = sequential_false_positive_probability(
+            smallest_positive, [1, 2, 4, 8], 1.96
+        )
+        self.assertTrue(math.isfinite(result))
+        self.assertGreaterEqual(result, 0.0)
+        self.assertLessEqual(result, 1.0)
+
     def test_large_look_is_bounded(self):
         with self.assertRaises(ValueError):
             sequential_false_positive_probability(0.5, [501])
