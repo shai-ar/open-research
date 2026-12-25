@@ -25,8 +25,8 @@ def sequential_false_positive_probability(
         raise ValueError("looks must be a non-empty list of positive integers")
     if looks != sorted(set(looks)):
         raise ValueError("looks must be strictly increasing")
-    if looks[-1] > 500:
-        raise ValueError("maximum look is 500 for bounded exact computation")
+    if looks[-1] > 200:
+        raise ValueError("maximum look is 200 for bounded exact computation")
     if not math.isfinite(z_threshold) or z_threshold <= 0:
         raise ValueError("z_threshold must be finite and positive")
     if null_rate in (0.0, 1.0):
