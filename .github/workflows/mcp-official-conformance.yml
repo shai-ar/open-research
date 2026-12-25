@@ -1,0 +1,90 @@
+name: MCP official 2026-07-28 server conformance
+on:
+  pull_request:
+    paths:
+      - .github/workflows/mcp-official-conformance.yml
+      - docs/research/mcp-official-conformance.md
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mcp-official-conformance-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: modelcontextprotocol/python-sdk
+          ref: 8472c8a24364fe3015cae5948de5f58904edd708
+          path: upstream-python-sdk
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: modelcontextprotocol/conformance
+          ref: 42652fa94e5797dab97380c765564ecb2d4ccbbe
+          path: upstream-conformance
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.9.5'
+          enable-cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable upstream revisions
+        run: |
+          test "$(git -C upstream-python-sdk rev-parse HEAD)" = "8472c8a24364fe3015cae5948de5f58904edd708"
+          test "$(git -C upstream-conformance rev-parse HEAD)" = "42652fa94e5797dab97380c765564ecb2d4ccbbe"
+          test "$(node -p "require('./upstream-conformance/package.json').version")" = "0.2.0"
+      - name: Install pinned Python SDK server workspace
+        working-directory: upstream-python-sdk
+        run: |
+          uv sync --frozen --all-extras --package mcp-everything-server
+          uv sync --frozen --all-extras --package mcp --inexact
+          uv pip check --python .venv/bin/python
+      - name: Build official conformance runner from locked dependencies
+        working-directory: upstream-conformance
+        run: |
+          npm ci
+          npm run build
+      - name: Start official Python SDK everything server
+        run: |
+          cd upstream-python-sdk
+          nohup uv run --frozen mcp-everything-server --port 3000 > ../mcp-server.log 2>&1 &
+          echo $! > ../mcp-server.pid
+          for attempt in $(seq 1 60); do
+            if curl --silent --show-error --max-time 2 --output /dev/null http://127.0.0.1:3000/mcp 2>/dev/null; then
+              echo "MCP endpoint accepted an HTTP connection"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat ../mcp-server.log
+          exit 1
+      - name: Run frozen 2026-07-28 server requirements
+        run: |
+          set -o pipefail
+          node upstream-conformance/dist/index.js server \
+            --url http://127.0.0.1:3000/mcp \
+            --requirements 2026-07-28 \
+            --timeout 30000 \
+            --verbose 2>&1 | tee mcp-conformance.log
+      - name: Upload raw conformance and server logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcp-official-conformance-${{ github.sha }}
+          path: |
+            mcp-conformance.log
+            mcp-server.log
+          if-no-files-found: warn
+          retention-days: 30
