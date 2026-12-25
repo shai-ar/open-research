@@ -12,17 +12,24 @@ def _binomial_pmf(n: int, p: float) -> list[float]:
         return [1.0] + [0.0] * n
     if p == 1.0:
         return [0.0] * n + [1.0]
-    values = [(1.0 - p) ** n]
-    for k in range(n):
-        values.append(values[-1] * (n - k) / (k + 1) * p / (1.0 - p))
-    total = math.fsum(values)
-    return [v / total for v in values]
+    log_p = math.log(p)
+    log_q = math.log1p(-p)
+    log_n_factorial = math.lgamma(n + 1)
+    logs = [
+        log_n_factorial - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+        + k * log_p + (n - k) * log_q
+        for k in range(n + 1)
+    ]
+    peak = max(logs)
+    weights = [math.exp(value - peak) for value in logs]
+    total = math.fsum(weights)
+    return [value / total for value in weights]
 
 
 def pairwise_misranking_probability(p_better: float, p_worse: float, runs: int) -> float:
     """Return P(observed better score <= observed worse score), with independent runs."""
     for name, value in (("p_better", p_better), ("p_worse", p_worse)):
-        if not isinstance(value, (int, float)) or not math.isfinite(value) or not 0.0 <= value <= 1.0:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or not 0.0 <= value <= 1.0:
             raise ValueError(f"{name} must be finite and in [0, 1]")
     if p_better <= p_worse:
         raise ValueError("p_better must be strictly greater than p_worse")
