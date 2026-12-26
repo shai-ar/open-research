@@ -144,8 +144,8 @@ def run_experiment() -> dict[str, Any]:
             for fused in (False, True)
         ],
         "scope": (
-            "parameter version-counter and retained-graph reproduction only; "
-            "no CUDA/MPS, optimizer-state counter, throughput, or fix claim"
+            "parameter and optimizer-state tensor version-counter plus "
+            "retained-graph reproduction; no CUDA/MPS, throughput, or fix claim"
         ),
     }
 
