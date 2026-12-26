@@ -69,6 +69,10 @@ AI/ML systems, inference optimization, agentic AI and MCP, security, distributed
 
 - [Rattle enterprise application analysis](docs/research/rattle-enterprise-applications.md): 45 candidate high-assurance components, proof boundaries, enterprise integration limits and a reproducible evaluation protocol. This is opportunity research only; Rattle remains an unaudited research preview and is not recommended for production use.
 
+## Reproducible systems experiments
+
+- [Fused optimizer version-counter correctness](docs/research/torch-fused-version-counter.md): pinned PyTorch 2.10.0 CPU reproduction of silent retained-graph gradient changes in fused Adam, AdamW, SGD and Adagrad, with unfused mutation-detection controls. CPU-only regression workflow; reproduction evidence, not a fix or CUDA/MPS validation.
+
 ## Engineering status (2026-12-11)
 
 - [PR #1](https://github.com/shai-ar/open-research/pull/1): initial resumable discovery engine and CI workflow, merged.
