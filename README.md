@@ -4,7 +4,7 @@ An independent initiative by shai-ar to advance AI engineering, security, reliab
 
 ## Current delivery evidence (2026-12-25)
 
-The [rolling contribution ledger](docs/contribution-delivery.md) and [timestamped records](docs/contribution-delivery.jsonl) distinguish merged engineering scopes, validated drafts and open runtime gates. The latest independently reconciled 24-hour snapshot at 2026-12-25 23:05:03 UTC is **7/63 scopes (0 merged, 7 draft/review-ready; shortfall 56)**. All seven are exact-head CI-verified drafts; none is merged or an upstream acceptance. The #106 verification revision is the same scope, not an additional contribution. Run `python3 tools/contribution_ledger.py` from the repository root for the live count.
+The [rolling contribution ledger](docs/contribution-delivery.md) and [timestamped records](docs/contribution-delivery.jsonl) distinguish merged engineering scopes, validated drafts and open runtime gates. The latest independently reconciled 24-hour snapshot at 2026-12-26 01:10:46 UTC is **6/63 scopes (0 merged, 6 draft/review-ready; shortfall 57)**. The six in-window scopes (#101–#106) are exact-head CI-verified drafts; none is merged or an upstream acceptance. Scope #99 expired at this cutoff. The #106 verification revision is the same scope, not an additional contribution. Run `python3 tools/contribution_ledger.py` from the repository root for the live count.
 
 
 ## Verified research increments — 2026-12-25
