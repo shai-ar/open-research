@@ -30,7 +30,7 @@ git -C upstream-mcp apply experiments/patches/mcp-session-page-two-refresh.patch
 upstream-mcp/.venv/bin/python experiments/mcp_paginated_schema_native_patch.py -v
 ```
 
-The baseline is the unmodified released SDK. The candidate is the same runtime after the local patch. Eight acceptance tests cover invalid and valid page-two structured results, the single-page path, ordinary and empty repeated cursors, the 32-page bound, and validation opt-out. The empty cursor is explicitly treated as a valid opaque token. The existing baseline suite separately asserts the unchecked page-two negative control.
+The baseline is the unmodified released SDK. The candidate is the same runtime after the local patch. Nine acceptance tests cover invalid and valid page-two structured results, the single-page path, ordinary and empty repeated cursors, the 32-page bound, and validation opt-out. The empty cursor is explicitly treated as a valid opaque token. The existing baseline suite separately asserts the unchecked page-two negative control.
 
 ## Acceptance criteria
 
