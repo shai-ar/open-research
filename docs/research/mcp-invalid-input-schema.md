@@ -45,7 +45,7 @@ Per-tool quarantine can improve availability for clients connected to third-part
 
 ## Results and limitations
 
-Hosted exact-release results are pending. A local package installation was attempted in an isolated CPU virtual environment but could not resolve the package index because DNS was unavailable; no local runtime result is claimed.
+Initial hosted exact-release execution confirmed that the valid-only control passes and both malformed listings fail, but the first assertion incorrectly expected a bare ValidationError. The SDK's async task group surfaces an ExceptionGroup containing the Pydantic ValidationError. The probe now records the nested exception chain and asserts the leaf validation error rather than assuming the wrapper type. A rerun on the corrected exact head is pending. A local package installation was attempted in an isolated CPU virtual environment but could not resolve the package index because DNS was unavailable; no local runtime result is claimed.
 
 The fixture covers one raw stdio server and two malformed schema shapes. It does not cover network transports, multiple servers, server authentication, dynamic schema mutation, middleware ordering, tool invocation, or any production failure rate. The report is an internal compatibility experiment, not an upstream fix or maintainer-approved proposal.
 
