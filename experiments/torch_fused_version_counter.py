@@ -124,6 +124,66 @@ def run_state_counter_case(optimizer_name: str, fused: bool) -> dict[str, Any]:
     }
 
 
+
+
+def run_found_inf_skip_case(optimizer_name: str) -> dict[str, Any]:
+    """Observe parameter/state values and version counters after an AMP overflow skip."""
+    optimizer_class = OPTIMIZERS[optimizer_name]
+    weight = torch.nn.Parameter(torch.ones((2, 2)))
+    kwargs: dict[str, Any] = {"lr": 0.5, "fused": True}
+    if optimizer_name == "SGD":
+        kwargs["momentum"] = 0.9
+    optimizer = optimizer_class([weight], **kwargs)
+
+    def step() -> None:
+        optimizer.zero_grad(set_to_none=True)
+        weight.square().sum().backward()
+        optimizer.step()
+
+    step()  # Initialize optimizer state before taking the snapshot.
+    state = optimizer.state[weight]
+    parameter_before = weight.detach().clone()
+    parameter_version_before = weight._version
+    state_before = {
+        key: value.detach().clone()
+        for key, value in state.items()
+        if isinstance(value, torch.Tensor)
+    }
+    state_versions_before = {
+        key: value._version
+        for key, value in state.items()
+        if isinstance(value, torch.Tensor)
+    }
+
+    scaler = torch.amp.GradScaler("cpu")
+    optimizer.zero_grad(set_to_none=True)
+    scaler.scale(weight.sum()).backward()
+    assert weight.grad is not None
+    weight.grad.fill_(float("inf"))
+    scaler.step(optimizer)
+    scaler.update()
+
+    state_after = {
+        key: value
+        for key, value in state.items()
+        if isinstance(value, torch.Tensor)
+    }
+    return {
+        "optimizer": optimizer_name,
+        "parameter_version_delta": weight._version - parameter_version_before,
+        "parameter_value_unchanged": torch.equal(weight.detach(), parameter_before),
+        "state_version_deltas": {
+            key: state_after[key]._version - state_versions_before[key]
+            for key in sorted(state_versions_before)
+        },
+        "state_values_unchanged": {
+            key: torch.equal(state_after[key], state_before[key])
+            for key in sorted(state_before)
+        },
+        "scale_after_overflow": scaler.get_scale(),
+    }
+
+
 def run_experiment() -> dict[str, Any]:
     verify_environment()
     results = [
@@ -138,6 +198,9 @@ def run_experiment() -> dict[str, Any]:
         "platform": platform.platform(),
         "device": "cpu",
         "results": results,
+        "found_inf_skip_results": [
+            run_found_inf_skip_case(name) for name in OPTIMIZERS
+        ],
         "optimizer_state_results": [
             run_state_counter_case(name, fused)
             for name in OPTIMIZERS
