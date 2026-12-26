@@ -2,7 +2,7 @@
 
 The rolling target is 63 meaningful, independently verified delivery scopes over 24 elapsed hours. A scope is one coherent engineering outcome, not a count of individual commits, tests, comments or retries. The snapshot uses GitHub publication/merge timestamps and actual successful CI job evidence; draft artifacts are useful but not merged/native deployment. No upstream writes are implied.
 
-## Current verified snapshot — 2026-12-26 04:12:11 UTC
+## Current verified snapshot — 2026-12-26 06:09:57 UTC
 
 The revision-aware ledger reports **7 verified scopes (0 merged, 7 draft/review-ready; shortfall 56)** in the 24-hour window ending at this timestamp. The seven stable scope IDs in this window are #101–#107; #99 expired at the 24-hour cutoff. No new contribution scope is added by this verification update. The counted scopes are `agent-eval-correlated-run-risk`, `agent-eval-optional-stopping-risk`, `agent-eval-run-count-risk`, `agent-trajectory-meta-metrics`, `december-26-effect-scored-agent-radar`, `mcp-official-server-conformance-2026-07-28`, and `torch-fused-optimizer-version-counter-repro`. Each entry is tied to its first PR publication timestamp, immutable tested SHA and successful exact-head job evidence. Scopes #95–#97 expired before this cutoff; PR #100 is ledger maintenance and is not counted.
 
