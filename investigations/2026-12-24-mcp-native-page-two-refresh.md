@@ -30,7 +30,7 @@ git -C upstream-mcp apply experiments/patches/mcp-session-page-two-refresh.patch
 upstream-mcp/.venv/bin/python experiments/mcp_paginated_schema_native_patch.py -v
 ```
 
-The baseline is the unmodified released SDK. The candidate is the same runtime after the local patch. Six acceptance tests cover invalid and valid page-two structured results, the single-page path, repeated cursors, the 32-page bound, and validation opt-out. The existing baseline suite separately asserts the unchecked page-two negative control.
+The baseline is the unmodified released SDK. The candidate is the same runtime after the local patch. Eight acceptance tests cover invalid and valid page-two structured results, the single-page path, ordinary and empty repeated cursors, the 32-page bound, and validation opt-out. The empty cursor is explicitly treated as a valid opaque token. The existing baseline suite separately asserts the unchecked page-two negative control.
 
 ## Acceptance criteria
 
@@ -38,7 +38,8 @@ The baseline is the unmodified released SDK. The candidate is the same runtime a
 - The candidate requests page two, caches the requested schema, and rejects invalid structured content through the native Client.call_tool() path.
 - Valid structured content is accepted.
 - A single-page listing remains one request.
-- Repeated cursors and pagination beyond 32 pages fail closed.
+- Empty-string cursors are forwarded unchanged, as required by the 2026-07-28 MCP pagination contract; repeated cursors and pagination beyond 32 pages fail closed.
+- A pagination failure after the tool call explicitly reports that the tool already ran, reducing the risk that a caller treats schema-refresh failure as a safe-to-retry mutation.
 - The explicit validation opt-out remains unchanged.
 - The workflow verifies the exact source commit/blob and checks the local patch footprint.
 

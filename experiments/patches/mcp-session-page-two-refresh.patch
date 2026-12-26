@@ -24,7 +24,7 @@ index dc3abf1..0000000 100644
 +                if cursor is not None:
 +                    if cursor in visited:
 +                        raise RuntimeError(
-+                            f"Tool {name} schema refresh repeated a pagination cursor"
++                            f"Tool {name} ran, but schema refresh repeated a pagination cursor"
 +                        )
 +                    visited.add(cursor)
 +                try:
@@ -37,7 +37,7 @@ index dc3abf1..0000000 100644
 +                    break
 +            else:
 +                raise RuntimeError(
-+                    f"Tool {name} schema refresh exceeded {_TOOL_SCHEMA_REFRESH_MAX_PAGES} pages"
++                    f"Tool {name} ran, but schema refresh exceeded {_TOOL_SCHEMA_REFRESH_MAX_PAGES} pages"
 +                )
  
          output_schema = None

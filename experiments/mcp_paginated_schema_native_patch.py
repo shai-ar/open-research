@@ -25,6 +25,12 @@ def make_server(*, mode="pages", invalid=True):
             return types.ListToolsResult(tools=[first, late])
         if mode == "loop":
             return types.ListToolsResult(tools=[first], next_cursor="next")
+        if mode == "empty_cursor":
+            if cursor is None:
+                return types.ListToolsResult(tools=[first], next_cursor="")
+            return types.ListToolsResult(tools=[late])
+        if mode == "repeat_empty_cursor":
+            return types.ListToolsResult(tools=[first], next_cursor="")
         if mode == "cap":
             number = 0 if cursor is None else int(cursor.removeprefix("page-"))
             return types.ListToolsResult(tools=[first], next_cursor=f"page-{number + 1}")
@@ -82,6 +88,22 @@ class NativePageTwoSchemaRefreshTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(RuntimeError, "repeated a pagination cursor"):
                 await client.call_tool("late", {})
         self.assertEqual(cursors, [None, "next"])
+        self.assertEqual(calls, ["late"])
+
+    async def test_empty_cursor_is_forwarded_unchanged(self):
+        server, cursors, calls = make_server(mode="empty_cursor", invalid=False)
+        async with Client(server) as client:
+            result = await client.call_tool("late", {})
+        self.assertEqual(result.structured_content, {"count": 4})
+        self.assertEqual(cursors, [None, ""])
+        self.assertEqual(calls, ["late"])
+
+    async def test_repeated_empty_cursor_reports_tool_already_ran(self):
+        server, cursors, calls = make_server(mode="repeat_empty_cursor")
+        async with Client(server) as client:
+            with self.assertRaisesRegex(RuntimeError, "Tool late ran.*repeated a pagination cursor"):
+                await client.call_tool("late", {})
+        self.assertEqual(cursors, [None, ""])
         self.assertEqual(calls, ["late"])
 
     async def test_page_limit_fails_closed(self):
