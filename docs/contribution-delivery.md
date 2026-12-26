@@ -2,11 +2,11 @@
 
 The rolling target is 63 meaningful, independently verified delivery scopes over 24 elapsed hours. A scope is one coherent engineering outcome, not a count of individual commits, tests, comments or retries. The snapshot uses GitHub publication/merge timestamps and actual successful CI job evidence; draft artifacts are useful but not merged/native deployment. No upstream writes are implied.
 
-## Current verified snapshot — 2026-12-26 12:18:06 UTC
+## Current verified snapshot — 2026-12-26 13:12:42 UTC
 
-The revision-aware ledger reports **5 verified scopes (0 merged, 5 draft/review-ready; shortfall 58)** in the 24-hour window ending at this timestamp. The five stable scope IDs are #103–#107. #102 expired at 2026-12-26T12:13:05Z. The counted scopes are `agent-trajectory-meta-metrics`, `agent-eval-correlated-run-risk`, `agent-eval-optional-stopping-risk`, `december-26-effect-scored-agent-radar`, and `torch-fused-optimizer-version-counter-repro`. The #106 record preserves its first delivery timestamp and now points to exact tested head `55b139681638f7b924ed04a6b6a36000472d616b`, Research `51946404718`, and Workspace `51946404677`.
+The revision-aware ledger reports **4 verified scopes (0 merged, 4 draft/review-ready; shortfall 59)** in the 24-hour window ending at this timestamp. The four stable scope IDs are #104–#107. #103 expired at 2026-12-26T13:10:23Z; #102 expired earlier. The counted scopes are `agent-eval-correlated-run-risk`, `agent-eval-optional-stopping-risk`, `december-26-effect-scored-agent-radar`, and `torch-fused-optimizer-version-counter-repro`. The #106 record preserves its first delivery timestamp and points to exact tested head `55b139681638f7b924ed04a6b6a36000472d616b`, Research `51946404718`, and Workspace `51946404677`.
 
-All five counted scopes remain drafts pending independent human review. The #106 follow-up is a verification revision of the existing scope, not an additional contribution. No merge or upstream acceptance is implied.
+All four counted scopes remain drafts pending independent human review. The #106 follow-up is a verification revision of the existing scope, not an additional contribution. No merge or upstream acceptance is implied.
 
 ## Reproduce the current count
 
