@@ -1,0 +1,44 @@
+name: MCP invalid input-schema compatibility
+on:
+  pull_request:
+    paths:
+      - experiments/mcp_invalid_input_schema.py
+      - tests/test_mcp_invalid_input_schema.py
+      - docs/research/mcp-invalid-input-schema.md
+      - .github/workflows/mcp-invalid-input-schema.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: modelcontextprotocol/python-sdk
+          ref: 8472c8a24364fe3015cae5948de5f58904edd708
+          path: upstream-mcp
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.9.5'
+          enable-cache: false
+      - name: Verify immutable v2.4.1 release checkout
+        run: |
+          test "$(git -C upstream-mcp rev-parse HEAD)" = "8472c8a24364fe3015cae5948de5f58904edd708"
+          test "$(git -C upstream-mcp describe --tags --exact-match)" = "v2.4.1"
+      - name: Install exact upstream locked runtime
+        working-directory: upstream-mcp
+        run: uv sync --frozen --no-default-groups --python 3.12
+      - name: Run raw stdio input-schema boundary tests
+        run: upstream-mcp/.venv/bin/python -m unittest discover -s tests -p 'test_mcp_invalid_input_schema.py' -v
+      - name: Record pinned runtime outcome
+        run: upstream-mcp/.venv/bin/python experiments/mcp_invalid_input_schema.py
