@@ -7,9 +7,6 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from mcp import Client
-from mcp.client.stdio import StdioServerParameters
-
 VALID_TOOL = {
     "name": "healthy",
     "description": "A valid sibling tool",
@@ -65,6 +62,9 @@ def _exception_chain(exc: BaseException) -> list[dict[str, str]]:
 async def probe(tools: list[dict[str, Any]]) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="mcp-input-schema-") as tmp:
         server = _write_server(Path(tmp), tools)
+        from mcp import Client
+        from mcp.client.stdio import StdioServerParameters
+
         parameters = StdioServerParameters(command=sys.executable, args=[str(server)])
         try:
             async with Client(parameters) as client:
