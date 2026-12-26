@@ -1,0 +1,110 @@
+test_length_and_error_terminal_are_not_success (__main__.HTTPContract.test_length_and_error_terminal_are_not_success) ... Request fixture failed with an internal error during generation
+serving error: Internal server error
+ok
+test_original_candidate_duplicate_negative_control (__main__.HTTPContract.test_original_candidate_duplicate_negative_control) ... ok
+test_parallel_false_and_none_policy (__main__.HTTPContract.test_parallel_false_and_none_policy) ... ok
+test_real_sse_repaired_mixed_calls (__main__.HTTPContract.test_real_sse_repaired_mixed_calls) ... ok
+test_structural_incomplete_stop_and_length (__main__.HTTPContract.test_structural_incomplete_stop_and_length) ... Error in chat completion stream generator.
+Traceback (most recent call last):
+  File "<verified upstream AST>", line 718, in chat_completion_stream_generator_raw
+  File "<repo>/experiments/xlam_structural_stream.py", line 302, in step
+    raise StructuralStreamError("generation stopped before complete tool frame")
+xlam_structural_stream.StructuralStreamError: generation stopped before complete tool frame
+serving error: generation stopped before complete tool frame
+ok
+test_structural_malformed_reports_error (__main__.HTTPContract.test_structural_malformed_reports_error) ... Error in chat completion stream generator.
+Traceback (most recent call last):
+  File "<verified upstream AST>", line 718, in chat_completion_stream_generator_raw
+  File "<repo>/experiments/xlam_structural_stream.py", line 298, in step
+    result=super().step(delta_text,delta_token_ids,finish_reason,prompt_token_ids)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<verified upstream AST>", line 77, in step
+  File "<verified upstream AST>", line 955, in parse_delta
+  File "<verified upstream AST>", line 766, in _extract_tool_calls_streaming
+  File "<verified upstream AST>", line 676, in extract_tool_calls_streaming
+  File "<repo>/experiments/xlam_structural_stream.py", line 255, in extract_tool_calls_streaming
+    content,records=self._framed_stream.advance(current_text)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 227, in advance
+    records=self.array.advance(current[self.payload_start:])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 90, in advance
+    call, end=self.decoder.raw_decode(current,pos)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>/lib/python3.12/json/decoder.py", line 354, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 19, in _unique_pairs
+    raise StructuralStreamError(f"duplicate JSON key: {key!r}")
+xlam_structural_stream.StructuralStreamError: duplicate JSON key: 'name'
+serving error: duplicate JSON key: 'name'
+Error in chat completion stream generator.
+Traceback (most recent call last):
+  File "<verified upstream AST>", line 718, in chat_completion_stream_generator_raw
+  File "<repo>/experiments/xlam_structural_stream.py", line 298, in step
+    result=super().step(delta_text,delta_token_ids,finish_reason,prompt_token_ids)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<verified upstream AST>", line 77, in step
+  File "<verified upstream AST>", line 955, in parse_delta
+  File "<verified upstream AST>", line 766, in _extract_tool_calls_streaming
+  File "<verified upstream AST>", line 676, in extract_tool_calls_streaming
+  File "<repo>/experiments/xlam_structural_stream.py", line 255, in extract_tool_calls_streaming
+    content,records=self._framed_stream.advance(current_text)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 227, in advance
+    records=self.array.advance(current[self.payload_start:])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 90, in advance
+    call, end=self.decoder.raw_decode(current,pos)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<python>/lib/python3.12/json/decoder.py", line 354, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 25, in _reject_constant
+    raise StructuralStreamError(f"nonfinite JSON constant: {value}")
+xlam_structural_stream.StructuralStreamError: nonfinite JSON constant: NaN
+serving error: nonfinite JSON constant: NaN
+ok
+test_structural_nested_name_and_reordered_arguments (__main__.HTTPContract.test_structural_nested_name_and_reordered_arguments) ... ok
+test_structural_wrapped_and_plain_text (__main__.HTTPContract.test_structural_wrapped_and_plain_text) ... ok
+test_structural_wrapper_end_gate (__main__.HTTPContract.test_structural_wrapper_end_gate) ... Error in chat completion stream generator.
+Traceback (most recent call last):
+  File "<verified upstream AST>", line 718, in chat_completion_stream_generator_raw
+  File "<repo>/experiments/xlam_structural_stream.py", line 302, in step
+    raise StructuralStreamError("generation stopped before complete tool frame")
+xlam_structural_stream.StructuralStreamError: generation stopped before complete tool frame
+serving error: generation stopped before complete tool frame
+Error in chat completion stream generator.
+Traceback (most recent call last):
+  File "<verified upstream AST>", line 718, in chat_completion_stream_generator_raw
+  File "<repo>/experiments/xlam_structural_stream.py", line 302, in step
+    raise StructuralStreamError("generation stopped before complete tool frame")
+xlam_structural_stream.StructuralStreamError: generation stopped before complete tool frame
+serving error: generation stopped before complete tool frame
+Error in chat completion stream generator.
+Traceback (most recent call last):
+  File "<verified upstream AST>", line 718, in chat_completion_stream_generator_raw
+  File "<repo>/experiments/xlam_structural_stream.py", line 298, in step
+    result=super().step(delta_text,delta_token_ids,finish_reason,prompt_token_ids)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<verified upstream AST>", line 77, in step
+  File "<verified upstream AST>", line 955, in parse_delta
+  File "<verified upstream AST>", line 766, in _extract_tool_calls_streaming
+  File "<verified upstream AST>", line 676, in extract_tool_calls_streaming
+  File "<repo>/experiments/xlam_structural_stream.py", line 255, in extract_tool_calls_streaming
+    content,records=self._framed_stream.advance(current_text)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 227, in advance
+    records=self.array.advance(current[self.payload_start:])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/experiments/xlam_structural_stream.py", line 74, in advance
+    raise StructuralStreamError("invalid or trailing wrapper content")
+xlam_structural_stream.StructuralStreamError: invalid or trailing wrapper content
+serving error: invalid or trailing wrapper content
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 4.407s
+
+OK
+Tokenizer: explicitly requested local ASCII smoke fixture

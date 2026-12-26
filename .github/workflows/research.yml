@@ -32,6 +32,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -v
       - run: python3 -m unittest -v test_execution_hooks
+      - name: Recompute rolling delivery evidence
+        run: python3 tools/contribution_ledger.py
   discover:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: test
