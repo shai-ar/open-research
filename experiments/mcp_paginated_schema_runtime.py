@@ -4,7 +4,11 @@ No transport network requests or real tools execute. The guard is for a stable
 serial client session; it does not change or patch upstream SDK internals.
 """
 import asyncio
+import os
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 
 from mcp import Client
 from mcp.server import Server
@@ -116,5 +120,59 @@ class PaginationContract(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls, [])
 
 
+def run_pinned_candidate():
+    root = Path(__file__).resolve().parents[1]
+    upstream = root / "upstream-mcp"
+    patch = root / "experiments" / "patches" / "mcp-session-page-two-refresh.patch"
+    candidate = root / "experiments" / "mcp_paginated_schema_native_patch.py"
+    release = "8472c8a24364fe3015cae5948de5f58904edd708"
+    expected_blob = "dc3abf1ea28cf7adb5282edb5d9ab4f76d3c218e"
+
+    subprocess.run(
+        ["git", "-C", str(upstream), "checkout", "--detach", release],
+        check=True,
+    )
+    subprocess.run(
+        ["uv", "sync", "--frozen", "--no-default-groups", "--python", "3.12"],
+        cwd=upstream,
+        check=True,
+    )
+    head = subprocess.run(
+        ["git", "-C", str(upstream), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+    blob = subprocess.run(
+        ["git", "-C", str(upstream), "hash-object", "src/mcp/client/session.py"],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+    if head != release or blob != expected_blob:
+        raise RuntimeError(f"unexpected MCP source pin: commit={head}, session.py={blob}")
+
+    python = upstream / ".venv" / "bin" / "python"
+    env = os.environ.copy()
+    env["MCP_PAGE_TWO_BASELINE_CHILD"] = "1"
+    subprocess.run(
+        [str(python), str(Path(__file__).resolve()), "-v"],
+        cwd=root, env=env, check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(upstream), "apply", "--check", str(patch)],
+        check=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(upstream), "apply", str(patch)],
+        check=True,
+    )
+    subprocess.run(["git", "-C", str(upstream), "diff", "--check"], check=True)
+    subprocess.run(
+        [str(python), str(candidate), "-v"],
+        cwd=root, check=True,
+    )
+    subprocess.run(["git", "-C", str(upstream), "diff", "--stat"], check=True)
+
+
 if __name__ == "__main__":
-    unittest.main()
+    if os.environ.get("MCP_PAGE_TWO_BASELINE_CHILD") == "1":
+        unittest.main()
+    else:
+        run_pinned_candidate()
