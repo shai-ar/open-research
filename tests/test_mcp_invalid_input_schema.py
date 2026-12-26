@@ -20,8 +20,10 @@ class InvalidInputSchemaIsolationTests(unittest.TestCase):
     def test_non_object_schema_rejects_entire_listing(self):
         result = anyio.run(probe, [INVALID_TYPE_TOOL, VALID_TOOL])
         self.assertEqual(result["outcome"], "listing_rejected")
-        self.assertEqual(result["exception_type"], ValidationError.__name__)
-        self.assertIn("inputSchema", result["message"])
+        nested_types = {item["type"] for item in result["exception_chain"]}
+        nested_messages = " ".join(item["message"] for item in result["exception_chain"])
+        self.assertIn(ValidationError.__name__, nested_types)
+        self.assertIn("inputSchema", nested_messages)
         self.assertEqual(result["returned_tools"], [])
 
     def test_non_mapping_properties_rejects_entire_listing(self):
