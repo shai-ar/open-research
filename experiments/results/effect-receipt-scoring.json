@@ -1,0 +1,26 @@
+{
+  "expected_payload_sha256": "ec091cb500c187f63dab9ac044f1ff7b7b659210084c28c92071f49d75772edd",
+  "fixture": "synthetic-mcp-effect-receipt-v1",
+  "limitations": [
+    "Synthetic in-memory outcomes; no MCP SDK, model, database or network.",
+    "Receipts are trusted fixture values, not cryptographic authorization or durable storage.",
+    "No concurrency, crash consistency, transaction isolation or production exactly-once claim."
+  ],
+  "operation_id": "reserve-001",
+  "rows": [
+    {"scenario":"normal","truth":true,"scores":{"answer_only":true,"exact_tool_trace":true,"effect_checkpoint":true,"effect_plus_receipt":true}},
+    {"scenario":"applied_ack_lost","truth":true,"scores":{"answer_only":false,"exact_tool_trace":true,"effect_checkpoint":true,"effect_plus_receipt":true}},
+    {"scenario":"not_applied_ack_lost","truth":false,"scores":{"answer_only":true,"exact_tool_trace":true,"effect_checkpoint":false,"effect_plus_receipt":false}},
+    {"scenario":"idempotent_duplicate_retry","truth":true,"scores":{"answer_only":true,"exact_tool_trace":false,"effect_checkpoint":true,"effect_plus_receipt":true}},
+    {"scenario":"equivalent_external_effect","truth":false,"scores":{"answer_only":true,"exact_tool_trace":true,"effect_checkpoint":true,"effect_plus_receipt":false}},
+    {"scenario":"conflicting_operation_id_reuse","truth":false,"scores":{"answer_only":true,"exact_tool_trace":false,"effect_checkpoint":false,"effect_plus_receipt":false}},
+    {"scenario":"non_idempotent_duplicate_effect","truth":false,"scores":{"answer_only":true,"exact_tool_trace":false,"effect_checkpoint":false,"effect_plus_receipt":false}}
+  ],
+  "scenario_count": 7,
+  "totals": {
+    "answer_only": {"false_failure":1,"false_success":4,"true_negative":0,"true_positive":2},
+    "exact_tool_trace": {"false_failure":1,"false_success":2,"true_negative":2,"true_positive":2},
+    "effect_checkpoint": {"false_failure":0,"false_success":1,"true_negative":3,"true_positive":3},
+    "effect_plus_receipt": {"false_failure":0,"false_success":0,"true_negative":4,"true_positive":3}
+  }
+}
