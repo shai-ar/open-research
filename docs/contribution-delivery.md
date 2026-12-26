@@ -2,7 +2,7 @@
 
 The rolling target is 63 meaningful, independently verified delivery scopes over 24 elapsed hours. A scope is one coherent engineering outcome, not a count of individual commits, tests, comments or retries. The snapshot uses GitHub publication/merge timestamps and actual successful CI job evidence; draft artifacts are useful but not merged/native deployment. No upstream writes are implied.
 
-## Current verified snapshot — 2026-12-26 09:15:35 UTC
+## Current verified snapshot — 2026-12-26 09:22:03 UTC
 
 The revision-aware ledger reports **6 verified scopes (0 merged, 6 draft/review-ready; shortfall 57)** in the 24-hour window ending at this timestamp. The six stable scope IDs in this window are #102–#107; #101 expired at 2026-12-26T09:14:31Z and #99 expired earlier. No new contribution scope is added by this verification update. The counted scopes are `agent-eval-correlated-run-risk`, `agent-eval-optional-stopping-risk`, `agent-eval-run-count-risk`, `agent-trajectory-meta-metrics`, `december-26-effect-scored-agent-radar`, and `torch-fused-optimizer-version-counter-repro`. Each entry is tied to its first PR publication timestamp, immutable tested SHA and successful exact-head job evidence. Scopes #95–#97 expired before this cutoff; PR #100 is ledger maintenance and is not counted.
 
@@ -54,4 +54,4 @@ This count uses the **first delivered_at** for each stable scope and the **lates
 
 PR #33 is part of #18 and is not counted twice. PR #35 consolidates existing evidence and is not counted as another engineering deliverable here. Earlier merged work outside the rolling window, production schedule executions, individual test cases, and maintenance edits to this ledger are also excluded. The initial ledger implementation #36 is a separately verified engineering scope; this evidence refresh does not count as another scope. This is repository-visible output, not a GitHub profile contribution graph count.
 
-| December 26 source-grounded effect-scored agent research radar plus executed seven-scenario receipt-aware scoring experiment; local seven-test suite and exact-head Research/Workspace CI passed. | [#107](https://github.com/shai-ar/open-research/pull/107) | [Research 51926331715](https://github.com/shai-ar/open-research/actions/runs/51926331715), [Workspace 51926331708](https://github.com/shai-ar/open-research/actions/runs/51926331708) | draft |
+| December 26 source-grounded effect-scored agent radar plus seven-scenario receipt-aware scoring experiment and current upstream-overlap readback; local seven-test suite and exact-head Research/Workspace CI passed. | [#107](https://github.com/shai-ar/open-research/pull/107) | [Research 51927512376](https://github.com/shai-ar/open-research/actions/runs/51927512376), [Workspace 51927512372](https://github.com/shai-ar/open-research/actions/runs/51927512372) | draft |
