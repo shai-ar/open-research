@@ -71,3 +71,12 @@ Reproduce the state extension with the same pinned environment and the existing 
 - No source patch is proposed. A fix needs backend-specific mutation/version-counter review and tests for parameters, optimizer state and scaled gradients, followed by CUDA/MPS parity where available.
 
 For enterprise training pipelines, the immediate operational control is to avoid reusing a saved autograd graph across a fused optimizer mutation until the supported backend behavior is corrected and verified. Do not treat successful backward completion as evidence of correct gradients.
+
+
+## AMP overflow-skip control — 2026-12-26
+
+A follow-up CPU probe initializes each fused optimizer, snapshots parameter and tensor-state values and version counters, then invokes `torch.amp.GradScaler("cpu")` with an infinite gradient. The scaler reduces its scale from 65536 to 32768 and skips the parameter update for all four optimizers. Parameter values, optimizer-state values, and parameter version counters remain unchanged.
+
+The Adam and AdamW scalar `step` tensors nevertheless advance their internal version counters by two while retaining the same numeric value; SGD and Adagrad show no corresponding version delta in this fixture. This is a version-only side effect on the skipped path, not an optimizer-value update. The result is a narrow CPU observation that complements the upstream proposed found-inf guard; it does not establish a user-visible training error or imply the upstream patch is accepted.
+
+The scoped script emits `found_inf_skip_results`; the regression suite checks unchanged values and the exact per-optimizer counter behavior. Reproduce with the pinned CPU commands above. CUDA/MPS parity and the proposed upstream implementation remain unverified.
