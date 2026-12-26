@@ -56,6 +56,12 @@ def _write_server(directory: Path, tools: list[dict[str, Any]]) -> Path:
     return server
 
 
+def _exception_chain(exc: BaseException) -> list[dict[str, str]]:
+    if isinstance(exc, BaseExceptionGroup):
+        return [item for child in exc.exceptions for item in _exception_chain(child)]
+    return [{"type": type(exc).__name__, "message": str(exc)}]
+
+
 async def probe(tools: list[dict[str, Any]]) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="mcp-input-schema-") as tmp:
         server = _write_server(Path(tmp), tools)
@@ -67,6 +73,7 @@ async def probe(tools: list[dict[str, Any]]) -> dict[str, Any]:
             return {
                 "outcome": "listing_rejected",
                 "exception_type": type(exc).__name__,
+                "exception_chain": _exception_chain(exc),
                 "message": str(exc),
                 "returned_tools": [],
             }
